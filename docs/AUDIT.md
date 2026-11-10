@@ -61,7 +61,7 @@ Audit otomatis kontras/semantik pada 16 halaman tersimpan dalam `artifacts/acces
 - Sumber jadwal wilayah, tafsir, semantik, dan audio tetap bergantung pada layanan pihak ketiga. Kesalahan ditampilkan dan korpus lokal/perhitungan lokal tersedia sesuai jenis fitur.
 - Asisten menyediakan penelusuran semantik dan rujukan kanonis, bukan percakapan generatif atau fatwa.
 - Pemeriksaan Graphify membantu menelusuri hubungan kode, tetapi melaporkan dua edge tidak terselesaikan dan penggabungan edge relasi pada proyeksi undirected. Grafik bukan bukti kelulusan; TypeScript, pengujian alur, serta audit database dipakai sebagai pemeriksaan utama.
-- Vercel belum dideploy. URL redirect Auth, domain HTTPS, serta pemasangan PWA perlu dicek setelah pengguna melakukan deployment.
+- Deployment Vercel produksi sudah Ready di `https://sahabatquran-phi.vercel.app`, proyek `sahabatquran`, Node.js 24. Beranda publik, panel salat, bacaan, kiblat, formulir akun, manifest, serta API serverless sudah diperiksa. Bukti: `artifacts/deployment-audit.json`. Pengiriman email, whitelist redirect Supabase Auth, dan pemasangan PWA pada perangkat fisik belum diverifikasi.
 
 ## Catatan perbaikan selama audit
 

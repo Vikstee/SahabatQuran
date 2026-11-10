@@ -1,0 +1,29 @@
+{
+  "checkedAt": "2026-11-10T16:39:58.021Z",
+  "url": "https://sahabatquran-phi.vercel.app",
+  "checks": {
+    "publicHome": true,
+    "prayerRowsAndSheet": true,
+    "fatihah": true,
+    "qibla": true,
+    "authForm": true,
+    "manifest": true
+  },
+  "runtimeErrors": [],
+  "deployment": {
+    "id": "dpl_BEMaWrxmKFRVoxQ5hfL5DNDosxon",
+    "project": "sahabatquran",
+    "target": "production",
+    "state": "READY",
+    "nodeVersion": "24.x",
+    "sourceCommit": "2a899e069a0f2514783f53a84bad040c5ee0255c"
+  },
+  "services": {
+    "baseUrl": "https://sahabatquran-phi.vercel.app",
+    "report": "artifacts/services-audit.json"
+  },
+  "limits": [
+    "Email delivery and Supabase Auth redirect allowlist were not verified.",
+    "Physical device GPS, orientation and PWA installation were not verified."
+  ]
+}

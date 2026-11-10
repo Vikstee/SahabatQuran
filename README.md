@@ -119,9 +119,24 @@ npm run audit:services           # server lokal harus berjalan
 npm run format:check
 ```
 
-Lihat [catatan audit dan batas verifikasi](docs/AUDIT.md). Pengujian mesin WebKit bukan sertifikasi Safari/iPhone fisik. Email konfirmasi, sensor, pemasangan perangkat, dan deployment Vercel tetap memerlukan pemeriksaan pada lingkungan tujuan.
+Lihat [catatan audit dan batas verifikasi](docs/AUDIT.md). Pengujian mesin WebKit bukan sertifikasi Safari/iPhone fisik. Email konfirmasi, sensor, dan pemasangan perangkat tetap memerlukan pemeriksaan pada lingkungan tujuan.
 
-## Deploy sendiri ke Vercel
+## Deployment Vercel
+
+Produksi: **[SahabatQuran](https://sahabatquran-phi.vercel.app)**. Proyek `sahabatquran` memakai Next.js, Node.js `24.x`, `npm ci`, dan `npm run build`. Repository GitHub sudah terhubung. Bukti pemeriksaan publik ada pada `artifacts/deployment-audit.json` dan `artifacts/services-audit.json`.
+
+Environment Production dan Preview memuat `NEXT_PUBLIC_SUPABASE_URL` serta `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. `.vercelignore` membatasi unggahan CLI ke `src/`, `public/`, dan konfigurasi build. `.env.local`, password database, sertifikat, dan laporan lokal tidak diunggah.
+
+Untuk tautan email akun, pastikan Supabase Auth mengizinkan Site URL `https://sahabatquran-phi.vercel.app` dan Redirect URL `https://sahabatquran-phi.vercel.app/akun`. Pengiriman email konfirmasi/pemulihan pada domain produksi belum diuji.
+
+Pembaruan melalui CLI:
+
+```sh
+vercel link --project sahabatquran
+vercel deploy --prod
+```
+
+Untuk membuat proyek Vercel lain:
 
 1. Import repository GitHub ini. Pilih preset **Next.js** dan root repository.
 2. Set `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` pada Environment Variables Vercel. **Jangan unggah `.env.local` atau password database.**
@@ -129,4 +144,4 @@ Lihat [catatan audit dan batas verifikasi](docs/AUDIT.md). Pengujian mesin WebKi
 4. Deploy, lalu daftarkan domain HTTPS hasilnya pada pengaturan redirect Supabase Auth.
 5. Periksa login/konfirmasi/pemulihan, audio, GPS, zona waktu, dan pemasangan PWA pada perangkat sasaran.
 
-Tidak ada deployment Vercel otomatis dari workspace ini.
+Pemeriksaan produksi dapat diulang dengan `APP_BASE_URL` mengarah ke URL tujuan, lalu jalankan `node scripts/audit-deployment.mjs` dan `node scripts/audit-services.mjs`.
