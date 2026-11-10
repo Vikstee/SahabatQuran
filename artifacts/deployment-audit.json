@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-11-10T18:24:16.170Z",
+  "checkedAt": "2026-11-10T18:57:11.118Z",
   "url": "https://sahabatquran-phi.vercel.app",
   "checks": {
     "publicHome": true,
@@ -8,6 +8,12 @@
     "narrowPhoneLayout": true,
     "fatihah": true,
     "tajwid": true,
+    "unifiedReaderSettings": true,
+    "tajwidLearningGuide": true,
+    "surahBackgrounds": {
+      "available": 20,
+      "surahs": 114
+    },
     "memorizationHistory": true,
     "readingHistory": true,
     "adhanAssets": true,
@@ -18,12 +24,11 @@
   },
   "runtimeErrors": [],
   "deployment": {
-    "id": "dpl_Giw11eP6GzR6xh9RGT7qEppeF1iB",
+    "id": "dpl_9vNUtBdK869TNQb6fYW9Dds9TPVb",
     "project": "sahabatquran",
     "target": "production",
     "state": "READY",
-    "nodeVersion": "24.x",
-    "sourceCommit": "ddbc6adbb841cd06dbcf8db6a8c9d98d2e7f60e4"
+    "sourceCommit": "d9dae807be05c39b7b21b7fbedd0de029e6f1f9a"
   },
   "limits": [
     "Native macOS Safari, physical Android hardware and OS background alarms were not verified.",
