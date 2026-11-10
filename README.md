@@ -4,7 +4,7 @@ Aplikasi Next.js / TypeScript untuk membaca Al-Qur’an, mendengarkan murottal, 
 
 ## Menjalankan lokal
 
-Gunakan Node.js 22 atau lebih baru. Pengembangan dan build diperiksa dengan Node 24.
+Gunakan Node.js 24. Runtime dipatok ke `24.x` agar lingkungan lokal dan Vercel konsisten.
 
 ```sh
 npm ci

@@ -1,0 +1,9 @@
+# Upload only the application sources and build configuration.
+/*
+!src
+!public
+!/package.json
+!/package-lock.json
+!/next.config.ts
+!/next-env.d.ts
+!/tsconfig.json

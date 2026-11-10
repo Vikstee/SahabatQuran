@@ -1,5 +1,6 @@
 node_modules/
 .next/
+.vercel/
 out/
 .env*
 !.env.example
@@ -8,9 +9,13 @@ test-results/
 playwright-report/
 artifacts/playwright-*.json
 artifacts/playwright-*.log
+artifacts/vercel-upload.json
 artifacts/gesture-test-results/
 *.tsbuildinfo
 graphify-out/
 .npm-cache/
 supabase/certs/*
 !supabase/certs/README.md
+
+.vercel
+.env*
