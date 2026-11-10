@@ -10,7 +10,21 @@ surah-forest.webp - Kristjan Kotar - https://unsplash.com/photos/bN_q-Mvd-gE
 surah-dawn.webp - Chengbo Zheng - https://unsplash.com/photos/hYKxA_P1SdU
 surah-night.webp - Oshadha Viduranga - https://unsplash.com/photos/H3zQl-iYLf8
 prayer-hall.webp - Ahmed Farook - https://unsplash.com/photos/5ztvgeVTT1E
+surah-cave.webp - iuliu illes - https://unsplash.com/photos/BnI63-OOGuY
+surah-desert.webp - Matt Boitor - https://unsplash.com/photos/B6ttZN3Cyik
+surah-sea.webp - Dylan Sauerwein - https://unsplash.com/photos/DpVcFpQr1dA
+surah-olive.webp - Adelina Popova - https://unsplash.com/photos/M89fxBB1UCk
+surah-web.webp - Nick Fewings - https://unsplash.com/photos/Z2yXfJEu5rI
+surah-rain.webp - Suhyeon Choi - https://unsplash.com/photos/HCDugQDdtfc
+surah-bee.webp - oktavianus mulyadi - https://unsplash.com/photos/j-3FkEqW8IQ
+surah-moon.webp - Victor Rosario - https://unsplash.com/photos/f2SquFjpESg
+surah-palm.webp - bader Abdullah - https://unsplash.com/photos/_aD2TglKSf0
+surah-grain.webp - Melissa Askew - https://unsplash.com/photos/y4xZxzN754M
+surah-sun.webp - Mohnish Landge - https://unsplash.com/photos/AgVus3EUTro
+surah-iron.webp - Sebastian Schuster - https://unsplash.com/photos/ZRtaaKhzwxk
+surah-lantern.webp - Defrino Maasy - https://unsplash.com/photos/_HkXJtahtss
 
 License for these photographs: https://unsplash.com/license
 Files are stored locally for reliability and offline caching.
 Photo themes are illustrative, not depictions of Quranic events or tafsir.
+The 13 added photographs are cropped to 1200 x 720 and encoded as WebP.

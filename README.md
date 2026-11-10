@@ -121,6 +121,14 @@ Fitur bacaan terbaru:
 
 Riwayat mengikuti penyimpanan akun/tamu yang sudah ada dan ikut cadangan/sinkronisasi saat dipilih pengguna. Filter tajwid menggunakan salinan publik lokal; memperbaruinya dapat dilakukan dengan `node scripts/cache-tajwid.mjs`.
 
+Pengaturan pembaca berada dalam satu panel: lompat ayat, filter hafalan/hukum tajwid, dan opsi tampilan. Saat warna tajwid aktif, tujuh kelompok warna tampil dengan nama. Tekan warna untuk melihat nama hukum dan cara membacanya; pilihan panduan tidak mengubah filter ayat. Beberapa hukum berbagi warna, misalnya panjang mad dan jenis idgam. Keterangan mengikuti panduan sumber yang ditautkan di panel.
+
+Bagian **Filter dan tampilan** serta **Panduan warna tajwid** dapat dibuka-tutup secara terpisah dan awalnya diringkas. Menutup bagian ini tidak menghapus pilihan filter, hafalan, atau preferensi tampilan.
+
+Pemutar di pembaca dan halaman audio memakai library 20 foto lokal untuk seluruh 114 surah. Tema khusus mencakup gua (Al-Kahf), lebah (An-Nahl), jaring (Al-‘Ankabut), lentera (An-Nur), bulan (Al-Qamar), besi (Al-Hadid), matahari (Asy-Syams), dan zaitun (At-Tin). Pilihan visual merupakan ilustrasi suasana/tema, bukan penggambaran kisah atau tafsir. Tiga belas foto tambahan berukuran 1200 × 720 WebP, total sekitar 1,93 MB; hanya latar surah yang sedang dibuka yang dimuat. Kredit dan lisensi foto ada di `public/licenses/photo-credits.txt`.
+
+Validasi panel dan library: build, typecheck, format, 30 unit test, serta 9 pengujian terarah pada Edge/WebKit/Firefox lulus. Panel diperiksa pada lebar 320–1.440 px; audit aksesibilitas kondisi ringkas/terbuka pada 320, 430, dan 1.440 px tidak menemukan pelanggaran. Preferensi tajwid dan riwayat hafalan tetap bekerja saat offline. Bukti: `artifacts/reader-ui-audit.json`, `artifacts/pwa-audit.json`, dan pratinjau pada `artifacts/preview/reader-settings-*.png` serta `artifacts/preview/surah-card-gallery.jpg`. Android fisik dan Safari asli di macOS belum diperiksa.
+
 ```sh
 npx playwright install webkit firefox
 npm run test:e2e                  # Edge, WebKit, Firefox

@@ -1,5 +1,6 @@
 import { chromium, expect } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
+import { surahThemes } from '../src/features/quran/surah-artwork.ts';
 
 const base = process.env.APP_BASE_URL;
 if (!base) throw new Error('Set APP_BASE_URL to the deployment URL.');
@@ -60,9 +61,31 @@ try {
   await page.goto(base + '/quran/1');
   await check(page.locator('.reader-verse')).toHaveCount(7);
   report.checks.fatihah = true;
+  await page.locator('.reader-filter-options > summary').click();
   await page.getByRole('checkbox', { name: 'Warna tajwid', exact: true }).check();
   await check(page.locator('[data-tajwid]').first()).toBeVisible();
   report.checks.tajwid = true;
+  const settings = page.getByRole('region', { name: 'Pengaturan dan filter bacaan', exact: true });
+  await check(settings.locator('select')).toHaveCount(3);
+  await check(settings.locator('input[type="checkbox"]')).toHaveCount(4);
+  report.checks.unifiedReaderSettings = true;
+  await page.locator('.tajwid-guide-disclosure > summary').click();
+  const guide = settings.getByRole('region', { name: 'Panduan warna tajwid', exact: true });
+  await check(guide.locator('.tajwid-color-key button')).toHaveCount(7);
+  await guide.getByRole('button', { name: 'Qalqalah Merah', exact: true }).click();
+  await check(guide.locator('dt')).toHaveText('Qalqalah');
+  await check(guide.locator('dd')).toContainText('Pantulkan');
+  report.checks.tajwidLearningGuide = true;
+  await page.setViewportSize({ width: 430, height: 1100 });
+  await settings.screenshot({ path: 'artifacts/preview/production-reader-settings.png' });
+  await page.setViewportSize({ width: 430, height: 932 });
+  for (const [file] of surahThemes) {
+    const photo = await context.request.get(base + '/assets/' + file);
+    check(photo.status()).toBe(200);
+    check(photo.headers()['content-type']).toContain('image/');
+    check((await photo.body()).length).toBeGreaterThan(1000);
+  }
+  report.checks.surahBackgrounds = { available: surahThemes.length, surahs: 114 };
   await page.getByRole('button', { name: 'Tandai hafal ayat 1', exact: true }).click();
   await page.goto(base + '/quran/riwayat?tab=hafalan');
   await check(page.getByRole('link', { name: /Al-Fatihah · ayat 1/ })).toBeVisible();

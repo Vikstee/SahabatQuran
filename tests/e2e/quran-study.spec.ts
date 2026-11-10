@@ -6,6 +6,7 @@ test('reading and memorized verses persist, filter correctly and reopen from his
 }) => {
   await page.goto('/quran/1');
   await expect(page.locator('.reader-verse')).toHaveCount(7);
+  await page.locator('.reader-filter-options > summary').click();
   await page.getByRole('combobox', { name: 'Lompat ke ayat', exact: true }).selectOption('2');
   await page.getByRole('button', { name: 'Tandai hafal ayat 2', exact: true }).click();
   await page
@@ -34,13 +35,38 @@ test('tajwid rules filter the catalog and verses with unchanged verse numbers an
   await expect(filter).toBeEnabled();
   await filter.selectOption('q');
   await page.locator('.surah-item[href="/quran/112?tajwid=q"]').click();
+  await page.locator('.reader-filter-options > summary').click();
+  await page.locator('.tajwid-guide-disclosure > summary').click();
   await expect(page.getByRole('checkbox', { name: 'Warna tajwid', exact: true })).toBeChecked();
   await expect(page.locator('[data-tajwid="q"]').first()).toBeVisible();
+  const legend = page.getByRole('region', { name: 'Panduan warna tajwid', exact: true });
+  await expect(legend).toBeVisible();
+  await expect(legend.locator('.tajwid-color-key button')).toHaveCount(7);
+  await expect(legend.locator('dt')).toHaveText('Qalqalah');
+  await expect(legend.locator('dd')).toContainText('Pantulkan');
+  const verseCount = await page.locator('.reader-verse:visible').count();
+  const idgam = legend.getByRole('button', { name: 'Idgam Hijau', exact: true });
+  await idgam.focus();
+  await page.keyboard.press('Enter');
+  await expect(idgam).toHaveAttribute('aria-pressed', 'true');
+  await expect(legend.locator('dt')).toHaveCount(5);
+  await expect(legend.locator('dd').first()).toContainText('dengung');
+  await expect(page.getByRole('combobox', { name: 'Hukum tajwid ayat', exact: true })).toHaveValue(
+    'q',
+  );
+  await expect(page.locator('.reader-verse:visible')).toHaveCount(verseCount);
+  const matchingColors = await page.evaluate(
+    () =>
+      getComputedStyle(document.querySelector('.tajwid-color-key .tajwid-qalqalah')!).color ===
+      getComputedStyle(document.querySelector('[data-tajwid="q"]')!).color,
+  );
+  expect(matchingColors).toBe(true);
   const visible = page.locator('.reader-verse:visible');
   expect(await visible.count()).toBeGreaterThan(0);
   for (const verse of await visible.all())
     await expect(verse.locator('[data-tajwid="q"]').first()).toBeVisible();
   await page.goto('/quran/1');
+  await page.locator('.reader-filter-options > summary').click();
   await page.getByRole('combobox', { name: 'Hukum tajwid ayat', exact: true }).selectOption('q');
   await expect(page.locator('.reader-verse:visible')).toHaveCount(0);
   await expect(page.getByText('Belum ada ayat yang sesuai filter.', { exact: true })).toBeVisible();

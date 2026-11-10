@@ -16,7 +16,7 @@ import {
 import { freshData, validData } from '../src/lib/data';
 import { makeRounds } from '../src/features/quran/game-logic';
 import type { Surah, SurahDetail } from '../src/lib/types';
-import { surahArtwork } from '../src/features/quran/surah-artwork';
+import { surahArtwork, surahThemes } from '../src/features/quran/surah-artwork';
 import { courseStep } from '../src/features/journey/progress';
 test('complete corpus contains 114 ordered surahs and 6236 ordered, nonempty verses', () => {
   const list: Surah[] = JSON.parse(readFileSync('public/data/surahs.json', 'utf8'));
@@ -114,6 +114,23 @@ test('journey resumes the first unfinished step instead of a fixed second step',
 test('every surah has a local photo and different themes have different backgrounds', () => {
   for (let surah = 1; surah <= 114; surah++) assert.ok(existsSync(`public${surahArtwork(surah)}`));
   assert.equal(new Set([1, 18, 55, 67, 89, 112].map(surahArtwork)).size, 6);
+  const assigned = surahThemes.flatMap(([, surahs]) => surahs).sort((a, b) => a - b);
+  assert.deepEqual(
+    assigned,
+    Array.from({ length: 114 }, (_, i) => i + 1),
+  );
+  assert.equal(new Set(Array.from({ length: 114 }, (_, i) => surahArtwork(i + 1))).size, 20);
+  for (const [surah, theme] of [
+    [16, 'bee'],
+    [18, 'cave'],
+    [24, 'lantern'],
+    [29, 'web'],
+    [54, 'moon'],
+    [57, 'iron'],
+    [91, 'sun'],
+    [95, 'olive'],
+  ] as const)
+    assert.equal(surahArtwork(surah), `/assets/surah-${theme}.webp`);
 });
 test('sunrise is excluded from the next obligatory prayer', () => {
   const city = cities[0],

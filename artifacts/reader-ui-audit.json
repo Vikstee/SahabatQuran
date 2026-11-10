@@ -1,0 +1,105 @@
+{
+  "checkedAt": "2026-11-10T18:53:52.924Z",
+  "widths": [
+    {
+      "width": 320,
+      "collapsedViolations": [],
+      "expandedViolations": []
+    },
+    {
+      "width": 430,
+      "collapsedViolations": [],
+      "expandedViolations": []
+    },
+    {
+      "width": 1440,
+      "collapsedViolations": [],
+      "expandedViolations": []
+    }
+  ],
+  "surahs": [
+    {
+      "id": 2,
+      "path": "/assets/surah-grain.webp",
+      "width": 1200,
+      "height": 720
+    },
+    {
+      "id": 16,
+      "path": "/assets/surah-bee.webp",
+      "width": 1200,
+      "height": 720
+    },
+    {
+      "id": 18,
+      "path": "/assets/surah-cave.webp",
+      "width": 1200,
+      "height": 720
+    },
+    {
+      "id": 24,
+      "path": "/assets/surah-lantern.webp",
+      "width": 1200,
+      "height": 720
+    },
+    {
+      "id": 29,
+      "path": "/assets/surah-web.webp",
+      "width": 1200,
+      "height": 720
+    },
+    {
+      "id": 54,
+      "path": "/assets/surah-moon.webp",
+      "width": 1200,
+      "height": 720
+    },
+    {
+      "id": 57,
+      "path": "/assets/surah-iron.webp",
+      "width": 1200,
+      "height": 720
+    },
+    {
+      "id": 91,
+      "path": "/assets/surah-sun.webp",
+      "width": 1200,
+      "height": 720
+    },
+    {
+      "id": 95,
+      "path": "/assets/surah-olive.webp",
+      "width": 1200,
+      "height": 720
+    }
+  ],
+  "errors": [],
+  "validation": {
+    "build": true,
+    "typecheck": true,
+    "format": true,
+    "unitTestsPassed": 30,
+    "focusedE2EPassed": 9,
+    "browsers": [
+      "Edge",
+      "WebKit",
+      "Firefox"
+    ],
+    "responsiveWidths": [
+      320,
+      360,
+      430,
+      768,
+      1280,
+      1440
+    ],
+    "independentCollapse": true,
+    "preferencesRetained": true,
+    "offlineTajwid": true,
+    "offlineMemorizationHistory": true
+  },
+  "limits": [
+    "Physical Android devices and native macOS Safari were not verified.",
+    "The photo themes are illustrative, not depictions of Quranic events or tafsir."
+  ]
+}

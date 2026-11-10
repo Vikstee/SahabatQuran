@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Bookmark,
   ChevronRight,
+  ChevronDown,
   Leaf,
   Search,
   PencilLine,
@@ -22,6 +23,7 @@ import type { Surah, SurahDetail } from '@/lib/types';
 import { useQuran } from './use-quran';
 import { useAudioControls as useAudio } from './audio-provider';
 import ReaderPlayer from './reader-player';
+import TajwidLegend from './tajwid-legend';
 import { recordReading, toggleMemorized } from './progress';
 import { tajwidRules, type TajwidRule, type TajwidIndex, type TajwidSurah } from './tajwid';
 import { useTajwid } from './use-tajwid';
@@ -411,108 +413,104 @@ function Reader({ id }: { id: number }) {
         </div>
       </div>
       <ReaderPlayer surah={surah} />
-      <div
-        className="reader-controls"
-        role="group"
-        aria-label="Pengaturan tampilan ayat"
-        tabIndex={0}
-      >
-        <label>
-          Ke ayat
-          <select aria-label="Lompat ke ayat" onChange={(e) => jump(Number(e.target.value))}>
-            {surah.ayat.map((v) => (
-              <option key={v.nomorAyat}>{v.nomorAyat}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <input
-            type="checkbox"
-            checked={settings.showTranslation}
-            onChange={(e) => setData((d) => ({ ...d, showTranslation: e.target.checked }))}
-          />
-          Terjemahan
-        </label>
-        <label>
-          <input
-            type="checkbox"
-            checked={settings.showLatin}
-            onChange={(e) => setData((d) => ({ ...d, showLatin: e.target.checked }))}
-          />
-          Latin
-        </label>
-        <label>
-          <input
-            type="checkbox"
-            checked={settings.largeArabic}
-            onChange={(e) => setData((d) => ({ ...d, largeArabic: e.target.checked }))}
-          />
-          Arab besar
-        </label>
-      </div>
-      <div className="reader-study-controls">
-        <label>
-          <input
-            type="checkbox"
-            checked={!!settings.showTajwid}
-            onChange={(e) => {
-              setData((d) => ({ ...d, showTajwid: e.target.checked }));
-              if (!e.target.checked) setTajwidFilter('');
-            }}
-          />
-          Warna tajwid
-        </label>
-        <label>
-          Hukum tajwid
-          <select
-            aria-label="Hukum tajwid ayat"
-            disabled={!tajwid.data || !settings.showTajwid}
-            value={tajwidFilter}
-            onChange={(e) => setTajwidFilter(e.target.value as TajwidRule | '')}
-          >
-            <option value="">Semua hukum</option>
-            {Object.entries(tajwidRules).map(([code, rule]) => (
-              <option key={code} value={code}>
-                {rule.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Hafalan
-          <select
-            aria-label="Filter hafalan ayat"
-            value={hafalanFilter}
-            onChange={(e) => setHafalanFilter(e.target.value)}
-          >
-            <option value="all">Semua ayat</option>
-            <option value="memorized">Sudah hafal</option>
-            <option value="learning">Belum hafal</option>
-          </select>
-        </label>
-        <Link className="text-link" prefetch={false} href="/quran/riwayat">
-          Lihat riwayat
-        </Link>
-      </div>
-      {settings.showTajwid && (
-        <details className="tajwid-legend">
-          <summary>Panduan warna tajwid</summary>
-          <p>
-            Penanda mengikuti edisi quran-tajweed, rasm Utsmani. Pilih hukum untuk menampilkan ayat
-            yang memuatnya.
-          </p>
-          <div>
-            {Object.entries(tajwidRules).map(([code, rule]) => (
-              <span className={`tajwid-${rule.group}`} key={code}>
-                {rule.label}
-              </span>
-            ))}
+      <section className="reader-controls" aria-label="Pengaturan dan filter bacaan">
+        <div className="reader-controls-heading">
+          <h2>Pengaturan bacaan</h2>
+          <Link className="text-link" prefetch={false} href="/quran/riwayat">
+            Lihat riwayat
+          </Link>
+        </div>
+        <details className="reader-filter-options">
+          <summary>
+            <span>Filter dan tampilan</span>
+            <ChevronDown size={16} aria-hidden="true" />
+          </summary>
+          <div className="reader-filter-fields">
+            <label>
+              Ke ayat
+              <select aria-label="Lompat ke ayat" onChange={(e) => jump(Number(e.target.value))}>
+                {surah.ayat.map((v) => (
+                  <option key={v.nomorAyat}>{v.nomorAyat}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Hafalan
+              <select
+                aria-label="Filter hafalan ayat"
+                value={hafalanFilter}
+                onChange={(e) => setHafalanFilter(e.target.value)}
+              >
+                <option value="all">Semua ayat</option>
+                <option value="memorized">Sudah hafal</option>
+                <option value="learning">Belum hafal</option>
+              </select>
+            </label>
+            <label className="reader-tajwid-filter">
+              Hukum tajwid
+              <select
+                aria-label="Hukum tajwid ayat"
+                disabled={!tajwid.data || !settings.showTajwid}
+                value={tajwidFilter}
+                onChange={(e) => setTajwidFilter(e.target.value as TajwidRule | '')}
+              >
+                <option value="">Semua hukum</option>
+                {Object.entries(tajwidRules).map(([code, rule]) => (
+                  <option key={code} value={code}>
+                    {rule.label}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
-          <a href="https://alquran.cloud/tajweed-guide" target="_blank" rel="noreferrer">
-            Sumber dan panduan Al Quran Cloud
-          </a>
+          <div className="reader-display-options" role="group" aria-label="Tampilan bacaan">
+            <label>
+              <input
+                type="checkbox"
+                checked={settings.showTranslation}
+                onChange={(e) => setData((d) => ({ ...d, showTranslation: e.target.checked }))}
+              />
+              Terjemahan
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={settings.showLatin}
+                onChange={(e) => setData((d) => ({ ...d, showLatin: e.target.checked }))}
+              />
+              Latin
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={settings.largeArabic}
+                onChange={(e) => setData((d) => ({ ...d, largeArabic: e.target.checked }))}
+              />
+              Arab besar
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={!!settings.showTajwid}
+                onChange={(e) => {
+                  setData((d) => ({ ...d, showTajwid: e.target.checked }));
+                  if (!e.target.checked) setTajwidFilter('');
+                }}
+              />
+              Warna tajwid
+            </label>
+          </div>
         </details>
-      )}
+        {settings.showTajwid && (
+          <details className="tajwid-guide-disclosure">
+            <summary>
+              <span>Panduan warna tajwid</span>
+              <ChevronDown size={16} aria-hidden="true" />
+            </summary>
+            <TajwidLegend key={tajwidFilter} rule={tajwidFilter} />
+          </details>
+        )}
+      </section>
       {tajwid.error && settings.showTajwid && (
         <ErrorMessage>{tajwid.error} Teks standar tetap tersedia.</ErrorMessage>
       )}
@@ -583,7 +581,7 @@ function Reader({ id }: { id: number }) {
                           key={index}
                           className={`tajwid-${tajwidRules[segment.rule].group}`}
                           data-tajwid={segment.rule}
-                          title={tajwidRules[segment.rule].label}
+                          title={`${tajwidRules[segment.rule].label}: ${tajwidRules[segment.rule].description}`}
                         >
                           {segment.text}
                         </span>

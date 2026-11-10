@@ -18,6 +18,7 @@ try {
     throw new Error('Invalid PWA manifest');
   await page.goto(base + '/quran/1');
   await expect(page.locator('.reader-verse')).toHaveCount(7, { timeout: 20000 });
+  await page.locator('.reader-filter-options > summary').click();
   await page.getByRole('checkbox', { name: 'Warna tajwid', exact: true }).check();
   await expect(page.locator('[data-tajwid]').first()).toBeVisible();
   await page.getByRole('button', { name: 'Tandai hafal ayat 1', exact: true }).click();

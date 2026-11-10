@@ -422,7 +422,7 @@ img {
   margin-left: -8px;
 }
 .sidebar-tagline {
-  color: #63816e;
+  color: #526c5d;
   font-size: 13px;
   line-height: 1.9;
   margin: 26px 13px 35px;
@@ -486,7 +486,7 @@ img {
 }
 .sidebar-account small {
   font-size: 9px;
-  color: #718674;
+  color: #526c5d;
   display: block;
   margin-top: 3px;
 }
@@ -963,18 +963,6 @@ img {
 }
 .phone .quran-cover h2 {
   font-size: 29px;
-}
-.phone .reader-controls {
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.phone .reader-controls > label {
-  font-size: 12px;
-}
-.reader-controls input {
-  width: 17px;
-  height: 17px;
-  accent-color: #076854;
 }
 .phone .reader-audio {
   padding: 16px;
@@ -1969,9 +1957,6 @@ img {
   .phone .home-extra-links {
     gap: 5px;
   }
-  .phone .reader-controls > label {
-    font-size: 11px;
-  }
 }
 @media (max-width: 359px) {
   .phone .content {
@@ -2041,9 +2026,6 @@ img {
   }
   .phone .verse-tools {
     gap: 9px;
-  }
-  .phone .reader-controls {
-    gap: 6px;
   }
   .phone .surah-item {
     gap: 10px;

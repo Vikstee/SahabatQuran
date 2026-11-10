@@ -155,12 +155,17 @@ test('per-time ringtone and duration persist; preview stops automatically and ca
   await expect(page.locator('.prayer-alarm-banner')).toHaveCount(0);
 });
 
-test('reader uses one control row, working preferences and surah-specific Arabic photo cards', async ({
+test('reader uses one responsive settings panel, working preferences and surah-specific Arabic photo cards', async ({
   page,
 }) => {
   await page.goto('/quran/1');
   await expect(page.locator('.reader-verse')).toHaveCount(7);
   await expect(page.locator('.reader-controls')).toHaveCount(1);
+  await expect(page.locator('.reader-controls input[type="checkbox"]')).toHaveCount(4);
+  await expect(page.locator('.reader-controls select')).toHaveCount(3);
+  await expect(page.locator('.reader-study-controls')).toHaveCount(0);
+  await expect(page.locator('.reader-filter-fields')).toBeHidden();
+  await page.locator('.reader-filter-options > summary').click();
   await expect(page.locator('.qp-arabic-name')).toHaveText(
     await page.locator('.reader-surah-name').innerText(),
   );
@@ -182,16 +187,42 @@ test('reader uses one control row, working preferences and surah-specific Arabic
   expect(largeSize).toBeGreaterThan(normalSize);
   await page.reload();
   await expect(page.getByLabel('Latin', { exact: true })).toBeChecked();
-  for (const width of [320, 430, 1280]) {
+  await page.locator('.reader-filter-options > summary').click();
+  await page.getByLabel('Warna tajwid', { exact: true }).check();
+  await expect(page.locator('.tajwid-color-key')).toBeHidden();
+  await page.locator('.tajwid-guide-disclosure > summary').click();
+  await expect(page.locator('.tajwid-color-key button')).toHaveCount(7);
+  for (const width of [320, 360, 430, 768, 1280, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    const tops = await page
-      .locator('.reader-controls > label')
-      .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
-    expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(2);
+    const contained = await page.locator('.reader-controls').evaluate((panel) => {
+      const bounds = panel.getBoundingClientRect();
+      return (
+        [...panel.querySelectorAll('label, select, a, button, summary')].every((el) => {
+          const box = el.getBoundingClientRect();
+          return (
+            box.left >= bounds.left &&
+            box.right <= bounds.right &&
+            box.top >= bounds.top &&
+            box.bottom <= bounds.bottom
+          );
+        }) && panel.scrollWidth <= panel.clientWidth
+      );
+    });
+    expect(contained).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(
       false,
     );
   }
+  await page.locator('.reader-filter-options > summary').click();
+  await expect(page.locator('.reader-filter-fields')).toBeHidden();
+  await expect(page.locator('.tajwid-color-key')).toBeVisible();
+  await page.locator('.tajwid-guide-disclosure > summary').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.tajwid-color-key')).toBeHidden();
+  expect((await page.locator('.reader-controls').boundingBox())!.height).toBeLessThan(210);
+  await page.locator('.reader-filter-options > summary').click();
+  await expect(page.getByLabel('Latin', { exact: true })).toBeChecked();
+  await expect(page.getByLabel('Arab besar', { exact: true })).toBeChecked();
   const photos = new Set<string>();
   for (const surah of [1, 18, 55, 67, 89, 112]) {
     await page.goto(`/quran/${surah}`);

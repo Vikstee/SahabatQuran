@@ -33,7 +33,9 @@ for (const route of [
   if (route === '/salat') await page.locator('.reminder-settings summary').click();
   if (route.includes('tajwid=')) {
     await page.waitForSelector('[data-tajwid]');
-    await page.locator('.tajwid-legend summary').click();
+    await page.locator('.reader-filter-options > summary').click();
+    await page.locator('.tajwid-guide-disclosure > summary').click();
+    await page.getByRole('button', { name: 'Mad Biru', exact: true }).click();
   }
   const result = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
