@@ -12,6 +12,9 @@ test('114 surahs, bookmarks, verse notes, and private journal remain connected a
   await page.getByRole('button', { name: 'Simpan ayat 2', exact: true }).click();
   await page.locator('#verse-2').getByRole('link', { name: 'Catatan', exact: true }).click();
   await page.getByRole('textbox', { name: 'Judul', exact: true }).fill('Hikmah dari Al-Fatihah');
+  await expect(page.getByRole('textbox', { name: 'Judul', exact: true })).toHaveValue(
+    'Hikmah dari Al-Fatihah',
+  );
   await page
     .getByRole('textbox', { name: 'Catatan pribadi', exact: true })
     .fill('Saya ingin lebih bersyukur dan mengingat petunjuk Allah.');
@@ -32,9 +35,17 @@ test('lesson wrong-answer correction, reflection, completion, and journal form o
   page,
 }) => {
   await page.goto('/perjalanan/keteguhan');
+  await expect(page.locator('.timeline-row[aria-current="step"] .timeline-number')).toHaveText('1');
+  await expect(page.locator('.timeline-row.is-locked')).toHaveCount(3);
   await page.getByRole('link', { name: 'Mulai belajar', exact: true }).click();
   await expect(page.locator('.scripture-feature .arabic')).not.toBeEmpty();
   await page.getByRole('link', { name: /Lanjut ke latihan/ }).click();
+  await expect(page.getByRole('button', { name: 'Periksa jawaban', exact: true })).toBeVisible();
+  await page.goto('/jurnal');
+  await expect(page.locator('.stat').nth(1).locator('strong')).toHaveText('0');
+  await page.goto('/perjalanan/keteguhan');
+  await expect(page.locator('.timeline-row[aria-current="step"] .timeline-number')).toHaveText('2');
+  await page.getByRole('link', { name: 'Lanjutkan belajar', exact: true }).click();
   await page.getByRole('radio').nth(0).check();
   await page.getByRole('button', { name: 'Periksa jawaban', exact: true }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'Belum tepat' })).toContainText(
@@ -43,7 +54,9 @@ test('lesson wrong-answer correction, reflection, completion, and journal form o
   await page.getByRole('radio').nth(1).check();
   await page.getByRole('button', { name: 'Periksa jawaban', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Alhamdulillah, tepat!' })).toBeVisible();
-  await page.getByRole('link', { name: /Lanjut menulis refleksi/ }).click();
+  await page.goto('/perjalanan/keteguhan');
+  await expect(page.locator('.timeline-row[aria-current="step"] .timeline-number')).toHaveText('3');
+  await page.getByRole('link', { name: 'Lanjutkan belajar', exact: true }).click();
   await page
     .getByRole('textbox', { name: 'Catatan hati', exact: true })
     .fill('Saya bersyukur atas kesempatan belajar dan akan membaca kembali ayat ini.');
@@ -55,6 +68,11 @@ test('lesson wrong-answer correction, reflection, completion, and journal form o
       exact: true,
     }),
   ).toBeVisible();
+  await page.goto('/perjalanan/keteguhan');
+  await expect(page.locator('.timeline-row.is-done')).toHaveCount(4);
+  await expect(page.locator('.timeline-row[aria-current="step"]')).toHaveCount(0);
+  await page.goto('/perjalanan/kebijaksanaan');
+  await expect(page.locator('.timeline-row[aria-current="step"] .timeline-number')).toHaveText('1');
 });
 test('local group create, invitation lookup, message persistence, and member list', async ({
   page,
@@ -101,12 +119,15 @@ test('prayer location change, GPS rejection, monthly calculations, and calendar 
     });
   });
   await page.goto('/salat');
-  await expect(page.locator('.prayer-row')).toHaveCount(6);
+  await expect(page.locator('.prayer-row')).toHaveCount(7);
+  await page.locator('.location-disclosure summary').click();
   await page.getByLabel('Pilih kota', { exact: true }).selectOption('Makassar');
-  await expect(page.getByText('Makassar · Asia/Makassar', { exact: false })).toBeVisible();
+  await expect(page.locator('.location-name')).toHaveText('Makassar');
+  await expect(page.locator('.location-zone')).toHaveText('Asia/Makassar');
   await page.getByRole('button', { name: 'Gunakan lokasi saya', exact: true }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'Lokasi' })).toContainText('Lokasi');
   const downloadPromise = page.waitForEvent('download');
+  await page.locator('.reminder-settings summary').click();
   await page.getByRole('button', { name: 'Simpan ke kalender', exact: true }).click();
   expect((await downloadPromise).suggestedFilename()).toBe('jadwal-salat.ics');
   await page.getByRole('link', { name: 'Lihat jadwal bulanan & imsak', exact: true }).click();
@@ -121,6 +142,7 @@ test('single Quran audio element survives navigation and provides a linked mini 
   await page.goto('/quran/audio');
   await expect(page.locator('.queue-track')).toHaveCount(114);
   await page.locator('.queue-track').first().click();
+  await expect(page.locator('.queue-track[aria-current="true"]')).toHaveCount(1);
   await expect(page.locator('audio')).toHaveCount(1);
   const src = await page.locator('audio').getAttribute('src');
   expect(src).toMatch(/^https:\/\//);
@@ -161,9 +183,11 @@ test('key screens are accessible and do not overflow at 320, 430, and 1280 pixel
     for (const route of [
       '/',
       '/quran',
+      '/quran/1',
       '/salat',
       '/kiblat',
       '/perjalanan',
+      '/perjalanan/keteguhan',
       '/jurnal',
       '/kelompok',
       '/quran/audio',

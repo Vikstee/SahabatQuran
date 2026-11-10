@@ -20,14 +20,14 @@ Tanggal: 10 November 2026 (Asia/Jakarta).
 - Muat cloud meminta konfirmasi, memvalidasi data, dan menyimpan salinan pemulihan terlebih dahulu. JSON yang rusak juga dicadangkan sebelum penggantian.
 - Input pengguna dirender melalui React; tidak ada HTML pengguna yang dieksekusi. API memvalidasi parameter dan hanya menghubungi endpoint penyedia yang ditetapkan.
 - Password database tidak dipakai pada runtime web. Sertifikat TLS dan hostname database tetap diverifikasi pada skrip lokal.
-- TypeScript, delapan pengujian logika, dan build produksi telah lulus.
+- TypeScript, 24 pengujian logika/validasi backend, dan build produksi telah lulus pada revisi ini.
 - Pemeriksaan production service worker lulus: Al-Fatihah dan waktu salat tetap tampil setelah jaringan dimatikan; endpoint akun/Auth tidak masuk cache. Bukti: `artifacts/pwa-audit.json`.
 
 ## Cakupan pengujian browser
 
-**Hasil akhir: 21 dari 21 pengujian lulus pada build produksi** (7 Edge, 7 WebKit, 7 Firefox), tanpa pengujian yang dilewati. Ringkasan: `artifacts/browser-audit.json`.
+**57 dari 57 pengujian lulus pada build produksi** (19 Edge, 19 WebKit, 19 Firefox), tanpa pengujian yang dilewati atau retry. Ringkasan dan ID build: `artifacts/browser-audit.json`.
 
-Tujuh skenario dijalankan pada Edge/Chromium, WebKit, dan Firefox:
+Sembilan belas skenario dijalankan pada Edge/Chromium, WebKit, dan Firefox:
 
 1. Daftar 114 surah → baca → penanda → catatan ayat → jurnal → reload.
 2. Perjalanan → jawaban salah → koreksi → refleksi → selesai → jurnal.
@@ -35,14 +35,27 @@ Tujuh skenario dijalankan pada Edge/Chromium, WebKit, dan Firefox:
 4. Kota/zona waktu → jalur izin GPS ditolak → ekspor kalender → jadwal bulanan → Februari kabisat.
 5. Satu audio → navigasi → pemutar kecil → pemutaran per ayat.
 6. Doa → detail/rujukan, panduan → artikel, game → pemeriksaan jawaban.
-7. Lebar 320, 430, 1280 piksel pada 12 halaman; audit otomatis WCAG A/AA pada halaman utama.
+7. Lebar 320, 430, 1280 piksel pada 14 halaman; audit otomatis WCAG A/AA pada halaman utama.
+8. Latar masjid, tarik/tombol/keyboard panel, header ringkas menempel, lokasi tidak terpotong, dan satu kartu/jadwal.
+9. Fase bulan dan label/tanggal Hijriah untuk sabit muda serta purnama.
+10. Animasi setelah Isya, melewati tengah malam, kembali siang, dan berganti senja.
+11. Kiblat 3D/manual, izin sensor absolut, penolakan izin, serta tidak menggunakan kamera.
+12. Preferensi pembaca, kartu Arab/foto per surah, serta panel kontrol satu baris.
+13. Seek hanya sekali setelah drag dilepas dan satu latar pemutar penuh.
+14. Kota/zona, batas waktu salat, tanggal pilihan, dan kesejajaran baris yang disorot.
+15. Sumber bulanan dan hari ini sesuai zona provinsi, terpisah dari kota perangkat.
+16. Pilihan satu/semua waktu, penyimpanan pengaturan, satu ekspor kalender, izin dan pengiriman notifikasi simulasi, retry serta deduplikasi.
+17. Kartu salat beranda membuka modul salat; pergantian tema mempertahankan dimensi, profil/menu menjadi satu avatar, dan header tanpa garis/bayangan.
+18. Tutup pemutar melalui geser kiri/kanan, pembatalan geser pendek, dan keyboard; sumber audio dikosongkan dan navigasi tidak terpicu saat menggeser.
+19. Nada/durasi per waktu tersimpan, contoh berhenti otomatis/manual, pilihan tanpa suara, serta suara pengingat aplikasi dan tombol penghentian.
 
-Audit otomatis kontras/semantik pada delapan halaman juga tersimpan dalam `artifacts/accessibility-audit.json`. Hasil otomatis tidak menggantikan uji pembaca layar manual.
+Audit otomatis kontras/semantik pada 16 halaman tersimpan dalam `artifacts/accessibility-audit.json`; panel ringkas dan dialog suara juga diperiksa dalam `artifacts/prayer-raised-accessibility.json` serta `artifacts/prayer-sound-accessibility.json`, semuanya tanpa pelanggaran otomatis. Hasil otomatis tidak menggantikan uji pembaca layar manual. Guliran sentuh pada WebKit headless disimulasikan karena driver tidak mendukung roda mouse dalam mode mobile.
 
 ## Batas yang masih perlu diperiksa
 
 - Perangkat fisik Android/iPhone/iPad/macOS, pemasangan layar utama, dan izin GPS nyata belum diuji. WebKit di Windows menguji mesin browser, bukan Safari pada perangkat Apple.
 - Audio diuji integrasi/URL dan kelangsungan elemen saat navigasi; tidak ada penilaian kualitas rekaman semua qari atau pengujian seluruh durasi 114 surah.
+- Nada Web Audio diuji langsung pada Edge/Firefox. WebKit headless Windows yang digunakan tidak menyediakan AudioContext; skenario itu memeriksa pesan kegagalan, penyimpanan pengaturan, dan jalur ketika audio/izin tidak tersedia. Ini tidak membuktikan pemutaran nada pada Safari/iPhone fisik.
 - Akun menggunakan API Supabase nyata, tetapi alur pengiriman email konfirmasi/pemulihan dan login oleh pengguna nyata belum diuji. RLS diuji melalui simulasi dua identitas di database.
 - Jadwal astronomis diuji urutan, tanggal, zona, pergantian hari, dan tahun hingga 2099. Ini tidak mengesahkan kecocokan menit dengan seluruh masjid atau penetapan Hijriah.
 - Sumber jadwal wilayah, tafsir, semantik, dan audio tetap bergantung pada layanan pihak ketiga. Kesalahan ditampilkan dan korpus lokal/perhitungan lokal tersedia sesuai jenis fitur.
@@ -53,3 +66,35 @@ Audit otomatis kontras/semantik pada delapan halaman juga tersimpan dalam `artif
 ## Catatan perbaikan selama audit
 
 Label formulir, kontras teks kecil, semantik indikator, dan area klik radio di Firefox diperbaiki. Pemeriksaan loading disesuaikan agar dialog tafsir yang masih tertutup tidak dianggap sebagai halaman yang belum selesai dimuat. Prefetch rute dinonaktifkan untuk menghindari permintaan yang tidak digunakan dan galat pembatalan navigasi WebKit. Cache menyertakan berkas inti dari HTML produksi. Pembaruan tampilan pemutar menggunakan grid eksplisit, panel gelap, dan bayangan yang lebih tipis mengikuti revisi desain pengguna.
+
+## Revisi UI dan perilaku
+
+- Kontrol pembaca menjadi satu baris dalam panel; overflow dibatasi pada panel di layar sempit. Checkbox benar-benar mengubah terjemahan, latin, dan ukuran ayat, lalu bertahan setelah reload.
+- Pemutar memakai satu foto latar gelap dari enam tema lokal. Nama Arab kanonis menggantikan visual gelombang dan sampul kedua; ukuran menyesuaikan ruang serta font yang sudah dimuat. Keterangan panjang pada pemutar lengkap dihapus.
+- Seek menampilkan posisi sementara saat drag dan mengubah waktu audio sekali saat dilepas. Perubahan posisi hanya memperbarui timeline, sehingga daftar 114 surah tidak dirender ulang setiap tick. Keadaan buffering dan batas antrean mengikuti elemen audio.
+- Kartu katalog perjalanan memiliki grid/foto tersendiri. Sorotan tetap pada langkah kedua dari referensi CSS diganti dengan status baca, latihan, dan sesi tersimpan; langkah terkunci tidak menjadi tautan aktif.
+- Penanda salat membandingkan timestamp lengkap, sehingga Subuh besok tidak disorot pada daftar hari ini. Label waktu, countdown, dan kurva mengikuti zona wilayah. Tanggal yang dipilih tetap menjadi tanggal tersebut saat melewati tengah malam.
+- Jadwal wilayah memvalidasi provinsi, kabupaten, bulan, tahun, tanggal, dan format waktu. Sorotan hari ini memakai zona provinsi sumber, termasuk saat tanggal di WIB dan WITA berbeda. Perhitungan bulanan menggunakan tanggal kalender secara langsung.
+- Ikon suara tiap waktu mengubah pilihan yang tersimpan. Daftar berisi Imsak, Subuh, Syuruq, Zuhur, Asar, Magrib, dan Isya; Imsak/Syuruq opsional dan tidak menjadi salat wajib berikutnya. Pengingat mendukung pilihan semua dan jeda 0/5/10/15 menit. Pemicu memakai jadwal wilayah/koordinat lokal, jendela satu menit, serta deduplikasi.
+- Notifikasi diuji dengan API izin/pengiriman yang disimulasikan; bukan bukti pemberitahuan OS pada perangkat fisik. Penjadwal browser memerlukan aplikasi aktif. Kalender 30 hari memberi alarm untuk salat terpilih melalui aplikasi kalender; server push/cron belum dibuat.
+- Permintaan bacaan hanya dibuat pada langkah yang memerlukannya; halaman detail perjalanan tidak memuat korpus ayat. Cache sesi digunakan kembali. Pembatalan saat unmount tidak memulai fallback baru dan fallback yang berlangsung juga dibatalkan. Perbaikan ini menangani galat navigasi pada audit WebKit.
+- Statistik sesi jurnal menghitung sesi selesai, tidak menghitung penanda baca atau latihan sebagai penyelesaian sesi.
+- Navbar memakai latar hampir solid agar label/ikon tetap jelas di atas kartu foto.
+- Fase widget berubah menurut Subuh/terbit/Zuhur/Asar/Magrib/Isya wilayah. Animasi bulan meneruskan interval malam melewati Isya dan tengah malam. Ilustrasi sabit/perbani/purnama dan label bulan mengikuti tanggal Hijriah sipil (`islamic-civil`), berganti setelah Magrib. Metode sipil dipilih agar Edge/WebKit/Firefox konsisten; bukan pengamatan hilal atau posisi astronomis Bulan.
+- Informasi kartu dan masjid berada pada satu foto/gradasi latar. Panel mendukung tarik, tombol, dan keyboard. Saat dinaikkan, kartu asli memudar/bergeser keluar; judul, jam dan sisa waktu ringkas menggantikannya. Header ringkas serta pegangan menempel selama daftar digulir. Pengembalian posisi gulir dibuat langsung agar tidak berlomba dengan animasi tinggi panel pada WebKit; gerak kartu, awan, dan panel tetap beranimasi. Ukuran kartu lengkap tidak diubah.
+- Pilihan per waktu hanya pada ikon suara daftar; ikon pagi/siang keemasan, Asar jingga, dan Imsak/Magrib/Isya ungu. Ikon durasi membuka pilihan nada lembut/lonceng/dentang/tanpa suara dan dering 5/10/15/20/30/60 detik. Web Audio dibuka lewat gestur pengguna, contoh berhenti otomatis atau manual, dan pengingat menjeda murottal. Suara OS/kalender tetap mengikuti perangkat. Pengaturan lama tetap valid; peta suara pada cadangan divalidasi ketat. Ekspor satu hari/30 hari memakai satu pemilih periode dan satu tombol di panel pengingat. Satu pemilih lokasi disimpan dalam panel yang dapat dibuka.
+- Pemutar kecil dapat digeser kiri/kanan untuk menghentikan audio, mengosongkan sumber/antrean, dan menyembunyikan popup. Geser pendek mengembalikan posisi; klik kontrol tetap bekerja. Tombol tutup mendukung keyboard.
+- Beranda menggunakan komponen kartu salat yang sama dan seluruh kartu menaut ke modul salat. Latar sapaan/header mengikuti enam fase waktu tanpa perubahan dimensi/lengkungan. Avatar tunggal di kanan header menggabungkan profil dan menu fitur; garis pemisah header dihapus.
+- Shell navigasi mempertahankan fokus pada tautan, tombol, summary, formulir, dan konten editable, sehingga efek perpindahan halaman tidak mengambil fokus saat pengguna membuka menu atau mengisi catatan.
+- Aset masjid transparan dibuat melalui built-in imagegen dan dioptimasi Next/Image. Prompt dan asal tercatat pada `public/licenses/generated-assets.md`. Aset optimasi yang di-cache dibatasi ke path masjid publik yang diizinkan; pengujian offline memeriksa gambar benar-benar dapat dimuat ulang.
+- Pelataran kiblat memakai marmer, kolom, lengkung dua tingkat, kubah dan menara dari geometri lokal; bentuk arsitektur merupakan interpretasi ilustratif. Material/geometry berulang menggunakan instancing dan bayangan dibatasi resolusinya. Ruang melebar ke tepi konten, tanpa bingkai/shadow kartu, dan melebur lewat gradasi atas/bawah.
+- Ruang kiblat Three.js dimuat khusus pada halaman kiblat. Model Ka’bah dibuat dari geometri lokal, dengan kontrol geser, tombol dan keyboard, serta kompas absolut setelah izin. Arah relatif tanpa acuan utara ditolak; sensor yang tidak memberi data kembali ke manual. Tampilan sejajar manual dibedakan dari perkiraan sensor. WebGL tidak tersedia memakai peta.
+- Uji sensor memakai event sintetis/izin simulasi; belum menjadi validasi magnetometer ponsel fisik atau kompensasi deklinasi magnetik. Kamera tidak diminta dan diblokir oleh Permissions-Policy.
+
+Referensi notifikasi: [Notifications API](https://developer.mozilla.org/en-US/docs/Web/API/Notifications_API/Using_the_Notifications_API) dan [WebKit: Web Push pada iOS/iPadOS](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/). Sumber setiap foto tersedia di `public/licenses/photo-credits.txt`.
+
+Referensi suara aplikasi: [Web Audio best practices](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Best_practices) dan [autoplay untuk media/Web Audio](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay). Nada khusus memerlukan aktivasi audio oleh pengguna pada sesi browser tersebut; tidak menjadi alarm latar belakang setelah aplikasi ditutup.
+
+Referensi kiblat 3D: [Three.js](https://threejs.org/docs/) dan [W3C Device Orientation, termasuk proyeksi kompas A.1](https://www.w3.org/TR/orientation-event/). Renderer dibatasi resolusinya, menghormati preferensi gerakan berkurang, berhenti menggambar saat dokumen tersembunyi, dan membuang resource GPU saat modul ditutup.
+
+Referensi suasana pelataran: [arsitektur Masjidil Haram](https://alharamain.gov.sa/public/?page=haram-architecture-en&site=tr) dan [SPA: arsitektur masjid](https://spa.gov.sa/en/N2531355). Referensi dipakai untuk ciri marmer, lengkung dan kolom; tidak ada foto sumber yang disalin ke model.

@@ -72,6 +72,29 @@ export function validData(value: unknown): value is AppData {
     ) &&
     Array.isArray(d.completed) &&
     d.completed.every((x) => typeof x === 'string') &&
+    (d.prayerReminders === undefined ||
+      (!!d.prayerReminders &&
+        typeof d.prayerReminders.enabled === 'boolean' &&
+        [0, 5, 10, 15].includes(d.prayerReminders.minutesBefore) &&
+        Array.isArray(d.prayerReminders.prayers) &&
+        d.prayerReminders.prayers.length <= 7 &&
+        new Set(d.prayerReminders.prayers).size === d.prayerReminders.prayers.length &&
+        d.prayerReminders.prayers.every((name) =>
+          ['Imsak', 'Subuh', 'Terbit', 'Zuhur', 'Asar', 'Magrib', 'Isya'].includes(name),
+        ) &&
+        (d.prayerReminders.sounds === undefined ||
+          (!!d.prayerReminders.sounds &&
+            typeof d.prayerReminders.sounds === 'object' &&
+            !Array.isArray(d.prayerReminders.sounds) &&
+            Object.entries(d.prayerReminders.sounds).length <= 7 &&
+            Object.entries(d.prayerReminders.sounds).every(
+              ([name, sound]) =>
+                ['Imsak', 'Subuh', 'Terbit', 'Zuhur', 'Asar', 'Magrib', 'Isya'].includes(name) &&
+                !!sound &&
+                typeof sound === 'object' &&
+                ['silent', 'soft', 'bell', 'chime'].includes(sound.tone) &&
+                [5, 10, 15, 20, 30, 60].includes(sound.duration),
+            ))))) &&
     Array.isArray(d.groups) &&
     d.groups.every(
       (g) =>

@@ -1,14 +1,21 @@
 'use client';
-import { clockTime, countdown, nextPrayer, prayerSchedule } from '@/lib/prayer';
+import { clockTime, countdown, nextPrayer, prayerSchedule, sameLocalDay } from '@/lib/prayer';
 import type { Place } from '@/lib/types';
+import { dayCycle } from './day-cycle';
+import { hijriDate, lunarPhase, MoonShape } from './lunar';
 export function PrayerWidget({ place, now }: { place: Place; now: Date }) {
   const next = nextPrayer(place, now);
-  const schedule = prayerSchedule(place, now).filter((p) => p.name !== 'Terbit');
-  const start = +schedule[0].time,
-    end = +schedule[4].time;
-  const progress = Math.max(0, Math.min(1, (+now - start) / (end - start)));
-  const x = 20 + progress * 320,
-    y = 100 - Math.sin(progress * Math.PI) * 76;
+  const tomorrow = !sameLocalDay(now, next.time, place.timezone);
+  const schedule = prayerSchedule(place, next.time).filter((p) => p.name !== 'Terbit');
+  const sky = dayCycle(place, now);
+  const hijri = hijriDate(place, now);
+  const moon = lunarPhase(hijri.day);
+  const progress = sky.progress;
+  const point = (t: number) => ({
+    x: 20 * (1 - t) ** 3 + 375 * (1 - t) ** 2 * t + 705 * (1 - t) * t ** 2 + 340 * t ** 3,
+    y: 100 - 306 * t * (1 - t),
+  });
+  const { x, y } = point(progress);
   const date = new Intl.DateTimeFormat('id-ID', {
     timeZone: place.timezone,
     weekday: 'short',
@@ -18,6 +25,8 @@ export function PrayerWidget({ place, now }: { place: Place; now: Date }) {
   return (
     <section
       className="prayer-widget"
+      data-phase={sky.phase}
+      data-body={sky.body}
       aria-label={`Salat berikutnya ${next.name} pukul ${clockTime(next.time, place.timezone)}`}
     >
       <div className="prayer-widget-top">
@@ -25,13 +34,13 @@ export function PrayerWidget({ place, now }: { place: Place; now: Date }) {
           <strong>Waktu Salat</strong> <small>{place.name}</small>
         </span>
         <span className="widget-live" role="img" aria-label="Diperbarui langsung" />
-        <time>
+        <time dateTime={now.toISOString()}>
           {date} <b>{clockTime(now, place.timezone)}</b>
         </time>
       </div>
       <div className="prayer-widget-body">
         <div className="next-prayer">
-          <small>BERIKUTNYA</small>
+          <small>BERIKUTNYA{tomorrow ? ' · BESOK' : ''}</small>
           <h2>{next.name}</h2>
           <strong>{clockTime(next.time, place.timezone)}</strong>
           <p>{countdown(next.time, now)}</p>
@@ -40,6 +49,22 @@ export function PrayerWidget({ place, now }: { place: Place; now: Date }) {
           </div>
         </div>
         <div className="prayer-curve">
+          <div
+            className="lunar-preview"
+            role="img"
+            aria-label={`Ilustrasi ${moon.label}, ${hijri.label}`}
+          >
+            <svg viewBox="-28 -28 56 56" aria-hidden="true">
+              <MoonShape day={hijri.day} />
+            </svg>
+            <span>
+              {hijri.day} {hijri.month}
+              <small>{hijri.year} H</small>
+            </span>
+          </div>
+          <span className="sky-state">
+            {sky.label} · {sky.body === 'moon' ? moon.label : 'Matahari'}
+          </span>
           <svg viewBox="0 0 360 120" aria-hidden="true">
             <defs>
               <linearGradient id="prayer-line">
@@ -65,24 +90,41 @@ export function PrayerWidget({ place, now }: { place: Place; now: Date }) {
               strokeWidth="3"
             />
             <path d="M20 110H340" stroke="#ffffff20" />
-            {schedule.map((p, i) => {
-              const t = (+p.time - start) / (end - start);
-              return (
+            {sky.body === 'moon' &&
+              [
+                [45, 24],
+                [114, 9],
+                [205, 14],
+                [278, 7],
+                [320, 39],
+              ].map(([cx, cy], i) => (
                 <circle
-                  key={p.name}
-                  cx={20 + t * 320}
-                  cy={100 - Math.sin(t * Math.PI) * 76}
-                  r={i === 0 || i === 4 ? 3 : 3.5}
-                  fill="#cac5f5"
+                  key={i}
+                  className="sky-star"
+                  cx={cx}
+                  cy={cy}
+                  r="1.2"
+                  fill="#d9e3ff"
+                  style={{ animationDelay: `${i * 0.7}s` }}
                 />
-              );
-            })}
-            <circle cx={x} cy={y} r="19" fill="url(#sun-glow)" />
-            <circle cx={x} cy={y} r="5.5" fill="#fff9dd" />
+              ))}
+            <g className="prayer-sun" style={{ transform: `translate(${x}px, ${y}px)` }}>
+              {sky.body === 'moon' ? (
+                <>
+                  <circle r="18" fill="#a6bcff" opacity=".09" />
+                  <MoonShape day={hijri.day} radius={10} />
+                </>
+              ) : (
+                <>
+                  <circle r="19" fill="url(#sun-glow)" />
+                  <circle r="5.5" fill="#fff9dd" />
+                </>
+              )}
+            </g>
           </svg>
           <div className="curve-labels">
             {schedule.map((p) => (
-              <div key={p.name} className={p.name === next.name ? 'upcoming' : ''}>
+              <div key={p.name} className={+p.time === +next.time ? 'upcoming' : ''}>
                 <span>{p.name}</span>
                 <small>{clockTime(p.time, place.timezone)}</small>
               </div>
@@ -90,7 +132,9 @@ export function PrayerWidget({ place, now }: { place: Place; now: Date }) {
           </div>
         </div>
       </div>
-      <p className="widget-zone">{place.timezone} · waktu setempat</p>
+      <p className="widget-zone">
+        {place.timezone} · {tomorrow ? 'jadwal besok' : 'waktu setempat'}
+      </p>
     </section>
   );
 }

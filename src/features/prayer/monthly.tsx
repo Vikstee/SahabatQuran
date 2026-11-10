@@ -1,9 +1,10 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Download } from 'lucide-react';
 import { useApp } from '@/components/app-provider';
 import { ButtonLink, ErrorMessage, Loading } from '@/components/ui';
-import { calendarDate, clockTime, prayerSchedule } from '@/lib/prayer';
+import { calendarDate, clockTime, prayerScheduleForDate, provinceTimezone } from '@/lib/prayer';
+import { useNow } from './use-now';
 type Day = {
   tanggal: number;
   tanggal_lengkap?: string;
@@ -19,18 +20,21 @@ type Day = {
 };
 export default function Monthly() {
   const { data } = useApp();
-  const today = calendarDate(new Date(), data.location.timezone);
+  const now = useNow();
+  const initial = calendarDate(now, data.location.timezone);
   const [provinces, setProvinces] = useState<string[]>([]),
     [province, setProvince] = useState(''),
     [districts, setDistricts] = useState<string[]>([]),
     [district, setDistrict] = useState('');
-  const [month, setMonth] = useState(today.month),
-    [year, setYear] = useState(today.year),
+  const [month, setMonth] = useState(initial.month),
+    [year, setYear] = useState(initial.year),
     [official, setOfficial] = useState(false),
     [days, setDays] = useState<Day[] | null>(null),
     [error, setError] = useState(''),
     [loading, setLoading] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const timezone = official ? provinceTimezone(province) : data.location.timezone;
+  const today = calendarDate(now, timezone);
   useEffect(() => {
     fetch('/data/provinces.json')
       .then((r) => r.json())
@@ -96,24 +100,26 @@ export default function Monthly() {
       });
     return () => c.abort();
   }, [province, district, month, year, official, attempt]);
-  const localDays: Day[] =
-    Number.isInteger(year) && year >= 1900 && year <= 9999
-      ? Array.from({ length: new Date(year, month, 0).getDate() }, (_, i) => {
-          const now = new Date(Date.UTC(year, month - 1, i + 1, 6)),
-            times = prayerSchedule(data.location, now);
-          return {
-            tanggal: i + 1,
-            imsak: clockTime(new Date(+times[0].time - 10 * 60000), data.location.timezone),
-            subuh: clockTime(times[0].time, data.location.timezone),
-            terbit: clockTime(times[1].time, data.location.timezone),
-            dhuha: '—',
-            dzuhur: clockTime(times[2].time, data.location.timezone),
-            ashar: clockTime(times[3].time, data.location.timezone),
-            maghrib: clockTime(times[4].time, data.location.timezone),
-            isya: clockTime(times[5].time, data.location.timezone),
-          };
-        })
-      : [];
+  const localDays: Day[] = useMemo(
+    () =>
+      Number.isInteger(year) && year >= 1900 && year <= 9999
+        ? Array.from({ length: new Date(year, month, 0).getDate() }, (_, i) => {
+            const times = prayerScheduleForDate(data.location, year, month, i + 1);
+            return {
+              tanggal: i + 1,
+              imsak: clockTime(new Date(+times[0].time - 10 * 60000), data.location.timezone),
+              subuh: clockTime(times[0].time, data.location.timezone),
+              terbit: clockTime(times[1].time, data.location.timezone),
+              dhuha: '—',
+              dzuhur: clockTime(times[2].time, data.location.timezone),
+              ashar: clockTime(times[3].time, data.location.timezone),
+              maghrib: clockTime(times[4].time, data.location.timezone),
+              isya: clockTime(times[5].time, data.location.timezone),
+            };
+          })
+        : [],
+    [data.location, year, month],
+  );
   const shown = official ? (days ?? []) : localDays;
   const columns = [
     ['tanggal', 'Tanggal'],
@@ -169,7 +175,14 @@ export default function Monthly() {
         <div className="month-controls">
           <label className="web-field">
             Provinsi
-            <select value={province} onChange={(e) => setProvince(e.target.value)}>
+            <select
+              value={province}
+              onChange={(e) => {
+                setProvince(e.target.value);
+                setDays(null);
+                setError('');
+              }}
+            >
               {provinces.map((p) => (
                 <option key={p}>{p}</option>
               ))}
@@ -179,7 +192,10 @@ export default function Monthly() {
             Kabupaten/kota
             <select
               value={district}
-              onChange={(e) => setDistrict(e.target.value)}
+              onChange={(e) => {
+                setDistrict(e.target.value);
+                setDays(null);
+              }}
               disabled={!districts.length}
             >
               {!districts.length && <option>Memuat wilayah…</option>}
@@ -228,7 +244,7 @@ export default function Monthly() {
       </div>
       <p className="source-badge">
         {official
-          ? 'Sumber: Bimas Islam Kemenag RI melalui EQuran.id'
+          ? `Sumber: Bimas Islam Kemenag RI melalui EQuran.id · ${district || province} · ${timezone}`
           : 'Sumber: perhitungan astronomis Adhan di perangkat'}
       </p>
       {loading && <Loading />}
@@ -292,7 +308,7 @@ export default function Monthly() {
               </tbody>
             </table>
           </div>
-          <button className="button secondary" onClick={download}>
+          <button className="button secondary" onClick={download} disabled={loading}>
             <Download size={17} />
             Unduh jadwal CSV
           </button>

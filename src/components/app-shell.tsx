@@ -20,6 +20,7 @@ import { Loading } from './ui';
 import { useAudioControls as useAudio } from '@/features/quran/audio-provider';
 import dynamic from 'next/dynamic';
 const MiniPlayer = dynamic(() => import('@/features/quran/mini-player'));
+const PrayerNotifications = dynamic(() => import('@/features/prayer/notifications'));
 const items = [
   ['/', 'Beranda', Home],
   ['/quran', 'Al-Qur’an', BookOpen],
@@ -67,7 +68,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       )[section] ?? '01');
   useEffect(() => {
     scroll.current?.scrollTo(0, 0);
-    titleRef.current?.focus({ preventScroll: true });
+    const active = document.activeElement;
+    const interacting =
+      active instanceof HTMLElement &&
+      (active.isContentEditable || !!active.closest('a, button, summary, input, textarea, select'));
+    if (!interacting) titleRef.current?.focus({ preventScroll: true });
     document.title = `${title} · Sahabat Qur’an`;
   }, [pathname, title]);
   useEffect(() => {
@@ -202,11 +207,15 @@ export function AppShell({ children }: { children: ReactNode }) {
             {title}
           </h2>
           <details className="app-menu">
-            <summary aria-label="Buka fitur lainnya">
-              <span aria-hidden="true">•••</span>
+            <summary aria-label="Buka menu profil">
+              <span className="header-avatar" aria-hidden="true">
+                {data.name.slice(0, 2).toUpperCase()}
+              </span>
             </summary>
-            <nav aria-label="Fitur lainnya">
+            <nav aria-label="Menu profil dan fitur">
               {[
+                ['/pengaturan', 'Profil & pengaturan'],
+                ['/akun', user ? 'Kelola akun' : 'Masuk / daftar'],
                 ['/quran/audio', 'Pemutar audio'],
                 ['/game', 'Game edukatif'],
                 ['/asisten', 'Asisten Al-Qur’an'],
@@ -225,14 +234,6 @@ export function AppShell({ children }: { children: ReactNode }) {
               ))}
             </nav>
           </details>
-          <Link
-            prefetch={false}
-            href="/pengaturan"
-            className="icon-button profile-button"
-            aria-label="Pengaturan pribadi"
-          >
-            <UserRound size={19} />
-          </Link>
         </header>
         {!online && (
           <div className="connection-banner" role="status">
@@ -250,6 +251,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
         <MiniPlayer />
+        {ready && <PrayerNotifications />}
         <nav className="bottom-nav" aria-label="Navigasi utama">
           {items.map(([href, label, Icon]) => {
             const active = href === '/' ? home : pathname.startsWith(href);

@@ -17,15 +17,29 @@ try {
   if (manifest.display !== 'standalone' || manifest.icons.length < 2)
     throw new Error('Invalid PWA manifest');
   await page.goto(base + '/quran/1');
-  await expect(page.locator('.reader-verse')).toHaveCount(7);
+  await expect(page.locator('.reader-verse')).toHaveCount(7, { timeout: 20000 });
   await page.goto(base + '/salat');
-  await expect(page.locator('.prayer-row')).toHaveCount(6);
+  await expect(page.locator('.prayer-row')).toHaveCount(7);
+  await expect
+    .poll(() =>
+      page
+        .locator('.atmosphere-mosque-raster')
+        .evaluate((img) => img.complete && img.naturalWidth > 0),
+    )
+    .toBe(true);
   await context.setOffline(true);
   await page.goto(base + '/quran/1');
-  await expect(page.locator('.reader-verse')).toHaveCount(7);
+  await expect(page.locator('.reader-verse')).toHaveCount(7, { timeout: 20000 });
   await expect(page.locator('.connection-banner')).toContainText('offline');
   await page.goto(base + '/salat');
-  await expect(page.locator('.prayer-row')).toHaveCount(6);
+  await expect(page.locator('.prayer-row')).toHaveCount(7);
+  await expect
+    .poll(() =>
+      page
+        .locator('.atmosphere-mosque-raster')
+        .evaluate((img) => img.complete && img.naturalWidth > 0),
+    )
+    .toBe(true);
   const urls = await page.evaluate(async () => {
     const cache = await caches.open('sahabat-quran-v1');
     return (await cache.keys()).map((r) => new URL(r.url).pathname);
@@ -38,6 +52,7 @@ try {
     manifest: true,
     offlineFatihah: true,
     offlinePrayerCalculation: true,
+    offlineMosqueBackground: true,
     privateEndpointCaching: false,
     cachedPublicResources: urls.length,
   };

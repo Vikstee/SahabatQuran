@@ -107,7 +107,7 @@ export default function Journal({ segments }: FeatureProps) {
             <span>Catatan saya</span>
           </div>
           <div className="stat">
-            <strong>{data.completed.filter((x) => !x.endsWith(':quiz')).length}</strong>
+            <strong>{data.completed.filter((x) => !x.includes(':')).length}</strong>
             <span>Sesi selesai</span>
           </div>
           <div className="stat">

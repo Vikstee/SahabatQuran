@@ -315,7 +315,12 @@ function Reader({ id }: { id: number }) {
         </div>
       </div>
       <ReaderPlayer surah={surah} />
-      <div className="reader-controls">
+      <div
+        className="reader-controls"
+        role="group"
+        aria-label="Pengaturan tampilan ayat"
+        tabIndex={0}
+      >
         <label>
           Ke ayat
           <select aria-label="Lompat ke ayat" onChange={(e) => jump(Number(e.target.value))}>
@@ -332,8 +337,6 @@ function Reader({ id }: { id: number }) {
           />
           Terjemahan
         </label>
-      </div>
-      <div className="reader-controls">
         <label>
           <input
             type="checkbox"

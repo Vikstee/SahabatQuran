@@ -26,11 +26,12 @@ npm start
 ## Fitur dan alur
 
 - **Al-Qur’an:** 114 surah / 6.236 ayat, Arab, latin, terjemahan, tafsir sumber, pencarian surah, lompat ayat, penanda, catatan ayat, dan berbagi.
-- **Satu pemutar murottal:** enam qari, surah penuh atau per ayat, antrean, ulang, acak, kecepatan, progres, dan pemutar kecil yang bertahan saat berpindah halaman. Pembaca dan halaman audio menggunakan satu elemen audio.
-- **Salat:** tanggal dan lokasi dinamis, hitung mundur, widget gelap, pemilihan kota/GPS, kalender `.ics`, tabel bulanan, dan ekspor CSV.
+- **Satu pemutar murottal:** enam qari, surah penuh atau per ayat, antrean, ulang, acak, kecepatan, progres, dan pemutar kecil yang bertahan saat berpindah halaman. Geser pemutar kecil ke kiri/kanan atau tekan tutup untuk menghentikan audio dan menyembunyikannya. Pembaca dan halaman audio menggunakan satu elemen audio.
+- **Salat:** tanggal dan zona wilayah dinamis, hitung mundur/kurva langsung, fase bulan dan tanggal Hijriah, latar ilustrasi masjid yang menyatu lewat gradasi, daftar vertikal dengan status waktu, kota/GPS, kalender `.ics`, tabel bulanan, dan ekspor CSV. Informasi waktu tetap pada satu kartu.
+- **Pengingat:** tujuh waktu termasuk Imsak dan Syuruq, pilihan per waktu/semua, jeda 0/5/10/15 menit, serta nada lembut, lonceng, dentang, atau tanpa suara. Lama dering 5/10/15/20/30/60 detik berlaku pada suara aplikasi aktif. Notifikasi browser dan kalender 30 hari mengikuti dukungan perangkat. Pilihan tersimpan di profil perangkat dan ikut cadangan cloud yang dipilih pengguna.
 - **Jadwal wilayah:** pilihan provinsi/kabupaten dari EQuran.id yang mencantumkan Bimas Islam Kemenag RI sebagai sumber. Tahun/bulan diminta sesuai pilihan, tanpa tabel tahun tetap. Perhitungan astronomis lokal tersedia terpisah, dengan label sumber yang jelas.
-- **Kiblat:** arah geografis dan jarak ke Ka’bah. Orientasi utara tetap; tidak menggunakan sensor kompas atau kamera AR.
-- **Belajar:** empat perjalanan dengan bacaan, latihan, koreksi jawaban, refleksi, dan progres yang dicatat setelah menyimpan refleksi.
+- **Kiblat 3D:** ruang Three.js dengan model Ka’bah dan interpretasi pelataran Masjidil Haram: marmer, lengkung bertingkat, kubah, dan menara. Gradasi menyatu dengan halaman. Arah geografis, kompas absolut setelah izin, serta kontrol geser/tombol/keyboard memakai satu modul. Mode manual diberi label simulasi; WebGL tidak tersedia memakai peta. Tidak menggunakan kamera.
+- **Belajar:** empat perjalanan dengan bacaan, latihan, koreksi jawaban, refleksi, dan peta progres. Langkah aktif mengikuti penanda baca/latihan yang tersimpan; penyelesaian sesi dicatat setelah refleksi disimpan. Langkah yang belum tersedia ditandai terkunci.
 - **Game:** sambung ayat dan tebak ayat melalui murottal; soal dan kunci dibentuk dari urutan ayat sumber.
 - **Asisten Al-Qur’an:** pencarian semantik AI EQuran.id, lalu verifikasi setiap teks hasil terhadap korpus. Jika layanan tidak tersedia, beralih ke pencarian kata kunci yang ditandai. Tidak membuat fatwa atau jawaban agama generatif.
 - **Doa & dzikir:** 227 bacaan pada snapshot saat ini, dengan latin, arti, kategori, dan keterangan sumber. Jumlah/ID mengikuti penyedia.
@@ -62,7 +63,25 @@ artifacts/                bukti audit dan pratinjau lokal
 Sahabat-Quran/            referensi desain asli, dipertahankan tanpa perubahan
 ```
 
-`reference.css` mempertahankan gaya sumber. `globals.css` menyesuaikan aplikasi web, grid desktop, dan layar kecil. `features/quran/quran.css` berisi pembaruan desain pembaca/pemutar. Kode fitur dimuat dengan `next/dynamic`; player provider tetap hidup pada layout sehingga audio tidak terputus saat navigasi.
+`reference.css` mempertahankan gaya sumber. `globals.css` menyesuaikan aplikasi web, grid desktop, dan layar kecil. CSS pembaca/pemutar, salat, dan perjalanan disimpan pada folder fitur masing-masing. Kode fitur dimuat dengan `next/dynamic`; player provider tetap hidup pada layout sehingga audio tidak terputus saat navigasi. Nama Arab memakai teks kanonis dan menyesuaikan ruang setelah font/ukuran panel berubah. Foto surah memakai enam tema ilustratif lokal. Slider menampilkan pratinjau saat digeser, lalu melakukan seek ketika dilepas.
+
+## Mengatur pengingat
+
+1. Pada halaman salat, tekan ikon suara untuk memilih waktu, atau buka **Pengingat & kalender → Pilih semua waktu**. Imsak (estimasi 10 menit sebelum Subuh) dan Syuruq opsional; keduanya tidak mengubah salat wajib berikutnya.
+2. Tekan ikon durasi untuk memilih nada dan lama dering tiap waktu; tombol contoh dapat dihentikan dan berhenti otomatis sesuai durasi. Pilih jeda 0, 5, 10, atau 15 menit. **Aktifkan pengingat** meminta izin notifikasi dan mengaktifkan audio setelah ditekan. Setelah reload, gunakan **Aktifkan suara sesi ini** bila browser menangguhkan audio. Jika izin notifikasi ditolak, suara di aplikasi yang aktif masih dapat digunakan.
+3. Notifikasi lokal memakai jadwal astronomis wilayah pilihan, pemeriksaan setiap 15 detik, jendela pemicu satu menit, dan kunci pengiriman per waktu/wilayah. Notifikasi yang terlambat karena aplikasi tidak aktif tidak dikirim ulang sebagai pengingat lama.
+4. Gunakan satu tombol **Simpan ke kalender**, dengan pilihan **Tanggal terpilih · semua salat** atau **30 hari dari tanggal terpilih · salat pilihan**. Impor berkas dan izinkan alarm di kalender untuk pengingat saat aplikasi ditutup. Unduh ulang setelah mengganti wilayah/pilihan. Tidak ada server push atau cron latar belakang pada versi lokal ini.
+5. Suara pengingat memakai Web Audio dan menjeda murottal yang sedang diputar. Nada/durasi khusus hanya berlaku di aplikasi aktif; suara notifikasi OS dan kalender mengikuti perangkat. Izin sistem/perangkat dapat menunda atau memblokir pemberitahuan. Pada iPhone/iPad gunakan web app di layar utama bila izin browser tidak tersedia. GPS memberikan koordinat; zona waktu bisa diperiksa dan dipilih terpisah.
+
+## Ruang kiblat dan ritme hari
+
+Beranda memakai kartu waktu salat yang sama dengan modul salat; seluruh kartu membuka `/salat`. Gradasi area sapaan/header mengikuti waktu wilayah dengan warna tenang tanpa mengubah bentuk panel. Avatar tunggal di kanan header membuka profil, akun, dan fitur tambahan.
+
+Kiblat menggunakan Three.js hanya pada halaman kiblat. Aktifkan sensor dari tombol untuk meminta izin gerakan/kompas; arah relatif tanpa acuan utara tidak dipakai sebagai kompas. Pegang ponsel tegak dan putar perlahan. Mode manual bisa digeser dan memakai tombol kiri/kanan atau keyboard. Indikator sejajar memiliki toleransi ±5°; dalam mode manual indikator hanya menyatakan tampilan sejajar. Sensor vendor dapat memakai utara magnetik; kalibrasi dan pemeriksaan perangkat fisik tetap diperlukan.
+
+Widget dan latar masjid berubah menjadi fajar, pagi, siang, sore, senja, dan malam menurut jadwal wilayah. Kartu dan masjid berbagi satu foto/gradasi latar. Tarik pegangan ke atas (atau tekan/Enter) untuk menggeser kartu keluar dan menampilkan judul ringkas, jam salat, sisa waktu, serta masjid kecil. Bagian ringkas dan pegangan tetap terlihat saat menggulir daftar; tarik kembali ke bawah untuk membuka kartu. Tata letak kartu lengkap dipertahankan. Notasi waktu tidak ditampilkan ganda pada dua keadaan tersebut.
+
+Matahari mengikuti interval terbit–Magrib; bulan ilustratif mengikuti interval Magrib–terbit berikutnya, termasuk setelah Isya dan melintasi tengah malam. Fase sabit/perbani/purnama mengikuti tanggal kalender Hijriah sipil (`islamic-civil`) yang sama antarbrowser, dengan pergantian hari setelah Magrib. Fase ini ilustrasi kalender, bukan pengamatan hilal atau ephemeris Bulan. Masjid menggunakan [aset asli yang dibuat melalui imagegen beserta prompt](public/licenses/generated-assets.md); bukan foto masjid nyata. Langit/awan, warna waktu, animasi, dan informasi dirender terpisah.
 
 ## Supabase
 
@@ -88,7 +107,7 @@ node scripts/audit-cloud.mjs --ipv6 # uji dua identitas dalam transaksi rollback
 - [SDK resmi EQuran.id](https://github.com/equran/equran), [API Al-Qur’an](https://equran.id/apidev/v2), [doa](https://equran.id/apidev/doa), [jadwal](https://equran.id/apidev/shalat), [pencarian semantik](https://equran.id/apidev/vector).
 - [Adhan](https://github.com/batoulapps/adhan-js): algoritma astronomi Jean Meeus. Parameter lokal: Subuh 20°, Isya 18°, Asar Syafi’i, tambahan dua menit pada waktu salat. Ini bukan pengesahan jadwal resmi Kemenag.
 - Jadwal lokal dihitung untuk setiap tanggal dari koordinat dan zona waktu IANA. Tidak bergantung pada berkas jadwal 2026 atau subscription API berbayar. Pengujian mencakup pergantian tanggal/zona dan tahun hingga 2099; layanan resmi tetap bergantung pada ketersediaan periode dari penyedia.
-- Kalender Hijriah mengikuti perhitungan browser, dapat berbeda dari penetapan resmi. Imsak lokal adalah estimasi 10 menit sebelum Subuh. Dhuha hanya ditampilkan bila tersedia dari jadwal wilayah.
+- Kalender Hijriah memakai `Intl` dengan metode sipil `islamic-civil`, dapat berbeda dari penetapan resmi. Imsak lokal adalah estimasi 10 menit sebelum Subuh. Dhuha hanya ditampilkan bila tersedia dari jadwal wilayah.
 - Aset/foto/font dan lisensinya mengikuti referensi pengguna; daftar pada `Sahabat-Quran/SUMBER-VISUAL.txt` dan `public/licenses/`.
 
 ## Audit dan pengujian

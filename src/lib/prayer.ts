@@ -25,8 +25,11 @@ export function calendarDate(now: Date, timezone: string) {
 }
 export function prayerSchedule(place: Place, now = new Date(), dayOffset = 0) {
   const { year, month, day } = calendarDate(now, place.timezone);
+  return prayerScheduleForDate(place, year, month, day + dayOffset);
+}
+export function prayerScheduleForDate(place: Place, year: number, month: number, day: number) {
   // Adhan reads calendar components in the runtime zone; the returned instants are UTC.
-  const date = new Date(year, month - 1, day + dayOffset, 12);
+  const date = new Date(year, month - 1, day, 12);
   const parameters = new CalculationParameters('Other', 20, 18);
   parameters.madhab = Madhab.Shafi;
   parameters.adjustments = { fajr: 2, sunrise: 0, dhuhr: 2, asr: 2, maghrib: 2, isha: 2 };
@@ -38,6 +41,21 @@ export function prayerSchedule(place: Place, now = new Date(), dayOffset = 0) {
 export function nextPrayer(place: Place, now: Date) {
   const today = prayerSchedule(place, now);
   return today.find((p) => p.name !== 'Terbit' && p.time > now) ?? prayerSchedule(place, now, 1)[0];
+}
+export function sameLocalDay(a: Date, b: Date, timezone: string) {
+  const first = calendarDate(a, timezone),
+    second = calendarDate(b, timezone);
+  return first.year === second.year && first.month === second.month && first.day === second.day;
+}
+export function prayerStatus(time: Date, now: Date, next: Date) {
+  if (+time === +next) return 'next';
+  return time <= now ? 'passed' : 'upcoming';
+}
+export function provinceTimezone(province: string) {
+  if (/^(Papua|Maluku)/.test(province)) return 'Asia/Jayapura';
+  if (/^(Bali|Nusa Tenggara|Sulawesi|Gorontalo|Kalimantan (Selatan|Timur|Utara))/.test(province))
+    return 'Asia/Makassar';
+  return 'Asia/Jakarta';
 }
 export function clockTime(date: Date, timezone: string) {
   return new Intl.DateTimeFormat('id-ID', {

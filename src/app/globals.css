@@ -99,8 +99,9 @@ img {
   min-height: 64px;
   height: 64px;
   padding: 8px 24px;
-  border-bottom: 1px solid #dce7df;
+  border-bottom: 0;
   background: var(--bg);
+  box-shadow: none;
 }
 .phone .app-header h2 {
   outline: none;
@@ -129,6 +130,10 @@ img {
 }
 .phone .bottom-nav {
   display: none;
+  background: #f8fbf6f7;
+  border: 1px solid #e0e9df;
+  box-shadow: 0 6px 24px #183c2b26;
+  backdrop-filter: blur(14px);
 }
 .phone h1 {
   font-size: 30px;
@@ -324,7 +329,7 @@ img {
   flex-direction: column;
   text-align: center;
   gap: 13px;
-  color: #5f7867;
+  color: #526e5a;
 }
 .app-empty .icon-25d {
   width: 116px;
@@ -505,6 +510,97 @@ img {
   padding: 18px 32px 56px;
   background: #08796b;
   gap: 24px;
+}
+.home-prayer-link {
+  display: block;
+  border-radius: 24px;
+}
+.phone.is-home:has(.home-masthead) {
+  --home-sky-top: #142035;
+  --home-sky-bottom: #23364c;
+}
+.phone.is-home:has(.home-masthead[data-phase='dawn']) {
+  --home-sky-top: #45425d;
+  --home-sky-bottom: #655565;
+}
+.phone.is-home:has(.home-masthead[data-phase='morning']) {
+  --home-sky-top: #3e5b6b;
+  --home-sky-bottom: #54717d;
+}
+.phone.is-home:has(.home-masthead[data-phase='day']) {
+  --home-sky-top: #3e626b;
+  --home-sky-bottom: #53777c;
+}
+.phone.is-home:has(.home-masthead[data-phase='afternoon']) {
+  --home-sky-top: #655954;
+  --home-sky-bottom: #806a5c;
+}
+.phone.is-home:has(.home-masthead[data-phase='dusk']) {
+  --home-sky-top: #514156;
+  --home-sky-bottom: #705361;
+}
+.phone.is-home .app-header {
+  background: var(--home-sky-top, #142035);
+}
+.phone.is-home .home-masthead {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--home-sky-top), var(--home-sky-bottom));
+}
+.home-masthead::before,
+.home-masthead::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+.home-masthead::before {
+  inset: 0;
+  opacity: 0.5;
+  background:
+    radial-gradient(circle at 32% 7%, #c4d2e9 1px, transparent 1.6px),
+    radial-gradient(circle at 57% 5%, #d7e3f4 0.8px, transparent 1.4px),
+    radial-gradient(circle at 68% 16%, #d7e3f4 1.2px, transparent 1.8px),
+    radial-gradient(circle at 86% 5%, #c4d2e9 0.9px, transparent 1.5px),
+    radial-gradient(circle at 95% 12%, #d7e3f4 0.8px, transparent 1.4px),
+    radial-gradient(circle at 93% 38%, #b4c9e5 1px, transparent 1.6px),
+    radial-gradient(circle at 7% 67%, #c4d2e9 1px, transparent 1.6px),
+    radial-gradient(circle at 74% 91%, #d7e3f4 1px, transparent 1.6px);
+  animation: home-star-shimmer 7s ease-in-out infinite alternate;
+}
+.home-masthead::after {
+  inset: -12% -25% 10% -10%;
+  background:
+    radial-gradient(ellipse 15% 6% at 64% 20%, #b4c5dd2e 35%, transparent 85%),
+    radial-gradient(ellipse 24% 8% at 78% 24%, #b4c5dd26 35%, transparent 85%),
+    radial-gradient(ellipse 13% 5% at 94% 26%, #b4c5dd21 35%, transparent 85%),
+    radial-gradient(ellipse 40% 12% at 15% 82%, #d4dfeb21, transparent);
+  mask-image: linear-gradient(transparent, #000 18%, #000 85%, transparent);
+  filter: blur(6px);
+  animation: home-cloud-drift 18s ease-in-out infinite alternate;
+}
+.home-masthead:is([data-phase='morning'], [data-phase='day'], [data-phase='afternoon'])::before {
+  opacity: 0;
+  animation: none;
+}
+@keyframes home-star-shimmer {
+  from {
+    opacity: 0.32;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0.65;
+    transform: translateY(-3px);
+  }
+}
+@keyframes home-cloud-drift {
+  to {
+    transform: translateX(9%);
+  }
+}
+.phone.is-home .fresh-greeting p {
+  color: #ecedf1;
 }
 .phone .fresh-greeting h1 {
   font-size: 29px;
@@ -713,6 +809,10 @@ img {
   height: 100%;
   background: linear-gradient(90deg, #29cbf5, #5557f8);
   border-radius: 5px;
+  transition: width 1s linear;
+}
+.prayer-sun {
+  transition: transform 1s linear;
 }
 .prayer-curve {
   display: flex;
@@ -1354,7 +1454,7 @@ img {
 }
 .doa-row small {
   display: block;
-  color: #69816d;
+  color: #56715b;
   font-size: 11px;
   margin-top: 4px;
 }
@@ -1947,26 +2047,40 @@ img {
 .app-menu {
   position: relative;
   z-index: 50;
+  margin-left: auto;
 }
 .app-menu summary {
   list-style: none;
   cursor: pointer;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
-  font-weight: 800;
-  letter-spacing: 2px;
-  border-radius: 12px;
-  background: #e7eee7;
-  color: #34634c;
+  border-radius: 50%;
+  background: transparent;
+  color: #305743;
+}
+.header-avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #e7eedb;
+  border: 1px solid #d4dfc7;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+.app-menu[open] .header-avatar {
+  box-shadow: 0 0 0 3px #9ba99c30;
 }
 .app-menu summary::-webkit-details-marker {
   display: none;
 }
 .phone.is-home .app-menu summary {
-  background: #ffffff18;
-  color: #fff;
+  background: transparent;
+  color: #305743;
 }
 .app-menu nav {
   position: absolute;
@@ -2109,63 +2223,6 @@ img {
   flex-direction: column;
   gap: 17px;
   min-width: 0;
-}
-.album-cover {
-  aspect-ratio: 1;
-  position: relative;
-  padding: 24px;
-  background:
-    radial-gradient(ellipse at 90% 0%, #377c62, transparent 80%),
-    linear-gradient(150deg, #176b55, #12392e);
-  color: #f8f7d8;
-  border: 1px solid #5b9272;
-  border-bottom: 6px solid #12392d;
-  border-radius: 22px;
-  box-shadow: 0 12px 25px #163b2c20;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-.album-cover:before,
-.album-cover:after {
-  content: '';
-  position: absolute;
-  width: 115%;
-  height: 115%;
-  border: 1px solid #dfeecb38;
-  border-radius: 50%;
-  pointer-events: none;
-}
-.album-cover:before {
-  left: -48%;
-  top: 38%;
-}
-.album-cover:after {
-  right: -50%;
-  bottom: 30%;
-}
-.album-brand {
-  font-size: 11px;
-  letter-spacing: 0.3px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  color: #d2e9cf;
-}
-.album-name {
-  font:
-    48px/1.8 'Amiri Quran',
-    serif;
-  text-align: center;
-  z-index: 1;
-}
-.album-footer {
-  display: flex;
-  justify-content: space-between;
-  font-size: 9px;
-  letter-spacing: 1px;
-  color: #c8dfbc;
 }
 .player-title {
   text-align: center;
@@ -2509,7 +2566,7 @@ img {
 }
 .guide-card p {
   font-size: 12px;
-  color: #6a826c;
+  color: #56715b;
 }
 .guide-card .small {
   display: flex;
@@ -2574,16 +2631,6 @@ img {
   .phone[data-audio='true'] .app-toast {
     bottom: 190px;
   }
-  .phone .album-cover {
-    max-width: 330px;
-    width: 100%;
-    align-self: center;
-    border-radius: 20px;
-    padding: 25px;
-  }
-  .album-name {
-    font-size: 48px;
-  }
   .audio-layout {
     gap: 24px;
   }
@@ -2638,8 +2685,8 @@ img {
     font-size: 14px;
   }
   .app-menu summary {
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
   }
   .app-menu nav {
     min-width: 200px;

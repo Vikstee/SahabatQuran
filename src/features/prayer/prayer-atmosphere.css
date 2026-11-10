@@ -1,0 +1,92 @@
+.prayer-atmosphere {
+  --atmosphere-top: #071420;
+  --atmosphere-bottom: #07517d;
+  --atmosphere-cloud: #126b9a;
+  --atmosphere-gutter: 32px;
+  position: relative;
+  height: clamp(230px, 32vw, 310px);
+  margin: -8px calc(-1 * var(--atmosphere-gutter)) -22px;
+  background: linear-gradient(var(--atmosphere-top), var(--atmosphere-bottom));
+  mask-image: linear-gradient(transparent, #000 23%, #000 72%, transparent);
+  overflow: hidden;
+  pointer-events: none;
+}
+.prayer-atmosphere[data-sky='dawn'] {
+  --atmosphere-top: #242447;
+  --atmosphere-bottom: #c08b88;
+  --atmosphere-cloud: #9a769f;
+}
+.prayer-atmosphere[data-sky='morning'],
+.prayer-atmosphere[data-sky='day'] {
+  --atmosphere-top: #397998;
+  --atmosphere-bottom: #a7d8e8;
+  --atmosphere-cloud: #d6edf5;
+}
+.prayer-atmosphere[data-sky='afternoon'] {
+  --atmosphere-top: #555471;
+  --atmosphere-bottom: #d59a6b;
+  --atmosphere-cloud: #b997a1;
+}
+.prayer-atmosphere[data-sky='dusk'] {
+  --atmosphere-top: #393456;
+  --atmosphere-bottom: #b47071;
+  --atmosphere-cloud: #a65e91;
+}
+.atmosphere-landscape {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+.atmosphere-clouds {
+  color: var(--atmosphere-cloud);
+  animation: atmosphere-cloud-drift 12s ease-in-out infinite alternate;
+}
+.atmosphere-orb {
+  filter: drop-shadow(0 0 14px #f2ecc587);
+  transition: transform 1s linear;
+}
+.atmosphere-mosque-raster {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: calc(235px - var(--sheet-progress, 0) * 95px);
+  object-fit: contain;
+  object-position: center bottom;
+  filter: brightness(0.98) saturate(0.85);
+  transition:
+    height 420ms ease,
+    filter 1s ease;
+}
+.prayer-atmosphere[data-sky='night'] .atmosphere-mosque-raster {
+  filter: brightness(0.7) saturate(0.8);
+}
+.prayer-atmosphere[data-sky='dawn'] .atmosphere-mosque-raster {
+  filter: brightness(0.83) sepia(0.12);
+}
+.prayer-atmosphere[data-sky='afternoon'] .atmosphere-mosque-raster,
+.prayer-atmosphere[data-sky='dusk'] .atmosphere-mosque-raster {
+  filter: brightness(0.85) sepia(0.22) saturate(0.8);
+}
+.prayer-experience[data-dragging='true'] .atmosphere-mosque-raster {
+  transition: filter 1s ease;
+}
+@keyframes atmosphere-cloud-drift {
+  to {
+    transform: translateX(10px);
+  }
+}
+@media (max-width: 1000px) {
+  .prayer-atmosphere {
+    --atmosphere-gutter: 24px;
+  }
+}
+@media (max-width: 760px) {
+  .prayer-atmosphere {
+    --atmosphere-gutter: 20px;
+  }
+}
+@media (max-width: 359px) {
+  .prayer-atmosphere {
+    --atmosphere-gutter: 16px;
+  }
+}

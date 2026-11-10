@@ -40,6 +40,19 @@ self.addEventListener('activate', (event) => {
     ]),
   );
 });
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      const client = windows.find((window) => new URL(window.url).origin === self.location.origin);
+      if (client) {
+        await client.navigate('/salat');
+        await client.focus();
+      } else await self.clients.openWindow('/salat');
+    })(),
+  );
+});
 self.addEventListener('fetch', (event) => {
   const request = event.request,
     url = new URL(request.url);
@@ -68,6 +81,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   if (
+    (url.pathname === '/_next/image' &&
+      url.searchParams.get('url') === '/assets/prayer-mosque.png') ||
     ['/assets/', '/data/', '/icons/', '/_next/static/'].some((prefix) =>
       url.pathname.startsWith(prefix),
     )

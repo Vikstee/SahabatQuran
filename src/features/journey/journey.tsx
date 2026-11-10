@@ -2,7 +2,16 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, BookOpen, Check, CircleCheck, Clock, Leaf, Play } from 'lucide-react';
+import {
+  ArrowRight,
+  BookOpen,
+  Check,
+  CircleCheck,
+  Clock,
+  Leaf,
+  LockKeyhole,
+  Play,
+} from 'lucide-react';
 import { useApp } from '@/components/app-provider';
 import {
   ButtonLink,
@@ -17,6 +26,7 @@ import type { FeatureProps } from '@/components/feature-router';
 import type { SurahDetail } from '@/lib/types';
 import { useQuran } from '@/features/quran/use-quran';
 import { courses } from './courses';
+import { coursePages, courseStep } from './progress';
 function Steps({ step }: { step: number }) {
   return (
     <div className="study-status">
@@ -42,51 +52,41 @@ function Steps({ step }: { step: number }) {
 export default function Journey({ segments }: FeatureProps) {
   const { data } = useApp();
   const [filter, setFilter] = useState('Untukmu');
+  const upcoming = courses.find((c) => !data.completed.includes(c.id)) ?? courses[0];
+  const finished = data.completed.filter((id) => courses.some((c) => c.id === id)).length;
   if (!segments.length)
     return (
       <>
         <h1>Temukan ritmemu.</h1>
-        <Link prefetch={false} className="journey-hero" href="/perjalanan/keteguhan">
-          <Photo name="mountains" className="journey-photo" eager />
+        <Link prefetch={false} className="journey-hero" href={`/perjalanan/${upcoming.id}`}>
+          <Photo name={upcoming.image} className="journey-photo" eager />
           <div className="journey-inner">
             <div className="between">
               <span className="badge gold">
-                {data.completed.includes('keteguhan') ? 'Sesi selesai' : 'Perjalananmu dimulai'}
+                {finished === courses.length ? 'Semua sesi selesai' : 'Lanjutkan perjalananmu'}
               </span>
               <small>Progres</small>
             </div>
-            <span className="hero-kicker">SURAH AL-KAHF</span>
-            <h2>
-              Pondasi
-              <br />
-              Keteguhan Hati.
-            </h2>
+            <span className="hero-kicker">SURAH {upcoming.name.toUpperCase()}</span>
+            <h2>{upcoming.title}</h2>
             <div className="between">
               <p>
-                {data.completed.filter((x) => courses.some((c) => c.id === x)).length} dari{' '}
-                {courses.length} sesi selesai
+                {finished} dari {courses.length} sesi selesai
               </p>
-              <strong>
-                {Math.round(
-                  (data.completed.filter((x) => courses.some((c) => c.id === x)).length /
-                    courses.length) *
-                    100,
-                )}
-                %
-              </strong>
+              <strong>{Math.round((finished / courses.length) * 100)}%</strong>
             </div>
             <div className="progress">
               <span
                 style={{
-                  width: `${(data.completed.filter((x) => courses.some((c) => c.id === x)).length / courses.length) * 100}%`,
+                  width: `${(finished / courses.length) * 100}%`,
                 }}
               />
             </div>
             <div className="next-session">
               <Play size={21} />
               <div>
-                <small>LANGKAH BERIKUTNYA</small>
-                <strong>Kisah dua pemilik kebun</strong>
+                <small>{finished === courses.length ? 'ULANGI SESI' : 'LANGKAH BERIKUTNYA'}</small>
+                <strong>{upcoming.lesson}</strong>
               </div>
               <ArrowRight size={19} />
             </div>
@@ -105,7 +105,7 @@ export default function Journey({ segments }: FeatureProps) {
             </button>
           ))}
         </div>
-        <div className="module-grid cinema-catalog">
+        <div className="journey-catalog">
           {courses
             .filter((c) => filter === 'Untukmu' || c.tag === filter)
             .map((c) => (
@@ -113,11 +113,13 @@ export default function Journey({ segments }: FeatureProps) {
                 prefetch={false}
                 key={c.id}
                 href={`/perjalanan/${c.id}`}
-                className="module-link"
+                className="journey-card"
               >
-                <Photo name={c.image} />
-                <span className="badge">{data.completed.includes(c.id) ? 'Selesai' : c.tag}</span>
-                <div className="module-copy">
+                <Photo name={c.image} className="journey-card-photo" />
+                <span className="badge journey-card-tag">
+                  {data.completed.includes(c.id) ? 'Selesai' : c.tag}
+                </span>
+                <div className="journey-card-copy">
                   <h3>{c.title}</h3>
                   <p>
                     {c.name} · {c.from}–{c.to}
@@ -142,11 +144,17 @@ export default function Journey({ segments }: FeatureProps) {
         <ButtonLink href="/perjalanan">Lihat perjalanan</ButtonLink>
       </Empty>
     );
-  return <Lesson course={course} page={segments[1] ?? 'detail'} />;
+  return (
+    <Lesson
+      key={`${course.id}:${segments[1] ?? 'detail'}`}
+      course={course}
+      page={segments[1] ?? 'detail'}
+    />
+  );
 }
 function Lesson({ course: c, page }: { course: (typeof courses)[number]; page: string }) {
   const { data: state, setData, saveEntry } = useApp();
-  const { data: surah, error } = useQuran<SurahDetail>(c.surah);
+  const { data: surah, error } = useQuran<SurahDetail>(c.surah, page === 'baca');
   const [answer, setAnswer] = useState<number | null>(null),
     [checked, setChecked] = useState(false);
   const [text, setText] = useState(state.draft),
@@ -156,10 +164,22 @@ function Lesson({ course: c, page }: { course: (typeof courses)[number]; page: s
     base = `/perjalanan/${c.id}`;
   const verse = surah?.ayat.find((v) => v.nomorAyat === c.focus);
   const correct = state.completed.includes(`${c.id}:quiz`);
+  const step = courseStep(c.id, state.completed);
+  if (page === 'latihan' && step < 2)
+    return (
+      <>
+        <Steps step={1} />
+        <Card>
+          <h1>Baca materi terlebih dahulu.</h1>
+          <p>Kenali ayat dan maknanya sebelum menjawab latihan.</p>
+          <ButtonLink href={base + '/baca'}>Buka bacaan</ButtonLink>
+        </Card>
+      </>
+    );
   if (page === 'selesai')
     return (
       <>
-        <Steps step={4} />
+        <Steps step={step} />
         {state.completed.includes(c.id) ? (
           <>
             <section className="completion-panel">
@@ -193,7 +213,7 @@ function Lesson({ course: c, page }: { course: (typeof courses)[number]; page: s
   if (page === 'refleksi')
     return (
       <>
-        <Steps step={3} />
+        <Steps step={correct ? 3 : step} />
         <h1>
           Hikmah hari ini,
           <br />
@@ -405,9 +425,16 @@ function Lesson({ course: c, page }: { course: (typeof courses)[number]; page: s
             </p>
           </div>
         </details>
-        <ButtonLink href={base + '/latihan'}>
+        <Link
+          prefetch={false}
+          className="button"
+          href={base + '/latihan'}
+          onClick={() =>
+            setData((d) => ({ ...d, completed: [...new Set([...d.completed, `${c.id}:read`])] }))
+          }
+        >
           Lanjut ke latihan <ArrowRight size={18} />
-        </ButtonLink>
+        </Link>
       </>
     );
   if (page !== 'detail')
@@ -451,8 +478,9 @@ function Lesson({ course: c, page }: { course: (typeof courses)[number]; page: s
         <p>
           {c.name} · ayat {c.from}–{c.to}
         </p>
-        <ButtonLink href={base + '/baca'}>
-          {state.completed.includes(c.id) ? 'Belajar kembali' : 'Mulai belajar'} <Play size={18} />
+        <ButtonLink href={base + '/' + (step === 4 ? 'baca' : coursePages[step - 1])}>
+          {step === 4 ? 'Belajar kembali' : step === 1 ? 'Mulai belajar' : 'Lanjutkan belajar'}{' '}
+          <Play size={18} />
         </ButtonLink>
       </section>
       <SectionHeading title="Peta perjalanan" />
@@ -462,16 +490,41 @@ function Lesson({ course: c, page }: { course: (typeof courses)[number]; page: s
           ['latihan', 'Latihan pemahaman'],
           ['refleksi', 'Tulis satu hikmah'],
           ['selesai', 'Bawa ke keseharian'],
-        ].map(([id, title], i) => (
-          <Link prefetch={false} className="timeline-row" key={id} href={base + '/' + id}>
-            <span className="timeline-number">{i + 1}</span>
-            <span>
-              <strong>{title}</strong>
-              <small>{i === 0 ? `${c.name} · ${c.from}–${c.to}` : 'Satu langkah bermakna'}</small>
-            </span>
-            <ArrowRight size={17} />
-          </Link>
-        ))}
+        ].map(([id, title], i) => {
+          const done = step === 4 || i + 1 < step;
+          const locked = i + 1 > step;
+          const content = (
+            <>
+              <span className="timeline-number">{done ? <Check size={15} /> : i + 1}</span>
+              <span>
+                <strong>{title}</strong>
+                <small>
+                  {done
+                    ? 'Sudah selesai'
+                    : locked
+                      ? 'Selesaikan langkah sebelumnya'
+                      : 'Langkah berikutnya'}
+                </small>
+              </span>
+              {locked ? <LockKeyhole size={15} /> : <ArrowRight size={17} />}
+            </>
+          );
+          return locked ? (
+            <div className="timeline-row is-locked" key={id} aria-disabled="true">
+              {content}
+            </div>
+          ) : (
+            <Link
+              prefetch={false}
+              className={`timeline-row ${done ? 'is-done' : 'is-current'}`}
+              aria-current={!done ? 'step' : undefined}
+              key={id}
+              href={base + '/' + id}
+            >
+              {content}
+            </Link>
+          );
+        })}
       </div>
       <p className="quiet-note">
         Materi pendamping membaca, bukan pengganti tafsir atau bimbingan guru. Rujukan ayat selalu

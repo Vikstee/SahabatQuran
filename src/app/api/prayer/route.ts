@@ -44,12 +44,14 @@ export async function GET(request: Request) {
       const expected = new Date(year, month, 0).getDate();
       if (
         result.data.jadwal.length !== expected ||
+        result.data.provinsi !== province ||
+        result.data.kabkota !== district ||
         Number(result.data.bulan) !== month ||
         Number(result.data.tahun) !== year ||
         result.data.jadwal.some(
           (r: Record<string, unknown>, i: number) =>
             Number(r.tanggal) !== i + 1 ||
-            !['subuh', 'terbit', 'dhuha', 'dzuhur', 'ashar', 'maghrib', 'isya'].every(
+            !['imsak', 'subuh', 'terbit', 'dhuha', 'dzuhur', 'ashar', 'maghrib', 'isya'].every(
               (key) =>
                 typeof r[key] === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(r[key] as string),
             ),

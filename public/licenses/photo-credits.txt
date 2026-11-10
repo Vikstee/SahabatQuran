@@ -1,0 +1,16 @@
+Sahabat Qur'an - illustrative photography
+
+Inherited source photos:
+mountains.jpg - Ahmet Yuksek - https://unsplash.com/photos/j1NLkOVGmdM
+arches.jpg - Zoshua Colah - https://unsplash.com/photos/O5Mw9D7OXaw
+quran.jpg - Defrino Maasy - https://unsplash.com/photos/k79CK0QSyHE
+
+Surah player backgrounds:
+surah-forest.webp - Kristjan Kotar - https://unsplash.com/photos/bN_q-Mvd-gE
+surah-dawn.webp - Chengbo Zheng - https://unsplash.com/photos/hYKxA_P1SdU
+surah-night.webp - Oshadha Viduranga - https://unsplash.com/photos/H3zQl-iYLf8
+prayer-hall.webp - Ahmed Farook - https://unsplash.com/photos/5ztvgeVTT1E
+
+License for these photographs: https://unsplash.com/license
+Files are stored locally for reliability and offline caching.
+Photo themes are illustrative, not depictions of Quranic events or tafsir.

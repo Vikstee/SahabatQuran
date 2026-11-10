@@ -23,6 +23,8 @@ type AudioStore = {
   track: AudioTrack | null;
   queue: AudioTrack[];
   playing: boolean;
+  buffering: boolean;
+  canNext: boolean;
   duration: number;
   position: number;
   repeat: 'off' | 'all' | 'one';
@@ -30,6 +32,7 @@ type AudioStore = {
   speed: number;
   play: (track: AudioTrack, queue?: AudioTrack[]) => void;
   toggle: () => void;
+  stop: () => void;
   next: () => void;
   previous: () => void;
   seek: (value: number) => void;
@@ -45,6 +48,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
   const [track, setTrack] = useState<AudioTrack | null>(null),
     [queue, setQueue] = useState<AudioTrack[]>([]),
     [playing, setPlaying] = useState(false),
+    [buffering, setBuffering] = useState(false),
     [duration, setDuration] = useState(0),
     [position, setPosition] = useState(0),
     [repeat, setRepeat] = useState<'off' | 'all' | 'one'>('off'),
@@ -83,9 +87,12 @@ export function AudioProvider({ children }: { children: ReactNode }) {
         }
       }
       intentPlaying.current = true;
-      setTrack(queue[next]);
+      if (queue[next].id === track.id && audio.current) {
+        audio.current.currentTime = 0;
+        void audio.current.play().catch(() => toast('Ketuk putar untuk memulai audio.'));
+      } else setTrack(queue[next]);
     },
-    [queue, track, shuffle, repeat],
+    [queue, track, shuffle, repeat, toast],
   );
   const next = useCallback(() => advance(1), [advance]),
     previous = useCallback(() => {
@@ -105,18 +112,46 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     }
   }, [track, toast]);
   const seek = useCallback((value: number) => {
-    if (audio.current && Number.isFinite(value)) audio.current.currentTime = value;
+    const el = audio.current;
+    if (el && Number.isFinite(value) && Number.isFinite(el.duration)) {
+      const position = Math.max(0, Math.min(value, el.duration));
+      el.currentTime = position;
+      setPosition(position);
+    }
+  }, []);
+  const stop = useCallback(() => {
+    intentPlaying.current = false;
+    audio.current?.pause();
+    audio.current?.removeAttribute('src');
+    audio.current?.load();
+    setTrack(null);
+    setQueue([]);
+    setPlaying(false);
+    setBuffering(false);
+    setPosition(0);
+    setDuration(0);
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.metadata = null;
+      navigator.mediaSession.playbackState = 'none';
+    }
   }, []);
   const controls = useMemo(
     () => ({
       track,
       queue,
       playing,
+      buffering,
+      canNext:
+        !!track &&
+        ((shuffle && queue.length > 1) ||
+          repeat === 'all' ||
+          queue.findIndex((t) => t.id === track.id) < queue.length - 1),
       repeat,
       shuffle,
       speed,
       play,
       toggle,
+      stop,
       next,
       previous,
       seek,
@@ -124,21 +159,37 @@ export function AudioProvider({ children }: { children: ReactNode }) {
       setShuffle,
       setSpeed,
     }),
-    [track, queue, playing, repeat, shuffle, speed, play, toggle, next, previous, seek],
+    [
+      track,
+      queue,
+      playing,
+      buffering,
+      repeat,
+      shuffle,
+      speed,
+      play,
+      toggle,
+      stop,
+      next,
+      previous,
+      seek,
+    ],
   );
   useEffect(() => {
     setPosition(0);
     setDuration(0);
+    setBuffering(false);
     const el = audio.current;
     if (!el) return;
     el.load();
     el.playbackRate = speed;
     if (intentPlaying.current && source)
       void el.play().catch(() => {
+        if (!intentPlaying.current) return;
         setPlaying(false);
         toast('Ketuk tombol putar untuk mulai mendengarkan.');
       });
-  }, [source, toast]);
+  }, [source, track?.id, toast]);
   useEffect(() => {
     if (audio.current) audio.current.playbackRate = speed;
   }, [speed]);
@@ -177,8 +228,14 @@ export function AudioProvider({ children }: { children: ReactNode }) {
           setDuration(Number.isFinite(audio.current?.duration) ? audio.current!.duration : 0)
         }
         onPlay={() => setPlaying(true)}
+        onSeeking={() => setBuffering(true)}
+        onSeeked={() => setBuffering(false)}
+        onWaiting={() => setBuffering(true)}
+        onCanPlay={() => setBuffering(false)}
+        onPlaying={() => setBuffering(false)}
         onPause={() => setPlaying(false)}
         onEnded={() => {
+          setPlaying(false);
           if (repeat === 'one') {
             if (audio.current) {
               audio.current.currentTime = 0;
@@ -189,6 +246,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
         onError={() => {
           intentPlaying.current = false;
           setPlaying(false);
+          setBuffering(false);
           if (source) toast('Audio tidak tersedia. Pilih qari lain atau periksa koneksi.');
         }}
       />

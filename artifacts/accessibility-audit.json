@@ -16,6 +16,10 @@
     "violations": []
   },
   {
+    "route": "/kiblat",
+    "violations": []
+  },
+  {
     "route": "/pengaturan",
     "violations": []
   },
@@ -29,6 +33,34 @@
   },
   {
     "route": "/asisten",
+    "violations": []
+  },
+  {
+    "route": "/perjalanan",
+    "violations": []
+  },
+  {
+    "route": "/perjalanan/keteguhan",
+    "violations": []
+  },
+  {
+    "route": "/salat/bulanan",
+    "violations": []
+  },
+  {
+    "route": "/jurnal",
+    "violations": []
+  },
+  {
+    "route": "/kelompok",
+    "violations": []
+  },
+  {
+    "route": "/doa",
+    "violations": []
+  },
+  {
+    "route": "/panduan",
     "violations": []
   }
 ]

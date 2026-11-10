@@ -6,6 +6,9 @@ out/
 .reference/
 test-results/
 playwright-report/
+artifacts/playwright-*.json
+artifacts/playwright-*.log
+artifacts/gesture-test-results/
 *.tsbuildinfo
 graphify-out/
 .npm-cache/

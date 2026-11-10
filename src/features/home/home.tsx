@@ -1,74 +1,31 @@
 'use client';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, ChevronRight, Sun, Play, BookOpen } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ChevronRight, Play, BookOpen } from 'lucide-react';
 import { useApp } from '@/components/app-provider';
 import { Art, Photo, SectionHeading } from '@/components/ui';
 import { useNow } from '@/features/prayer/use-now';
-import { clockTime, nextPrayer } from '@/lib/prayer';
+import { PrayerWidget } from '@/features/prayer/prayer-widget';
+import { dayCycle } from '@/features/prayer/day-cycle';
 export default function Home() {
   const { data } = useApp();
   const now = useNow();
-  const next = nextPrayer(data.location, now);
-  const completed = data.completed.includes('keteguhan');
+  const sky = dayCycle(data.location, now);
   return (
     <>
-      <section className="home-masthead">
+      <section className="home-masthead" data-phase={sky.phase}>
         <div className="fresh-greeting">
           <div>
             <p>Assalamu’alaikum,</p>
             <h1>{data.name}</h1>
           </div>
-          <Link
-            prefetch={false}
-            href="/pengaturan"
-            className="fresh-avatar"
-            aria-label="Buka profil"
-          >
-            {data.name.slice(0, 2).toUpperCase()}
-          </Link>
         </div>
-        <Link prefetch={false} href="/salat" className="prayer-ribbon">
-          <Sun size={16} aria-hidden="true" />
-          <span>
-            {next.name} <strong>{clockTime(next.time, data.location.timezone)}</strong>
-          </span>
-          <small>{data.location.name}</small>
-          <ChevronRight size={16} aria-hidden="true" />
-        </Link>
         <Link
           prefetch={false}
-          className="cinema-hero feature-tile"
-          href={completed ? '/jurnal' : '/perjalanan/keteguhan'}
+          className="home-prayer-link"
+          href="/salat"
+          aria-label="Buka jadwal salat"
         >
-          <Photo name="mountains" className="cinema-cover" eager />
-          <div className="cinema-top">
-            <span>PERJALANAN AL-KAHF</span>
-            <span className="cinema-duration">15 menit</span>
-          </div>
-          <div className="cinema-copy">
-            <small>{completed ? 'SESI HARI INI SELESAI' : 'SATU LANGKAH UNTUK HARI INI'}</small>
-            <h2>
-              {completed ? (
-                <>
-                  Hikmah hari ini,
-                  <br />
-                  sudah tersimpan.
-                </>
-              ) : (
-                <>
-                  Melihat nikmat
-                  <br />
-                  dengan hati.
-                </>
-              )}
-            </h2>
-            <div className="cinema-cta">
-              <span>{completed ? 'Buka refleksimu' : 'Mulai sesi hari ini'}</span>
-              <span className="round-go">
-                <ArrowRight size={19} />
-              </span>
-            </div>
-          </div>
+          <PrayerWidget place={data.location} now={now} />
         </Link>
       </section>
       <section className="service-dock" aria-label="Akses cepat">

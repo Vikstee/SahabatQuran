@@ -30,6 +30,16 @@ export type Entry = {
 };
 export type Bookmark = { surah: number; ayah: number; name: string };
 export type Place = { name: string; latitude: number; longitude: number; timezone: string };
+export type SalatName = 'Subuh' | 'Zuhur' | 'Asar' | 'Magrib' | 'Isya';
+export type PrayerAlertName = SalatName | 'Imsak' | 'Terbit';
+export type PrayerTone = 'silent' | 'soft' | 'bell' | 'chime';
+export type PrayerSound = { tone: PrayerTone; duration: 5 | 10 | 15 | 20 | 30 | 60 };
+export type PrayerReminderSettings = {
+  enabled: boolean;
+  prayers: PrayerAlertName[];
+  minutesBefore: 0 | 5 | 10 | 15;
+  sounds?: Partial<Record<PrayerAlertName, PrayerSound>>;
+};
 export type Group = {
   id: string;
   name: string;
@@ -62,4 +72,5 @@ export type AppData = {
   lastRead: Bookmark | null;
   draft: string;
   onboardingDone: boolean;
+  prayerReminders?: PrayerReminderSettings;
 };

@@ -1,0 +1,364 @@
+.phone .prayer-widget,
+.experience-hero {
+  --sky-left: #071820ef;
+  --sky-right: #113844b8;
+  --sky-photo: url('/assets/prayer-hall.webp');
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-color: #2c3932;
+}
+.prayer-widget::before,
+.experience-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, var(--sky-left), var(--sky-right)),
+    var(--sky-photo) center 60% / cover;
+  pointer-events: none;
+}
+.phone .prayer-widget[data-phase='night'],
+.prayer-experience[data-sky='night'] .experience-hero {
+  --sky-left: #090e2bef;
+  --sky-right: #151d5399;
+  --sky-photo: url('/assets/surah-night.webp');
+}
+.phone .prayer-widget[data-phase='dawn'],
+.prayer-experience[data-sky='dawn'] .experience-hero {
+  --sky-left: #111d36ed;
+  --sky-right: #584752b8;
+  --sky-photo: url('/assets/surah-dawn.webp');
+}
+.phone .prayer-widget[data-phase='afternoon'],
+.prayer-experience[data-sky='afternoon'] .experience-hero {
+  --sky-left: #201b1aef;
+  --sky-right: #62472bbd;
+}
+.phone .prayer-widget[data-phase='dusk'],
+.prayer-experience[data-sky='dusk'] .experience-hero {
+  --sky-left: #20162eef;
+  --sky-right: #5a354bbd;
+  --sky-photo: url('/assets/arches.jpg');
+}
+.sky-state {
+  color: #d2dded;
+  font-size: 9px;
+  align-self: flex-end;
+  margin-bottom: 3px;
+}
+.lunar-preview {
+  display: flex;
+  align-items: center;
+  align-self: flex-end;
+  gap: 8px;
+  min-height: 53px;
+  margin-bottom: 5px;
+}
+.prayer-curve .lunar-preview svg {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  filter: drop-shadow(0 0 10px #cfdaff30);
+  animation: lunar-float 5s ease-in-out infinite alternate;
+}
+.lunar-preview > span {
+  color: #e2e6ed;
+  font-size: 9px;
+  line-height: 1.6;
+}
+.lunar-preview small {
+  display: block;
+  color: #c0cee1;
+  font-size: 8px;
+}
+@keyframes lunar-float {
+  to {
+    transform: translateY(-2px) rotate(4deg);
+  }
+}
+.sky-star {
+  animation: sky-twinkle 3s ease-in-out infinite alternate;
+}
+@keyframes sky-twinkle {
+  to {
+    opacity: 0.25;
+  }
+}
+.phone .widget-zone {
+  color: #c1cfc8;
+}
+.phone .prayer-list {
+  border: 1px solid #d6e4dc;
+  border-radius: 22px;
+  box-shadow: 0 4px 16px -10px #204b3533;
+}
+.phone .prayer-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) 65px 44px 44px;
+  align-items: center;
+  gap: 12px;
+  min-height: 80px;
+  padding: 14px 17px;
+  margin: 0;
+  border: 0;
+}
+.phone .prayer-row + .prayer-row {
+  border-top: 1px solid #e1e9e3;
+}
+.prayer-row[data-prayer='Imsak'] {
+  --prayer-icon: #8161b5;
+  --prayer-tint: #f0eafa;
+}
+.prayer-row[data-prayer='Subuh'] {
+  --prayer-icon: #b47b19;
+  --prayer-tint: #fff3d8;
+}
+.prayer-row[data-prayer='Terbit'] {
+  --prayer-icon: #b67a16;
+  --prayer-tint: #fff2d4;
+}
+.prayer-row[data-prayer='Zuhur'] {
+  --prayer-icon: #a6750a;
+  --prayer-tint: #fff6cf;
+}
+.prayer-row[data-prayer='Asar'] {
+  --prayer-icon: #af6b2e;
+  --prayer-tint: #fff0df;
+}
+.prayer-row[data-prayer='Magrib'] {
+  --prayer-icon: #8161b5;
+  --prayer-tint: #f0eafa;
+}
+.prayer-row[data-prayer='Isya'] {
+  --prayer-icon: #7556a5;
+  --prayer-tint: #eee8f8;
+}
+.phone .prayer-row.next {
+  background: #edf5f0;
+  box-shadow: none;
+  margin: 0;
+  border-left: 0;
+  border-radius: 0;
+}
+.phone .prayer-row.next::before {
+  content: '';
+  position: absolute;
+  inset: 18px auto 18px 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: #287358;
+}
+.phone .prayer-row-symbol {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--prayer-tint, #f0f5f0);
+  color: var(--prayer-icon, #5b7b66);
+}
+.phone .prayer-row.next .prayer-row-symbol {
+  background: var(--prayer-tint, #d4e9db);
+  color: var(--prayer-icon, #17644a);
+}
+.prayer-row-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.phone .prayer-row-copy strong {
+  flex: none;
+  font-size: 14px;
+  color: #284d38;
+}
+.phone .prayer-row-copy small {
+  font-size: 10px;
+  color: #5b7362;
+}
+.phone .prayer-row.next .prayer-row-copy small {
+  color: #166348;
+  font-weight: 700;
+}
+.phone .prayer-row time {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  color: #214c36;
+  text-align: right;
+}
+.phone .prayer-reminder-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border: 0;
+  border-radius: 12px;
+  color: #647b6b;
+  background: transparent;
+}
+.phone .prayer-reminder-toggle.is-selected {
+  background: transparent;
+  color: #155e44;
+  border-color: #a8cdb3;
+}
+.prayer-duration-button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: #16866e;
+  background: transparent;
+  border: 0;
+}
+.prayer-duration-button svg {
+  width: 29px;
+  height: 31px;
+}
+.prayer-sound-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  border-radius: 24px;
+}
+.prayer-sound-dialog:not([open]) {
+  display: none;
+}
+.prayer-sound-dialog h2 {
+  font-size: 20px;
+}
+.prayer-alarm-banner {
+  position: fixed;
+  z-index: 80;
+  bottom: 110px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(420px, calc(100% - 32px));
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid #b3cfbc;
+  border-radius: 18px;
+  background: #f6fbf6;
+  color: #23533b;
+  box-shadow: 0 5px 25px #193b3026;
+}
+.prayer-alarm-banner span {
+  flex: 1;
+}
+.prayer-alarm-banner small {
+  display: block;
+  margin-top: 5px;
+  font-size: 11px;
+}
+.prayer-alarm-banner button {
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #176b51;
+  color: #fff;
+}
+body:has(.global-player) .prayer-alarm-banner {
+  bottom: 180px;
+}
+.prayer-reminder-spacer {
+  width: 44px;
+  flex: 0 0 44px;
+}
+.reminder-settings {
+  border: 1px solid #d6e4dc;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 3px 12px -8px #204b3529;
+}
+.reminder-settings > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 17px;
+  cursor: pointer;
+  color: #285a40;
+  font-weight: 700;
+  font-size: 13px;
+}
+.reminder-settings > summary > span {
+  flex: 1;
+}
+.reminder-settings > summary small {
+  display: block;
+  margin-top: 4px;
+  font-size: 10px;
+  font-weight: 400;
+  color: #597361;
+}
+.reminder-settings > summary::after {
+  content: '+';
+  font-size: 20px;
+  font-weight: 400;
+}
+.reminder-settings[open] > summary::after {
+  content: '−';
+}
+.reminder-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border-top: 1px solid #e0e9e2;
+  padding: 18px;
+}
+.reminder-body > .between > strong {
+  font-size: 12px;
+}
+.reminder-body .text-link {
+  min-height: 44px;
+  font-size: 11px;
+}
+.phone .reminder-note,
+.phone .reminder-calendar p {
+  font-size: 11px;
+  line-height: 1.75;
+  color: #526e5c;
+}
+.reminder-calendar {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border-top: 1px solid #e0e9e2;
+  padding-top: 18px;
+}
+.reminder-calendar > svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: #3c7953;
+}
+.reminder-calendar strong {
+  font-size: 12px;
+}
+.reminder-calendar p {
+  margin-top: 6px;
+}
+@media (max-width: 359px) {
+  .phone .prayer-row {
+    padding: 12px;
+    gap: 9px;
+    grid-template-columns: 28px minmax(0, 1fr) 48px 44px 44px;
+    gap: 6px;
+  }
+  .phone .prayer-row-symbol {
+    width: 32px;
+    height: 34px;
+    flex-basis: 32px;
+  }
+  .phone .prayer-row time {
+    font-size: 17px;
+  }
+  .phone .prayer-row-copy strong {
+    font-size: 12px;
+  }
+}

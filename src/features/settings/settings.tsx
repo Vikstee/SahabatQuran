@@ -88,7 +88,9 @@ export default function Settings({ segments }: FeatureProps) {
           <p>
             Parameter lokal: Subuh −20°, Isya −18°, Asar Syafi’i, tambahan 2 menit untuk waktu
             salat. Perhitungan ini bukan pengesahan jadwal resmi. Cocokkan dengan masjid setempat.
-            Arah kiblat dihitung terhadap koordinat Ka’bah dan tidak membaca sensor kompas.
+            Arah kiblat dihitung terhadap koordinat Ka’bah. Ruang Three.js dapat mengikuti kompas
+            absolut setelah izin sensor diberikan, dengan mode manual bila sensor tidak tersedia.
+            Tidak memakai kamera.
           </p>
           <a
             className="text-link"
@@ -115,9 +117,13 @@ export default function Settings({ segments }: FeatureProps) {
           </p>
           <p>
             Desain dan ilustrasi mengikuti berkas Sahabat-Quran yang diberikan. Foto ilustratif:
-            Ahmet Yüksek, Zoshua Colah, dan Defrino Maasy melalui Unsplash. Font Plus Jakarta Sans
-            dan Amiri Quran memakai lisensi OFL; ikon Lucide memakai lisensi ISC.
+            Ahmet Yüksek, Zoshua Colah, Defrino Maasy, Kristjan Kotar, Chengbo Zheng, Ahmed Farook,
+            dan Oshadha Viduranga melalui Unsplash. Font Plus Jakarta Sans dan Amiri Quran memakai
+            lisensi OFL; ikon Lucide memakai lisensi ISC dan Three.js memakai lisensi MIT.
           </p>
+          <a className="text-link" href="/licenses/photo-credits.txt">
+            Sumber foto & lisensi
+          </a>
           <a className="text-link" href="/licenses/Plus-Jakarta-Sans-OFL.txt">
             Lisensi font Jakarta
           </a>
@@ -126,6 +132,9 @@ export default function Settings({ segments }: FeatureProps) {
           </a>
           <a className="text-link" href="/licenses/Lucide-ISC.txt">
             Lisensi ikon
+          </a>
+          <a className="text-link" href="/licenses/Three-MIT.txt">
+            Lisensi Three.js
           </a>
         </Card>
         <ButtonLink href="/pengaturan" secondary>

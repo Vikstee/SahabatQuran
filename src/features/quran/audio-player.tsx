@@ -3,7 +3,6 @@ import { useState } from 'react';
 import Link from 'next/link';
 import {
   BookOpen,
-  Headphones,
   Pause,
   Play,
   Repeat,
@@ -17,11 +16,14 @@ import { useApp } from '@/components/app-provider';
 import { ButtonLink, ErrorMessage, Loading } from '@/components/ui';
 import type { Surah } from '@/lib/types';
 import { useQuran } from './use-quran';
-import { audioTime, useAudio, type AudioTrack } from './audio-provider';
+import { audioTime, useAudio, useAudioControls, type AudioTrack } from './audio-provider';
 import { qaris } from './qari';
+import { surahArtwork } from './surah-artwork';
+import { SurahName } from './surah-name';
+import { AudioSeek } from './audio-seek';
 export default function AudioPlayer() {
   const { data: settings, setData } = useApp(),
-    p = useAudio();
+    p = useAudioControls();
   const { data: list, error } = useQuran<Surah[]>();
   const [query, setQuery] = useState('');
   if (!list) return error ? <ErrorMessage>{error}</ErrorMessage> : <Loading />;
@@ -46,20 +48,16 @@ export default function AudioPlayer() {
       </div>
       <div className="audio-layout">
         <section className="full-player">
-          <div className="album-cover">
-            <span className="album-brand">
-              Sahabat Qur’an <Headphones size={18} />
-            </span>
-            <span className="album-name" lang="ar" dir="rtl">
-              {selected.arabicName}
-            </span>
-            <div className="album-footer">
-              <span>MUROTTAL AL-QUR’AN</span>
-              <span>{String(selected.surah).padStart(3, '0')}</span>
-            </div>
-          </div>
+          <div
+            className="surah-backdrop"
+            style={{ backgroundImage: `url('${surahArtwork(selected.surah)}')` }}
+            aria-hidden="true"
+          />
+          <SurahName name={selected.arabicName} className="player-arabic-name" />
           <div className="player-title">
-            <span className="eyebrow">{p.playing ? 'SEDANG DIPUTAR' : 'PILIHAN BACAAN'}</span>
+            <span className="eyebrow">
+              {p.buffering ? 'MEMUAT AUDIO…' : p.playing ? 'SEDANG DIPUTAR' : 'PILIHAN BACAAN'}
+            </span>
             <h2>
               {selected.name}
               {selected.verse ? ` · ayat ${selected.verse}` : ''}
@@ -88,7 +86,11 @@ export default function AudioPlayer() {
             >
               <Shuffle size={20} />
             </button>
-            <button aria-label="Surah sebelumnya" onClick={p.previous} disabled={!p.track}>
+            <button
+              aria-label={selected.verse ? 'Ayat sebelumnya' : 'Surah sebelumnya'}
+              onClick={p.previous}
+              disabled={!p.track}
+            >
               <SkipBack size={23} />
             </button>
             <button
@@ -105,7 +107,11 @@ export default function AudioPlayer() {
                 <Play size={29} fill="currentColor" />
               )}
             </button>
-            <button aria-label="Surah berikutnya" onClick={p.next} disabled={!p.track}>
+            <button
+              aria-label={selected.verse ? 'Ayat berikutnya' : 'Surah berikutnya'}
+              onClick={p.next}
+              disabled={!p.canNext}
+            >
               <SkipForward size={23} />
             </button>
             <button
@@ -118,24 +124,7 @@ export default function AudioPlayer() {
               {p.repeat === 'one' ? <Repeat1 size={20} /> : <Repeat size={20} />}
             </button>
           </div>
-          <label className="sr-only" htmlFor="audio-seek">
-            Posisi pemutaran
-          </label>
-          <input
-            className="audio-seek"
-            id="audio-seek"
-            type="range"
-            min={0}
-            max={p.duration || 0}
-            step={1}
-            value={Math.min(p.position, p.duration || 0)}
-            onChange={(e) => p.seek(Number(e.target.value))}
-            disabled={!p.duration}
-          />
-          <div className="player-times">
-            <time>{audioTime(p.position)}</time>
-            <time>{audioTime(p.duration)}</time>
-          </div>
+          <PlayerTimeline />
           <div className="player-footer">
             <Link
               prefetch={false}
@@ -156,9 +145,6 @@ export default function AudioPlayer() {
               </select>
             </label>
           </div>
-          <p className="tiny-source">
-            Audio memerlukan internet dan tetap diputar saat berpindah halaman di aplikasi ini.
-          </p>
         </section>
         <section className="audio-queue">
           <h2>Antrean surah</h2>
@@ -177,12 +163,13 @@ export default function AudioPlayer() {
               .filter((t) => `${t.name} ${t.surah}`.toLowerCase().includes(query.toLowerCase()))
               .map((t) => (
                 <button
-                  className={`queue-track ${p.track?.id === t.id ? 'selected' : ''}`}
+                  className={`queue-track ${p.track?.surah === t.surah ? 'selected' : ''}`}
+                  aria-current={p.track?.surah === t.surah ? 'true' : undefined}
                   key={t.id}
                   onClick={() => p.play(t, queue)}
                 >
                   <span>
-                    {p.track?.id === t.id && p.playing ? (
+                    {p.track?.surah === t.surah && p.playing ? (
                       <span className="equalizer">
                         <i />
                         <i />
@@ -205,6 +192,28 @@ export default function AudioPlayer() {
       <ButtonLink href="/quran" secondary>
         Kembali ke daftar Al-Qur’an
       </ButtonLink>
+    </>
+  );
+}
+function PlayerTimeline() {
+  const p = useAudio();
+  return (
+    <>
+      <label className="sr-only" htmlFor="audio-seek">
+        Posisi pemutaran
+      </label>
+      <AudioSeek
+        key={p.track?.id ?? 'initial'}
+        className="audio-seek"
+        id="audio-seek"
+        position={p.position}
+        duration={p.duration}
+        onSeek={p.seek}
+      />
+      <div className="player-times">
+        <time>{audioTime(p.position)}</time>
+        <time>{audioTime(p.duration)}</time>
+      </div>
     </>
   );
 }

@@ -1,9 +1,10 @@
 {
-  "checkedAt": "2026-11-10T06:34:14.757Z",
+  "checkedAt": "2026-11-10T16:20:46.736Z",
   "productionServiceWorker": true,
   "manifest": true,
   "offlineFatihah": true,
   "offlinePrayerCalculation": true,
+  "offlineMosqueBackground": true,
   "privateEndpointCaching": false,
-  "cachedPublicResources": 27
+  "cachedPublicResources": 32
 }

@@ -1,0 +1,240 @@
+.phone .content:has(> .prayer-experience) {
+  padding-top: 0;
+  gap: 0;
+}
+.prayer-experience {
+  --experience-gutter: 32px;
+  --sheet-progress: 0;
+  --hero-open: clamp(400px, 55svh, 540px);
+  --hero-closed: 210px;
+  --sky-top: #071420;
+  --sky-bottom: #07517d;
+  margin-inline: calc(-1 * var(--experience-gutter));
+}
+.prayer-experience[data-sky='dawn'] {
+  --sky-top: #242447;
+  --sky-bottom: #c08b88;
+}
+.prayer-experience[data-sky='morning'],
+.prayer-experience[data-sky='day'] {
+  --sky-top: #397998;
+  --sky-bottom: #a7d8e8;
+}
+.prayer-experience[data-sky='afternoon'] {
+  --sky-top: #555471;
+  --sky-bottom: #d59a6b;
+}
+.prayer-experience[data-sky='dusk'] {
+  --sky-top: #393456;
+  --sky-bottom: #b47071;
+}
+.experience-hero {
+  position: relative;
+  z-index: 1;
+  height: calc(var(--hero-open) - (var(--hero-open) - var(--hero-closed)) * var(--sheet-progress));
+  max-height: var(--hero-open);
+  min-height: var(--hero-closed);
+  overflow: hidden;
+  background: #09151b;
+  transition: height 420ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+.experience-hero .prayer-atmosphere {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  height: 100%;
+  mask-image: none;
+  background: transparent;
+}
+.experience-card {
+  position: relative;
+  z-index: 1;
+  padding: 20px var(--experience-gutter);
+  opacity: clamp(0, calc(1 - var(--sheet-progress) * 1.8), 1);
+  transform: translateY(calc(-70px * var(--sheet-progress)));
+  transition:
+    opacity 420ms ease,
+    transform 420ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+.phone .experience-card .prayer-widget {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.phone .experience-card .prayer-widget::before {
+  display: none;
+}
+.experience-compact {
+  position: absolute;
+  inset: 24px var(--experience-gutter) auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #ded7ff;
+  opacity: clamp(0, calc((var(--sheet-progress) - 0.3) * 1.43), 1);
+  transform: translateY(calc(18px * (1 - var(--sheet-progress))));
+  transition:
+    opacity 350ms ease,
+    transform 420ms ease;
+}
+.phone .experience-compact h2 {
+  font-size: clamp(20px, 4.5vw, 25px);
+  color: #fff;
+  line-height: 1.4;
+}
+.phone .experience-compact p {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 7px 0 0;
+  font-size: 12px;
+  color: #e1e9f1;
+}
+.experience-compact time {
+  font-size: 17px;
+  font-weight: 700;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.prayer-experience[data-raised='true'] .experience-hero {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.prayer-experience[data-raised='true'] .experience-sheet {
+  margin-top: 0;
+}
+.prayer-experience[data-raised='true'] .experience-handle {
+  position: sticky;
+  top: var(--hero-closed);
+  z-index: 3;
+  background: var(--bg);
+}
+.experience-hero .atmosphere-clouds {
+  color: #94afce;
+  opacity: 0.12;
+}
+.experience-hero .sky-star {
+  display: none;
+}
+.experience-hero .atmosphere-orb {
+  display: none;
+}
+.experience-hero .atmosphere-landscape {
+  position: absolute;
+  inset: 0 -12px;
+  width: calc(100% + 24px);
+  height: 100%;
+}
+.atmosphere-cloud-parallax {
+  transform: translateY(calc(-25px * var(--sheet-progress)));
+  transition: transform 420ms ease;
+}
+.experience-sheet {
+  position: relative;
+  z-index: 2;
+  margin-top: -28px;
+  border-radius: 28px 28px 0 0;
+  background: var(--bg);
+  box-shadow: 0 -8px 30px #0c263b0d;
+}
+.experience-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  width: 100%;
+  min-height: 44px;
+  padding: 13px 10px;
+  border-radius: 28px 28px 0 0;
+  color: #52695b;
+  background: transparent;
+  font-size: 10px;
+  touch-action: none;
+  cursor: ns-resize;
+}
+.experience-handle i {
+  width: 37px;
+  height: 4px;
+  margin-inline: auto;
+  border-radius: 4px;
+  background: #acb9ae;
+}
+.experience-sheet-content {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 0 var(--experience-gutter) 20px;
+}
+.location-disclosure {
+  border: 1px solid #dce6df;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #fff;
+}
+.phone .experience-sheet .calendar-day {
+  padding: 8px 10px;
+  border: 1px solid #dfe8e1;
+  border-radius: 24px;
+  background: #fff;
+}
+.location-disclosure > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  padding: 12px 16px;
+  list-style: none;
+  cursor: pointer;
+  color: #326448;
+}
+.location-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+.location-disclosure summary > span {
+  flex: 1;
+}
+.location-name {
+  display: block;
+  font-size: 13px;
+}
+.location-zone {
+  display: block;
+  margin-top: 3px;
+  font-size: 10px;
+  color: #5b7362;
+}
+.location-disclosure[open] summary > svg:last-child {
+  transform: rotate(180deg);
+}
+.phone .location-disclosure .location-settings {
+  border: 0;
+  border-top: 1px solid #e2e9e3;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.prayer-experience[data-dragging='true'] .experience-hero {
+  transition: none;
+}
+.prayer-experience[data-dragging='true'] .experience-card,
+.prayer-experience[data-dragging='true'] .experience-compact,
+.prayer-experience[data-dragging='true'] .atmosphere-cloud-parallax {
+  transition: none;
+}
+@media (max-width: 1000px) {
+  .prayer-experience {
+    --experience-gutter: 24px;
+  }
+}
+@media (max-width: 760px) {
+  .prayer-experience {
+    --experience-gutter: 20px;
+  }
+}
+@media (max-width: 359px) {
+  .prayer-experience {
+    --experience-gutter: 16px;
+  }
+}

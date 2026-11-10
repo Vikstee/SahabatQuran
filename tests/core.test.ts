@@ -1,17 +1,23 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import {
   calendarDate,
   cities,
   clockTime,
   nextPrayer,
   prayerSchedule,
+  prayerScheduleForDate,
+  prayerStatus,
+  provinceTimezone,
+  sameLocalDay,
   qibla,
 } from '../src/lib/prayer';
 import { freshData, validData } from '../src/lib/data';
 import { makeRounds } from '../src/features/quran/game-logic';
 import type { Surah, SurahDetail } from '../src/lib/types';
+import { surahArtwork } from '../src/features/quran/surah-artwork';
+import { courseStep } from '../src/features/journey/progress';
 test('complete corpus contains 114 ordered surahs and 6236 ordered, nonempty verses', () => {
   const list: Surah[] = JSON.parse(readFileSync('public/data/surahs.json', 'utf8'));
   assert.equal(list.length, 114);
@@ -37,6 +43,18 @@ test('calendar follows selected place rather than UTC or device date', () => {
   assert.deepEqual(calendarDate(instant, 'Asia/Jakarta'), { year: 2026, month: 11, day: 11 });
   assert.deepEqual(calendarDate(instant, 'America/New_York'), { year: 2026, month: 11, day: 10 });
 });
+test('monthly dates are calculated from the selected calendar day without a UTC shortcut', () => {
+  const place = {
+    name: 'Honolulu',
+    latitude: 21.3069,
+    longitude: -157.8583,
+    timezone: 'Pacific/Honolulu',
+  };
+  const schedule = prayerScheduleForDate(place, 2026, 11, 1);
+  schedule.forEach((p) =>
+    assert.deepEqual(calendarDate(p.time, place.timezone), { year: 2026, month: 11, day: 1 }),
+  );
+});
 test('prayer times remain ordered across Indonesian cities and future years', () => {
   for (const city of cities)
     for (const year of [2026, 2027, 2036, 2099])
@@ -58,6 +76,44 @@ test('after Isya, next prayer is Subuh of the next local day', () => {
   assert.equal(next.name, 'Subuh');
   assert.ok(next.time > now);
   assert.deepEqual(calendarDate(next.time, city.timezone), { year: 2026, month: 11, day: 11 });
+  assert.equal(sameLocalDay(now, next.time, city.timezone), false);
+  const today = prayerSchedule(city, now);
+  assert.ok(today.every((p) => prayerStatus(p.time, now, next.time) === 'passed'));
+  assert.equal(prayerStatus(next.time, now, next.time), 'next');
+});
+test('highlight changes at each prayer boundary in WIB, WITA and WIT', () => {
+  for (const city of [cities[0], cities[5], cities[7]]) {
+    const times = prayerSchedule(city, new Date('2026-11-10T03:00:00Z'));
+    for (const time of times.filter((p) => p.name !== 'Terbit')) {
+      const before = new Date(+time.time - 1000);
+      const after = new Date(+time.time + 1000);
+      assert.equal(+nextPrayer(city, before).time, +time.time);
+      assert.equal(prayerStatus(time.time, before, nextPrayer(city, before).time), 'next');
+      assert.equal(prayerStatus(time.time, after, nextPrayer(city, after).time), 'passed');
+      assert.ok(+nextPrayer(city, after).time > +time.time);
+    }
+  }
+});
+test('province highlights use the province zone even if the device is elsewhere', () => {
+  assert.equal(provinceTimezone('Jawa Barat'), 'Asia/Jakarta');
+  for (const province of ['Bali', 'Kalimantan Timur', 'Sulawesi Selatan'])
+    assert.equal(provinceTimezone(province), 'Asia/Makassar');
+  for (const province of ['Papua Barat', 'Maluku Utara'])
+    assert.equal(provinceTimezone(province), 'Asia/Jayapura');
+  const instant = new Date('2026-11-10T16:30:00Z');
+  assert.equal(calendarDate(instant, provinceTimezone('DKI Jakarta')).day, 10);
+  assert.equal(calendarDate(instant, provinceTimezone('Bali')).day, 11);
+});
+test('journey resumes the first unfinished step instead of a fixed second step', () => {
+  assert.equal(courseStep('keteguhan', []), 1);
+  assert.equal(courseStep('keteguhan', ['keteguhan:read']), 2);
+  assert.equal(courseStep('keteguhan', ['keteguhan:read', 'keteguhan:quiz']), 3);
+  assert.equal(courseStep('keteguhan', ['keteguhan']), 4);
+  assert.equal(courseStep('kebijaksanaan', ['keteguhan:quiz']), 1);
+});
+test('every surah has a local photo and different themes have different backgrounds', () => {
+  for (let surah = 1; surah <= 114; surah++) assert.ok(existsSync(`public${surahArtwork(surah)}`));
+  assert.equal(new Set([1, 18, 55, 67, 89, 112].map(surahArtwork)).size, 6);
 });
 test('sunrise is excluded from the next obligatory prayer', () => {
   const city = cities[0],
@@ -83,8 +139,32 @@ test('invalid backup data is rejected and validation never accepts malformed nes
     },
     { ...freshData(), messages: [{ text: 'forged' }] },
     { ...freshData(), qari: '99' },
+    {
+      ...freshData(),
+      prayerReminders: { enabled: true, prayers: ['Subuh', 'Subuh'], minutesBefore: 5 },
+    },
+    { ...freshData(), prayerReminders: { enabled: true, prayers: ['Dhuha'], minutesBefore: 5 } },
+    { ...freshData(), prayerReminders: { enabled: true, prayers: ['Subuh'], minutesBefore: -5 } },
   ])
     assert.equal(validData(value), false);
+});
+test('backup accepts optional reminder sounds and rejects malformed tone maps', () => {
+  const reminder = { enabled: true, prayers: ['Imsak', 'Terbit'], minutesBefore: 0 };
+  assert.ok(
+    validData({
+      ...freshData(),
+      prayerReminders: { ...reminder, sounds: { Imsak: { tone: 'chime', duration: 15 } } },
+    }),
+  );
+  for (const sounds of [
+    null,
+    [],
+    { Dhuha: { tone: 'bell', duration: 20 } },
+    { Subuh: null },
+    { Subuh: { tone: 'unknown', duration: 20 } },
+    { Subuh: { tone: 'soft', duration: 3600 } },
+  ])
+    assert.equal(validData({ ...freshData(), prayerReminders: { ...reminder, sounds } }), false);
 });
 test('games provide unique questions and choices with exactly one canonical answer', () => {
   const surah: SurahDetail = JSON.parse(readFileSync('public/data/surah-1.json', 'utf8'));

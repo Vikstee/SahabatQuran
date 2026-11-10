@@ -5,6 +5,11 @@ import { AudioProvider } from '@/features/quran/audio-provider';
 import './reference.css';
 import './globals.css';
 import '@/features/quran/quran.css';
+import '@/features/journey/journey.css';
+import '@/features/prayer/prayer.css';
+import '@/features/prayer/prayer-atmosphere.css';
+import '@/features/prayer/prayer-experience.css';
+import '@/features/prayer/qibla.css';
 export const metadata: Metadata = {
   title: 'Sahabat Qur’an',
   description: 'Baca Al-Qur’an, pahami maknanya, catat hikmah, dan jaga ritme ibadahmu.',
