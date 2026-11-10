@@ -1,9 +1,11 @@
 {
-  "checkedAt": "2026-11-10T16:39:58.021Z",
+  "checkedAt": "2026-11-10T17:21:35.858Z",
   "url": "https://sahabatquran-phi.vercel.app",
   "checks": {
     "publicHome": true,
     "prayerRowsAndSheet": true,
+    "imsakBoundary": true,
+    "narrowPhoneLayout": true,
     "fatihah": true,
     "qibla": true,
     "authForm": true,
@@ -11,18 +13,15 @@
   },
   "runtimeErrors": [],
   "deployment": {
-    "id": "dpl_BEMaWrxmKFRVoxQ5hfL5DNDosxon",
+    "id": "dpl_DpAMn2HfBDeJ3STjYwrpQmVFH1w7",
     "project": "sahabatquran",
     "target": "production",
     "state": "READY",
     "nodeVersion": "24.x",
-    "sourceCommit": "2a899e069a0f2514783f53a84bad040c5ee0255c"
-  },
-  "services": {
-    "baseUrl": "https://sahabatquran-phi.vercel.app",
-    "report": "artifacts/services-audit.json"
+    "sourceCommit": "96b4b069bd5b97dd44a25a5283a4a35044ce8053"
   },
   "limits": [
+    "Phone widths and browser-height changes were emulated; physical Android hardware was not verified.",
     "Email delivery and Supabase Auth redirect allowlist were not verified.",
     "Physical device GPS, orientation and PWA installation were not verified."
   ]
