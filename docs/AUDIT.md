@@ -20,14 +20,14 @@ Tanggal: 11 November 2026 (Asia/Jakarta).
 - Muat cloud meminta konfirmasi, memvalidasi data, dan menyimpan salinan pemulihan terlebih dahulu. JSON yang rusak juga dicadangkan sebelum penggantian.
 - Input pengguna dirender melalui React; tidak ada HTML pengguna yang dieksekusi. API memvalidasi parameter dan hanya menghubungi endpoint penyedia yang ditetapkan.
 - Password database tidak dipakai pada runtime web. Sertifikat TLS dan hostname database tetap diverifikasi pada skrip lokal.
-- TypeScript, 24 pengujian logika/validasi backend, dan build produksi telah lulus pada revisi ini.
-- Pemeriksaan production service worker lulus: Al-Fatihah dan waktu salat tetap tampil setelah jaringan dimatikan; endpoint akun/Auth tidak masuk cache. Bukti: `artifacts/pwa-audit.json`.
+- TypeScript, 30 pengujian logika/validasi backend, dan build produksi telah lulus pada revisi ini.
+- Pemeriksaan production service worker lulus: Al-Fatihah, tajwid dan riwayat hafalan yang telah dibuka, serta waktu salat tetap tampil setelah jaringan dimatikan; endpoint akun/Auth tidak masuk cache. Bukti: `artifacts/pwa-audit.json`.
 
 ## Cakupan pengujian browser
 
-**63 dari 63 pengujian lulus pada build produksi** (21 Edge, 21 WebKit, 21 Firefox), tanpa pengujian yang dilewati atau retry pada pemeriksaan akhir. Ringkasan dan ID build: `artifacts/browser-audit.json`.
+**78 dari 78 pengujian lulus pada build produksi** (26 Edge, 26 WebKit, 26 Firefox), tanpa pengujian yang dilewati atau retry pada pemeriksaan akhir. Ringkasan dan ID build: `artifacts/browser-audit.json`.
 
-Dua puluh satu skenario dijalankan pada Edge/Chromium, WebKit, dan Firefox:
+Dua puluh enam skenario dijalankan pada Edge/Chromium, WebKit, dan Firefox:
 
 1. Daftar 114 surah → baca → penanda → catatan ayat → jurnal → reload.
 2. Perjalanan → jawaban salah → koreksi → refleksi → selesai → jurnal.
@@ -50,14 +50,19 @@ Dua puluh satu skenario dijalankan pada Edge/Chromium, WebKit, dan Firefox:
 19. Nada/durasi per waktu tersimpan, contoh berhenti otomatis/manual, pilihan tanpa suara, serta suara pengingat aplikasi dan tombol penghentian.
 20. Layout 320×640, 360×720, 393×851, 412×915, 430×932, dan lanskap 800×360: posisi header/kartu/judul, kesejajaran jam/tombol, baris terakhir dapat dijangkau di atas navigasi, serta perubahan tinggi viewport.
 21. Imsak pada tanggal pilihan tetap disorot sebelum waktunya, berpindah ke Subuh tepat pada batas waktu, dan semua waktu menjadi lewat setelah Isya.
+22. Jendela desktop 1024×768, 1280×800, 1440×900, 1536×729, dan 1920×1080: header tidak menimpa kartu/sapaan, kartu maksimal 660 px, area utama memenuhi ruang, jadwal berdampingan dengan pemandangan, dan kembali ke layout ponsel saat dipersempit.
+23. Posisi bacaan dan tanda hafalan tersimpan setelah reload, filter hafalan mempertahankan nomor ayat, serta riwayat membuka ayat yang dicatat.
+24. Filter tajwid pada katalog/ayat, teks berwarna, hasil kosong, dan ayat 32:3 tetap memakai teks standar tanpa menebak anotasi.
+25. Hasil game hafalan masuk ke riwayat latihan setelah sesi selesai; hasil game tidak otomatis menandai ayat sebagai hafal.
+26. Rekaman MP3 azan umum/Subuh didekode dan diputar di Edge/Firefox; contoh berhenti sesuai durasi, pengingat awal memakai nada pendek, azan dipicu pada waktu salat, dan pengiriman ulang tidak menggandakan suara. WebKit Windows memeriksa jalur tanpa AudioContext.
 
-Audit otomatis kontras/semantik pada 16 halaman tersimpan dalam `artifacts/accessibility-audit.json`; panel ringkas dan dialog suara juga diperiksa dalam `artifacts/prayer-raised-accessibility.json` serta `artifacts/prayer-sound-accessibility.json`, semuanya tanpa pelanggaran otomatis. Hasil otomatis tidak menggantikan uji pembaca layar manual. Gestur panel memakai Pointer Events, tombol, dan keyboard; input roda pada WebKit mobile disimulasikan karena driver tidak mendukung roda mouse.
+Audit otomatis kontras/semantik pada 19 halaman, termasuk riwayat serta legenda/teks tajwid, tersimpan dalam `artifacts/accessibility-audit.json`; panel ringkas dan dialog suara juga diperiksa dalam `artifacts/prayer-raised-accessibility.json` serta `artifacts/prayer-sound-accessibility.json`, semuanya tanpa pelanggaran otomatis. Hasil otomatis tidak menggantikan uji pembaca layar manual. Gestur panel memakai Pointer Events, tombol, dan keyboard; input roda pada WebKit mobile disimulasikan karena driver tidak mendukung roda mouse.
 
 ## Batas yang masih perlu diperiksa
 
 - Perangkat fisik Android/iPhone/iPad/macOS, pemasangan layar utama, dan izin GPS nyata belum diuji. WebKit di Windows menguji mesin browser, bukan Safari pada perangkat Apple.
 - Audio diuji integrasi/URL dan kelangsungan elemen saat navigasi; tidak ada penilaian kualitas rekaman semua qari atau pengujian seluruh durasi 114 surah.
-- Nada Web Audio diuji langsung pada Edge/Firefox. WebKit headless Windows yang digunakan tidak menyediakan AudioContext; skenario itu memeriksa pesan kegagalan, penyimpanan pengaturan, dan jalur ketika audio/izin tidak tersedia. Ini tidak membuktikan pemutaran nada pada Safari/iPhone fisik.
+- Nada dan rekaman azan Web Audio diuji langsung pada Edge/Firefox, termasuk decode MP3 serta pemicu pada batas waktu. WebKit headless Windows yang digunakan tidak menyediakan AudioContext; skenario itu memeriksa pesan kegagalan, penyimpanan pengaturan, dan jalur ketika audio/izin tidak tersedia. Ini tidak membuktikan pemutaran pada Safari/macOS/iPhone fisik, aplikasi yang ditutup, atau alarm OS latar belakang.
 - Akun menggunakan API Supabase nyata, tetapi alur pengiriman email konfirmasi/pemulihan dan login oleh pengguna nyata belum diuji. RLS diuji melalui simulasi dua identitas di database.
 - Jadwal astronomis diuji urutan, tanggal, zona, pergantian hari, dan tahun hingga 2099. Ini tidak mengesahkan kecocokan menit dengan seluruh masjid atau penetapan Hijriah.
 - Sumber jadwal wilayah, tafsir, semantik, dan audio tetap bergantung pada layanan pihak ketiga. Kesalahan ditampilkan dan korpus lokal/perhitungan lokal tersedia sesuai jenis fitur.
@@ -70,6 +75,11 @@ Audit otomatis kontras/semantik pada 16 halaman tersimpan dalam `artifacts/acces
 Label formulir, kontras teks kecil, semantik indikator, dan area klik radio di Firefox diperbaiki. Pemeriksaan loading disesuaikan agar dialog tafsir yang masih tertutup tidak dianggap sebagai halaman yang belum selesai dimuat. Prefetch rute dinonaktifkan untuk menghindari permintaan yang tidak digunakan dan galat pembatalan navigasi WebKit. Cache menyertakan berkas inti dari HTML produksi. Pembaruan tampilan pemutar menggunakan grid eksplisit, panel gelap, dan bayangan yang lebih tipis mengikuti revisi desain pengguna.
 
 ## Revisi UI dan perilaku
+
+- Beranda desktop membatasi lebar kartu 660 px dan menata sapaan/kartu dalam dua kolom. Konten utama memenuhi ruang di samping sidebar; menu sidebar tetap dapat digulir di jendela pendek. Pada lebar minimal 1.200 px dan tinggi di atas 600 px, halaman salat menempatkan pemandangan di kiri dan daftar di kanan; mode tersebut tidak menjalankan animasi panel ponsel.
+- Riwayat bacaan menyimpan posisi terakhir dan himpunan ayat yang dibuka per surah. Penanda hafalan per ayat bersifat penilaian pengguna; game selesai dicatat dalam riwayat latihan terpisah. Semua field bersifat opsional agar cadangan lama tetap valid; riwayat, waktu, skor, nada dan durasi baru turut divalidasi saat impor/cloud.
+- Warna/filter tajwid memakai salinan edisi Al Quran Cloud dengan parser tag bertingkat yang hanya menghasilkan teks/span React. Seluruh teks dari 6.235 anotasi valid diverifikasi tetap sama setelah tag dihapus. Anotasi 32:3 yang rusak tidak ditafsirkan; ayat memakai teks EQuran.id tanpa warna. Bukti: `artifacts/tajwid-audit.json`. Filter katalog memilih surah, filter pembaca memilih ayat tanpa mengubah penomoran. Warna memakai palet tersendiri dengan kontras yang diperiksa.
+- Azan memakai dua MP3 lokal berlisensi terbuka (umum dan Subuh), dengan atribusi di dialog serta `public/licenses/azan-audio.txt`. Default salat wajib adalah azan lengkap, Imsak/Syuruq tetap nada pendek. Pilihan nada lama tetap berlaku. Jika ada lead time, nada singkat diputar sebelumnya dan azan memiliki pemicu/deduplikasi sendiri saat masuk waktu. File didekode melalui AudioContext yang diaktifkan pengguna; pembatalan mencegah hasil pemuatan terlambat berbunyi. Bukti: `artifacts/adhan-audit.json`.
 
 - Kontrol pembaca menjadi satu baris dalam panel; overflow dibatasi pada panel di layar sempit. Checkbox benar-benar mengubah terjemahan, latin, dan ukuran ayat, lalu bertahan setelah reload.
 - Pemutar memakai satu foto latar gelap dari enam tema lokal. Nama Arab kanonis menggantikan visual gelombang dan sampul kedua; ukuran menyesuaikan ruang serta font yang sudah dimuat. Keterangan panjang pada pemutar lengkap dihapus.
@@ -84,7 +94,7 @@ Label formulir, kontras teks kecil, semantik indikator, dan area klik radio di F
 - Navbar memakai latar hampir solid agar label/ikon tetap jelas di atas kartu foto.
 - Fase widget berubah menurut Subuh/terbit/Zuhur/Asar/Magrib/Isya wilayah. Animasi bulan meneruskan interval malam melewati Isya dan tengah malam. Ilustrasi sabit/perbani/purnama dan label bulan mengikuti tanggal Hijriah sipil (`islamic-civil`), berganti setelah Magrib. Metode sipil dipilih agar Edge/WebKit/Firefox konsisten; bukan pengamatan hilal atau posisi astronomis Bulan.
 - Informasi kartu dan masjid berada pada satu foto/gradasi latar. Panel mendukung tarik, tombol, dan keyboard. Satu nilai progres requestAnimationFrame menggerakkan transform panel, masjid, awan dan pemudaran kartu; tinggi adegan tetap. Panel memiliki sudut membulat dan daftar menggulir di dalamnya, sehingga judul, jam, masjid dan pegangan tetap terlihat. Header berupa gelembung semi transparan di atas latar. Layar pendek otomatis memakai mode ringkas; lanskap ponsel mempertahankan navigasi bawah. Ukuran kartu lengkap tidak diubah, bingkai dan bayangannya dihapus.
-- Pilihan per waktu hanya pada ikon suara daftar; ikon pagi/siang keemasan, Asar jingga, dan Imsak/Magrib/Isya ungu. Ikon durasi membuka pilihan nada lembut/lonceng/dentang/tanpa suara dan dering 5/10/15/20/30/60 detik. Web Audio dibuka lewat gestur pengguna, contoh berhenti otomatis atau manual, dan pengingat menjeda murottal. Suara OS/kalender tetap mengikuti perangkat. Pengaturan lama tetap valid; peta suara pada cadangan divalidasi ketat. Ekspor satu hari/30 hari memakai satu pemilih periode dan satu tombol di panel pengingat. Satu pemilih lokasi disimpan dalam panel yang dapat dibuka.
+- Pilihan per waktu hanya pada ikon suara daftar; ikon pagi/siang keemasan, Asar jingga, dan Imsak/Magrib/Isya ungu. Ikon durasi membuka pilihan azan/nada lembut/lonceng/dentang/tanpa suara serta dering 5/10/15/20/30/60 detik; azan juga dapat diputar sampai selesai. Web Audio dibuka lewat gestur pengguna, contoh berhenti otomatis atau manual, dan pengingat menjeda murottal. Suara OS/kalender tetap mengikuti perangkat. Pengaturan lama tetap valid; peta suara pada cadangan divalidasi ketat. Ekspor satu hari/30 hari memakai satu pemilih periode dan satu tombol di panel pengingat. Satu pemilih lokasi disimpan dalam panel yang dapat dibuka.
 - Pemutar kecil dapat digeser kiri/kanan untuk menghentikan audio, mengosongkan sumber/antrean, dan menyembunyikan popup. Geser pendek mengembalikan posisi; klik kontrol tetap bekerja. Tombol tutup mendukung keyboard.
 - Beranda menggunakan komponen kartu salat yang sama dan seluruh kartu menaut ke modul salat. Latar sapaan/header mengikuti enam fase waktu tanpa perubahan dimensi/lengkungan. Avatar tunggal di kanan header menggabungkan profil dan menu fitur; garis pemisah header dihapus.
 - Shell navigasi mempertahankan fokus pada tautan, tombol, summary, formulir, dan konten editable, sehingga efek perpindahan halaman tidak mengambil fokus saat pengguna membuka menu atau mengisi catatan.

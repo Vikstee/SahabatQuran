@@ -1,0 +1,13 @@
+SahabatQuran — anotasi tajwid
+
+Source edition: quran-tajweed, Al Quran Cloud / Islamic Network; original Quran text data via GlobalQuran.com.
+Data: https://api.alquran.cloud/v1/quran/quran-tajweed
+Guide: https://alquran.cloud/tajweed-guide
+Identifier specification: https://1x.ax/islamic-network/alquran/tools
+Terms: https://alquran.cloud/terms-and-conditions
+
+The source text is preserved. Bracket annotations are represented as React text spans; no HTML from the source is executed. Nested annotation identifiers follow the official documentation. The 17 codes are presented with Indonesian labels and a custom accessible colour palette, rather than reproducing the source palette.
+
+Coverage: 114 surahs, 6,236 verses. The source annotation for 32:3 is malformed and is deliberately not interpreted. That verse uses the existing EQuran.id/Kemenag text without tajwid highlighting. It is excluded from tajwid-rule filters; no rules are guessed or generated for it.
+
+Tajwid colouring is a reading aid, and is not an assessment of a user's pronunciation. Standard Arabic text, translation and tafsir retain the existing EQuran.id/Kemenag attribution.

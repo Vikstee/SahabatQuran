@@ -5,6 +5,7 @@ import { hijriDate } from '../../src/features/prayer/lunar';
 test('mosque background and draggable sheet follow local time with one prayer card and one schedule', async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 430, height: 932 });
   await page.clock.setFixedTime(new Date('2026-11-10T14:00:00Z'));
   await page.goto('/salat');
   const atmosphere = page.locator('.prayer-atmosphere');

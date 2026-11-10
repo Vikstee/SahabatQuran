@@ -24,6 +24,47 @@ export function validData(value: unknown): value is AppData {
   const d = value as AppData;
   return (
     d.version === 1 &&
+    (d.showTajwid === undefined || typeof d.showTajwid === 'boolean') &&
+    (d.readingHistory === undefined ||
+      (Array.isArray(d.readingHistory) &&
+        d.readingHistory.length <= 114 &&
+        new Set(d.readingHistory.map((row) => row?.surah)).size === d.readingHistory.length &&
+        d.readingHistory.every(
+          (row) =>
+            validVerse(row) &&
+            validDate(row.updatedAt) &&
+            Array.isArray(row.ayahs) &&
+            row.ayahs.length <= 286 &&
+            row.ayahs.includes(row.ayah) &&
+            new Set(row.ayahs).size === row.ayahs.length &&
+            row.ayahs.every((ayah) => Number.isInteger(ayah) && ayah >= 1 && ayah <= 286),
+        ))) &&
+    (d.memorized === undefined ||
+      (Array.isArray(d.memorized) &&
+        d.memorized.length <= 6236 &&
+        new Set(d.memorized.map((row) => `${row?.surah}:${row?.ayah}`)).size ===
+          d.memorized.length &&
+        d.memorized.every((row) => validVerse(row) && validDate(row.updatedAt)))) &&
+    (d.practiceHistory === undefined ||
+      (Array.isArray(d.practiceHistory) &&
+        d.practiceHistory.length <= 100 &&
+        d.practiceHistory.every(
+          (row) =>
+            !!row &&
+            typeof row.id === 'string' &&
+            Number.isInteger(row.surah) &&
+            row.surah >= 1 &&
+            row.surah <= 114 &&
+            typeof row.name === 'string' &&
+            ['sambung', 'tebak'].includes(row.mode) &&
+            Number.isInteger(row.total) &&
+            row.total >= 1 &&
+            row.total <= 10 &&
+            Number.isInteger(row.score) &&
+            row.score >= 0 &&
+            row.score <= row.total &&
+            validDate(row.completedAt),
+        ))) &&
     typeof d.name === 'string' &&
     d.name.length <= 60 &&
     typeof d.goal === 'string' &&
@@ -92,8 +133,9 @@ export function validData(value: unknown): value is AppData {
                 ['Imsak', 'Subuh', 'Terbit', 'Zuhur', 'Asar', 'Magrib', 'Isya'].includes(name) &&
                 !!sound &&
                 typeof sound === 'object' &&
-                ['silent', 'soft', 'bell', 'chime'].includes(sound.tone) &&
-                [5, 10, 15, 20, 30, 60].includes(sound.duration),
+                ['silent', 'soft', 'bell', 'chime', 'adhan'].includes(sound.tone) &&
+                [0, 5, 10, 15, 20, 30, 60].includes(sound.duration) &&
+                (sound.duration !== 0 || sound.tone === 'adhan'),
             ))))) &&
     Array.isArray(d.groups) &&
     d.groups.every(
@@ -125,6 +167,22 @@ export function validData(value: unknown): value is AppData {
         d.lastRead.ayah >= 1 &&
         d.lastRead.ayah <= 286 &&
         typeof d.lastRead.name === 'string'))
+  );
+}
+function validDate(value: unknown) {
+  return typeof value === 'string' && !isNaN(Date.parse(value));
+}
+function validVerse(row: unknown): row is { surah: number; ayah: number; name: string } {
+  if (!row || typeof row !== 'object') return false;
+  const verse = row as { surah: number; ayah: number; name: string };
+  return (
+    Number.isInteger(verse.surah) &&
+    verse.surah >= 1 &&
+    verse.surah <= 114 &&
+    Number.isInteger(verse.ayah) &&
+    verse.ayah >= 1 &&
+    verse.ayah <= 286 &&
+    typeof verse.name === 'string'
   );
 }
 function validTimezone(zone: string) {

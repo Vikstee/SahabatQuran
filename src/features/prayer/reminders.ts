@@ -18,8 +18,8 @@ export function withImsak(schedule: ReturnType<typeof prayerSchedule>) {
 export function prayerSound(settings: PrayerReminderSettings, name: PrayerAlertName): PrayerSound {
   return (
     settings.sounds?.[name] ?? {
-      tone: 'soft',
-      duration: name === 'Imsak' ? 15 : name === 'Terbit' ? 5 : 20,
+      tone: name === 'Imsak' || name === 'Terbit' ? 'soft' : 'adhan',
+      duration: name === 'Imsak' ? 15 : name === 'Terbit' ? 5 : 0,
     }
   );
 }
@@ -34,11 +34,26 @@ export function dueReminders(place: Place, settings: PrayerReminderSettings, now
   return [0, 1]
     .flatMap((offset) => withImsak(prayerSchedule(place, now, offset)))
     .filter((p) => settings.prayers.includes(p.name))
-    .map((p) => ({
-      ...p,
-      trigger: new Date(+p.time - settings.minutesBefore * 60000),
-      key: `${place.latitude},${place.longitude}:${+p.time}:${settings.minutesBefore}`,
-    }))
+    .flatMap((p) => [
+      {
+        ...p,
+        advance: settings.minutesBefore > 0,
+        trigger: new Date(+p.time - settings.minutesBefore * 60000),
+        key: `${place.latitude},${place.longitude}:${+p.time}:${settings.minutesBefore}`,
+      },
+      ...(settings.minutesBefore > 0 &&
+      salatNames.includes(p.name as (typeof salatNames)[number]) &&
+      prayerSound(settings, p.name).tone === 'adhan'
+        ? [
+            {
+              ...p,
+              advance: false,
+              trigger: p.time,
+              key: `${place.latitude},${place.longitude}:${+p.time}:adhan`,
+            },
+          ]
+        : []),
+    ])
     .filter((p) => +now >= +p.trigger && +now - +p.trigger < 60000);
 }
 

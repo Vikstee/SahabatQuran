@@ -9,6 +9,27 @@ import {
 } from '../src/features/prayer/reminders';
 import type { PrayerReminderSettings } from '../src/lib/types';
 
+test('recorded azan has its own actual-time trigger after an advance reminder', () => {
+  const now = new Date('2026-11-10T00:00:00Z'),
+    place = cities[0];
+  const settings: PrayerReminderSettings = { enabled: true, prayers: ['Subuh'], minutesBefore: 5 };
+  const fajr = prayerSchedule(place, now)[0].time;
+  assert.deepEqual(prayerSound(settings, 'Subuh'), { tone: 'adhan', duration: 0 });
+  const early = dueReminders(place, settings, new Date(+fajr - 5 * 60000 + 1000));
+  const actual = dueReminders(place, settings, fajr);
+  assert.equal(early.length, 1);
+  assert.equal(early[0].advance, true);
+  assert.equal(actual.length, 1);
+  assert.equal(actual[0].advance, false);
+  assert.notEqual(early[0].key, actual[0].key);
+  assert.equal(dueReminders(place, { ...settings, minutesBefore: 0 }, fajr).length, 1);
+  assert.equal(
+    dueReminders(place, { ...settings, sounds: { Subuh: { tone: 'bell', duration: 5 } } }, fajr)
+      .length,
+    0,
+  );
+});
+
 test('reminders honor per-prayer selection, lead time, region and a one-minute delivery window', () => {
   const settings: PrayerReminderSettings = { enabled: true, prayers: ['Subuh'], minutesBefore: 10 };
   for (const place of [cities[0], cities[5], cities[7]]) {

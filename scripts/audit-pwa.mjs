@@ -18,6 +18,12 @@ try {
     throw new Error('Invalid PWA manifest');
   await page.goto(base + '/quran/1');
   await expect(page.locator('.reader-verse')).toHaveCount(7, { timeout: 20000 });
+  await page.getByRole('checkbox', { name: 'Warna tajwid', exact: true }).check();
+  await expect(page.locator('[data-tajwid]').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Tandai hafal ayat 1', exact: true }).click();
+  await page.goto(base + '/quran/riwayat');
+  await page.getByRole('button', { name: 'Hafalan', exact: true }).click();
+  await expect(page.getByRole('link', { name: /Al-Fatihah · ayat 1/ })).toBeVisible();
   await page.goto(base + '/salat');
   await expect(page.locator('.prayer-row')).toHaveCount(7);
   await expect
@@ -31,6 +37,10 @@ try {
   await page.goto(base + '/quran/1');
   await expect(page.locator('.reader-verse')).toHaveCount(7, { timeout: 20000 });
   await expect(page.locator('.connection-banner')).toContainText('offline');
+  await expect(page.locator('[data-tajwid]').first()).toBeVisible();
+  await page.goto(base + '/quran/riwayat');
+  await page.getByRole('button', { name: 'Hafalan', exact: true }).click();
+  await expect(page.getByRole('link', { name: /Al-Fatihah · ayat 1/ })).toBeVisible();
   await page.goto(base + '/salat');
   await expect(page.locator('.prayer-row')).toHaveCount(7);
   await expect
@@ -53,6 +63,8 @@ try {
     offlineFatihah: true,
     offlinePrayerCalculation: true,
     offlineMosqueBackground: true,
+    offlineTajwid: true,
+    offlineMemorizationHistory: true,
     privateEndpointCaching: false,
     cachedPublicResources: urls.length,
   };

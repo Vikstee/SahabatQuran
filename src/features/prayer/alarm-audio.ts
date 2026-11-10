@@ -1,7 +1,9 @@
-import type { PrayerSound } from '@/lib/types';
+import type { PrayerAlertName, PrayerSound } from '@/lib/types';
 
 let context: AudioContext | null = null;
-const oscillators = new Set<OscillatorNode>();
+const oscillators = new Set<AudioScheduledSourceNode>();
+let generation = 0;
+let recording: { url: string; buffer: Promise<AudioBuffer> } | null = null;
 const listeners = new Set<() => void>();
 const initial = { ready: false, label: '', kind: '' as '' | 'preview' | 'reminder' };
 let state = initial;
@@ -34,30 +36,73 @@ export async function unlockAlarm() {
 }
 
 export function stopAlarm() {
+  generation++;
   if (timeout) clearTimeout(timeout);
   timeout = undefined;
   for (const oscillator of oscillators) {
-    oscillator.stop();
+    try {
+      oscillator.stop();
+    } catch {
+      /* A completed source is already stopped. */
+    }
     oscillator.disconnect();
   }
   oscillators.clear();
   publish({ ready: context?.state === 'running', label: '', kind: '' });
 }
 
-export function playAlarm(
+export async function playAlarm(
   sound: PrayerSound,
   label: string,
   kind: 'preview' | 'reminder' = 'preview',
+  prayer?: PrayerAlertName,
 ) {
   if (sound.tone === 'silent' || !context || context.state !== 'running') return false;
   stopAlarm();
+  const current = generation;
+  if (sound.tone === 'adhan') {
+    const url = prayer === 'Subuh' ? '/assets/audio/azan-subuh.mp3' : '/assets/audio/azan.mp3';
+    publish({ ready: true, label, kind });
+    if (!recording || recording.url !== url)
+      recording = {
+        url,
+        buffer: fetch(url, { cache: 'force-cache' }).then(async (response) => {
+          if (!response.ok) throw new Error('Rekaman azan belum dapat dimuat.');
+          return context!.decodeAudioData(await response.arrayBuffer());
+        }),
+      };
+    try {
+      const buffer = await recording.buffer;
+      if (current !== generation) return false;
+      const source = context.createBufferSource();
+      source.buffer = buffer;
+      source.connect(context.destination);
+      oscillators.add(source);
+      source.onended = () => {
+        oscillators.delete(source);
+        source.disconnect();
+        if (current === generation) stopAlarm();
+      };
+      source.start();
+      if (sound.duration) timeout = setTimeout(stopAlarm, sound.duration * 1000);
+      return true;
+    } catch (error) {
+      if (current === generation) {
+        recording = null;
+        stopAlarm();
+        throw error;
+      }
+      return false;
+    }
+  }
   const frequencies =
     sound.tone === 'bell'
       ? [880, 1320]
       : sound.tone === 'chime'
         ? [659.25, 783.99, 987.77]
         : [523.25, 659.25];
-  const end = context.currentTime + sound.duration;
+  const duration = sound.duration || 20;
+  const end = context.currentTime + duration;
   for (let time = context.currentTime + 0.03; time < end; time += 2.2) {
     frequencies.forEach((frequency, index) => {
       const start = time + index * 0.18;
@@ -83,6 +128,6 @@ export function playAlarm(
     });
   }
   publish({ ready: true, label, kind });
-  timeout = setTimeout(stopAlarm, sound.duration * 1000);
+  timeout = setTimeout(stopAlarm, duration * 1000);
   return true;
 }

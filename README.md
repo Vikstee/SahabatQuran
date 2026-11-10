@@ -112,6 +112,15 @@ node scripts/audit-cloud.mjs --ipv6 # uji dua identitas dalam transaksi rollback
 
 ## Audit dan pengujian
 
+Fitur bacaan terbaru:
+
+- **Riwayat bacaan & hafalan** tersedia dari daftar surah. Posisi bacaan dan ayat yang dibuka tersimpan per surah; tombol **Tandai hafal** mencatat penilaian hafalan sendiri. Sesi game yang diselesaikan masuk ke riwayat latihan, terpisah dari penanda hafal.
+- **Warna tajwid** tersedia di pembaca. Filter hukum pada katalog memilih surah, sedangkan filter di pembaca memilih ayat. Anotasi edisi `quran-tajweed` mengikuti [panduan Al Quran Cloud](https://alquran.cloud/tajweed-guide). Dari 6.236 ayat, 6.235 memiliki anotasi valid; 32:3 memakai teks standar karena anotasi sumber rusak. Sumber dan ketentuan ada di `public/licenses/tajwid-source.txt`.
+- Pada **Jadwal salat → ikon durasi → Nada pengingat**, pilih **Azan** dan lama dering, termasuk **Sampai azan selesai**. Tersedia rekaman standar dan Subuh. Aktifkan pengingat pada waktu yang dipilih; jika ada pengingat awal, azan tetap mendapat pemicu tersendiri saat masuk waktu salat. Suara memerlukan aktivasi audio dan aplikasi tetap terbuka. Atribusi rekaman: `public/licenses/azan-audio.txt`.
+- Layout desktop memakai kartu dengan lebar terbatas dan jadwal berdampingan dengan pemandangan mulai 1.200 px pada jendela yang cukup tinggi. Pada jendela kecil, tampilan beralih ke panel yang dapat diperluas.
+
+Riwayat mengikuti penyimpanan akun/tamu yang sudah ada dan ikut cadangan/sinkronisasi saat dipilih pengguna. Filter tajwid menggunakan salinan publik lokal; memperbaruinya dapat dilakukan dengan `node scripts/cache-tajwid.mjs`.
+
 ```sh
 npx playwright install webkit firefox
 npm run test:e2e                  # Edge, WebKit, Firefox

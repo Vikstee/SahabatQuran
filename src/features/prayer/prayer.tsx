@@ -292,7 +292,7 @@ function PrayerDay({ feature }: { feature: string }) {
                     fontSize="10"
                     fontWeight="700"
                   >
-                    {sound.duration}
+                    {sound.duration || '∞'}
                   </text>
                 </svg>
               </button>

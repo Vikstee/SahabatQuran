@@ -1,0 +1,12 @@
+{
+  "checkedAt": "2026-11-10T18:13:11.441Z",
+  "source": "https://api.alquran.cloud/v1/quran/quran-tajweed",
+  "surahs": 114,
+  "totalVerses": 6236,
+  "annotatedVerses": 6235,
+  "unavailable": [
+    "32:3"
+  ],
+  "textPreserved": true,
+  "sourceSha256": "edf29040f4527e3d96a1aeaca461e164af5e3d7af40799949d1bb942c560f199"
+}

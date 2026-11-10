@@ -90,6 +90,7 @@ img {
   height: 100dvh;
   max-width: none;
   flex: 1;
+  min-width: 0;
   border-radius: 0;
   box-shadow: none;
   overflow: hidden;
@@ -1465,18 +1466,64 @@ img {
 }
 @media (min-width: 1400px) {
   .app-layout .phone {
-    max-width: 1100px;
+    max-width: none;
   }
   .phone .content {
     max-width: 930px;
   }
   .phone.is-home .content {
-    max-width: 1050px;
+    max-width: none;
   }
   .phone .poster-card {
     width: 290px;
     min-width: 290px;
     height: 305px;
+  }
+}
+
+@media (min-width: 761px) and (min-height: 501px) {
+  .desktop-sidebar {
+    padding-top: 24px;
+  }
+  .sidebar-tagline {
+    margin-block: 20px 24px;
+  }
+  .desktop-sidebar nav a {
+    min-height: 44px;
+    padding-block: 11px;
+  }
+  .phone.is-home .home-prayer-link {
+    width: 100%;
+    max-width: 660px;
+    margin-inline: auto;
+  }
+}
+@media (min-width: 1200px) and (min-height: 601px) {
+  .phone.is-home .home-masthead {
+    display: grid;
+    grid-template-columns: minmax(180px, 0.65fr) minmax(0, 1.35fr);
+    align-items: center;
+    gap: 32px;
+    padding: calc(var(--app-header-space) + 24px) 32px 64px;
+  }
+  .phone.is-home .fresh-greeting {
+    min-width: 0;
+  }
+  .phone.is-home .fresh-greeting h1 {
+    font-size: clamp(30px, 3vw, 42px);
+    overflow-wrap: anywhere;
+  }
+  .phone.is-home .home-prayer-link {
+    margin-inline: 0;
+    justify-self: end;
+  }
+  .phone .poster-rail {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .phone .poster-card {
+    width: auto;
+    min-width: 0;
   }
 }
 @media (max-width: 1000px) and (min-width: 761px) {

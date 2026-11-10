@@ -15,6 +15,7 @@ import {
 } from './alarm-audio';
 
 export const toneLabels = {
+  adhan: 'Azan · rekaman lengkap',
   silent: 'Tanpa suara',
   soft: 'Nada lembut',
   bell: 'Lonceng',
@@ -60,14 +61,20 @@ export function PrayerSoundSettings({
           value={sound.tone}
           onChange={(event) => {
             stopAlarm();
-            setSound((value) => ({ ...value, tone: event.target.value as PrayerSound['tone'] }));
+            setSound((value) => ({
+              ...value,
+              tone: event.target.value as PrayerSound['tone'],
+              duration: event.target.value === 'adhan' ? 0 : value.duration || 20,
+            }));
           }}
         >
-          {Object.entries(toneLabels).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
+          {Object.entries(toneLabels)
+            .filter(([value]) => value !== 'adhan' || (name !== 'Imsak' && name !== 'Terbit'))
+            .map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
         </select>
       </label>
       <label className="web-field">
@@ -83,6 +90,7 @@ export function PrayerSoundSettings({
             }));
           }}
         >
+          {sound.tone === 'adhan' && <option value="0">Sampai azan selesai</option>}
           {[5, 10, 15, 20, 30, 60].map((seconds) => (
             <option key={seconds} value={seconds}>
               {seconds} detik
@@ -100,8 +108,9 @@ export function PrayerSoundSettings({
             return;
           }
           try {
-            if (!(await unlockAlarm()) || !playAlarm(sound, `Contoh ${prayerLabel(name)}`))
+            if (!(await unlockAlarm()))
               setError('Suara belum siap. Periksa izin audio browser dan coba kembali.');
+            else await playAlarm(sound, `Contoh ${prayerLabel(name)}`, 'preview', name);
           } catch {
             setError('Suara belum dapat diputar. Periksa pengaturan suara browser.');
           }
@@ -111,9 +120,20 @@ export function PrayerSoundSettings({
         {preview ? 'Hentikan contoh' : 'Dengarkan contoh'}
       </button>
       <p className="reminder-note">
+        {sound.tone === 'adhan' && (
+          <>
+            {name === 'Subuh' ? 'Rekaman azan Subuh' : 'Rekaman azan standar'}. Azan diputar tepat
+            pada waktu salat; pengingat awal memakai nada singkat.{' '}
+          </>
+        )}
         Lama dering berlaku untuk suara di aplikasi saat terbuka. Suara notifikasi sistem dan alarm
         kalender mengikuti pengaturan perangkat.
       </p>
+      {sound.tone === 'adhan' && (
+        <a className="tiny-source" href="/licenses/azan-audio.txt" target="_blank" rel="noreferrer">
+          Sumber dan atribusi rekaman azan
+        </a>
+      )}
       {error && <ErrorMessage>{error}</ErrorMessage>}
       <button
         className="button"

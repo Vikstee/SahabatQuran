@@ -1,11 +1,11 @@
 {
-  "checkedAt": "2026-11-10T17:19:12.020Z",
+  "checkedAt": "2026-11-10T18:13:11.086Z",
   "server": "local production build",
-  "buildId": "riPk4ZOnjMlIi2yMJg49B",
+  "buildId": "axe6obGm3hcmnA5eoe6cy",
   "tests": {
-    "startTime": "2026-11-10T17:13:06.313Z",
-    "duration": 318681.255,
-    "expected": 63,
+    "startTime": "2026-11-10T18:05:04.153Z",
+    "duration": 358223.42600000004,
+    "expected": 78,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0
@@ -15,7 +15,7 @@
     "webkit",
     "firefox"
   ],
-  "scenariosPerProject": 21,
+  "scenariosPerProject": 26,
   "responsiveWidths": [
     320,
     360,
@@ -23,33 +23,33 @@
     412,
     430,
     800,
-    1280
+    1024,
+    1280,
+    1440,
+    1536,
+    1920
   ],
-  "phoneViewports": [
+  "desktopViewports": [
     {
-      "width": 320,
-      "height": 640
+      "width": 1024,
+      "height": 768
     },
     {
-      "width": 360,
-      "height": 720
+      "width": 1280,
+      "height": 800
     },
     {
-      "width": 393,
-      "height": 851
+      "width": 1440,
+      "height": 900
     },
     {
-      "width": 412,
-      "height": 915
+      "width": 1536,
+      "height": 729
     },
     {
-      "width": 430,
-      "height": 932
-    },
-    {
-      "width": 800,
-      "height": 360
+      "width": 1920,
+      "height": 1080
     }
   ],
-  "note": "Phone sizes and browser-height changes are emulated; physical Android hardware is not verified. OS notifications and sensors use mocks. Mobile WebKit wheel input uses a synthetic event. Web Audio preview and in-app ringing are verified in Edge/Firefox; WebKit Windows verifies the unavailable-audio fallback. An earlier run exposed a WebKit click race during sheet movement; the final run passed without retries after correction."
+  "note": "Viewport, browser-height and desktop checks are emulated on Windows. Native macOS Safari and physical Android hardware are not verified. Notifications and sensors use mocks. Real MP3 decoding, preview, duration, actual-time azan and deduplication are tested in Edge/Firefox; Windows headless WebKit lacks AudioContext and tests the unsupported-audio path. Reading, memorization, completed practice history, tajwid filters and source fallback are verified across all three engines."
 }

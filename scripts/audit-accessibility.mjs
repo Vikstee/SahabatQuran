@@ -23,11 +23,18 @@ for (const route of [
   '/kelompok',
   '/doa',
   '/panduan',
+  '/quran/riwayat',
+  '/quran/riwayat?tab=hafalan',
+  '/quran/112?tajwid=q',
 ]) {
   await page.goto(base + route);
   await page.locator('.module-loading').waitFor({ state: 'hidden' });
   await page.waitForSelector('h1');
   if (route === '/salat') await page.locator('.reminder-settings summary').click();
+  if (route.includes('tajwid=')) {
+    await page.waitForSelector('[data-tajwid]');
+    await page.locator('.tajwid-legend summary').click();
+  }
   const result = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
     .analyze();

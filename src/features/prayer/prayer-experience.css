@@ -273,3 +273,48 @@
     right: 5%;
   }
 }
+@media (min-width: 1200px) and (min-height: 601px) {
+  .prayer-experience {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(360px, 0.95fr);
+    gap: 24px;
+    padding: var(--app-header-space) 24px 24px;
+  }
+  .experience-hero {
+    position: relative;
+    inset: auto;
+    height: 100%;
+    min-height: 0;
+    border-radius: 24px;
+    touch-action: auto;
+  }
+  .experience-card {
+    padding: 12px;
+  }
+  .experience-compact,
+  .experience-handle {
+    display: none;
+  }
+  .experience-sheet {
+    position: relative;
+    inset: auto;
+    transform: none;
+    min-width: 0;
+    border-radius: 24px;
+    box-shadow: none;
+  }
+  .experience-sheet-content {
+    padding: 0 4px 32px;
+    scroll-padding-bottom: 24px;
+  }
+  .prayer-experience[data-raised='false'] .experience-sheet-content {
+    touch-action: auto;
+  }
+  .phone[data-audio='true'] .experience-sheet-content {
+    padding-bottom: 120px;
+  }
+  .phone:has(.prayer-experience) .app-header {
+    background: #f4f7f6d9;
+    color: #173e34;
+  }
+}

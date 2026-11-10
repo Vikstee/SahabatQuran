@@ -1,0 +1,18 @@
+SahabatQuran — audio azan
+
+azan.mp3
+Title: Beautiful adhan
+Author: Adam-synagda
+Source: https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg
+License: CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+Changes: Converted from Ogg Vorbis to mono MP3, 22.05 kHz, 64 kbps. No words changed.
+
+azan-subuh.mp3
+Title: Eid al-Fitr Fajr azan at Malmö Mosque - 19 August 2012
+Author: Islamic Center Malmö; muezzin Besim Azemi
+Source: https://commons.wikimedia.org/wiki/File:Eid_al-Fitr_Fajr_azan_at_Malm%C3%B6_Mosque_-_19_August_2012.webm
+Original publication: https://www.youtube.com/watch?v=0IHfm4Y82xA
+License: Creative Commons Attribution 3.0 Unported
+https://creativecommons.org/licenses/by/3.0/
+Changes: Audio extracted from the Wikimedia 240p video derivative and converted to mono MP3, 22.05 kHz, 64 kbps. No words changed. No endorsement by the author is implied.

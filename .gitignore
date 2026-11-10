@@ -3,6 +3,11 @@ node_modules/
 .vercel/
 out/
 .env*
+artifacts/tajwid-source/
+artifacts/tajwid-tools-source/
+artifacts/adhan-normal.ogg
+artifacts/adhan-subuh-source.webm
+artifacts/preview/desktop-before.png
 !.env.example
 .reference/
 test-results/

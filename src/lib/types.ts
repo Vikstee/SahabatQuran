@@ -32,8 +32,19 @@ export type Bookmark = { surah: number; ayah: number; name: string };
 export type Place = { name: string; latitude: number; longitude: number; timezone: string };
 export type SalatName = 'Subuh' | 'Zuhur' | 'Asar' | 'Magrib' | 'Isya';
 export type PrayerAlertName = SalatName | 'Imsak' | 'Terbit';
-export type PrayerTone = 'silent' | 'soft' | 'bell' | 'chime';
-export type PrayerSound = { tone: PrayerTone; duration: 5 | 10 | 15 | 20 | 30 | 60 };
+export type PrayerTone = 'silent' | 'soft' | 'bell' | 'chime' | 'adhan';
+export type PrayerSound = { tone: PrayerTone; duration: 0 | 5 | 10 | 15 | 20 | 30 | 60 };
+export type ReadingRecord = Bookmark & { updatedAt: string; ayahs: number[] };
+export type MemorizedVerse = Bookmark & { updatedAt: string };
+export type PracticeRecord = {
+  id: string;
+  surah: number;
+  name: string;
+  mode: 'sambung' | 'tebak';
+  score: number;
+  total: number;
+  completedAt: string;
+};
 export type PrayerReminderSettings = {
   enabled: boolean;
   prayers: PrayerAlertName[];
@@ -73,4 +84,8 @@ export type AppData = {
   draft: string;
   onboardingDone: boolean;
   prayerReminders?: PrayerReminderSettings;
+  showTajwid?: boolean;
+  readingHistory?: ReadingRecord[];
+  memorized?: MemorizedVerse[];
+  practiceHistory?: PracticeRecord[];
 };

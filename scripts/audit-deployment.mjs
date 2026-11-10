@@ -60,6 +60,35 @@ try {
   await page.goto(base + '/quran/1');
   await check(page.locator('.reader-verse')).toHaveCount(7);
   report.checks.fatihah = true;
+  await page.getByRole('checkbox', { name: 'Warna tajwid', exact: true }).check();
+  await check(page.locator('[data-tajwid]').first()).toBeVisible();
+  report.checks.tajwid = true;
+  await page.getByRole('button', { name: 'Tandai hafal ayat 1', exact: true }).click();
+  await page.goto(base + '/quran/riwayat?tab=hafalan');
+  await check(page.getByRole('link', { name: /Al-Fatihah · ayat 1/ })).toBeVisible();
+  report.checks.memorizationHistory = true;
+  await page.goto(base + '/quran/riwayat');
+  await check(page.getByRole('link', { name: /Al-Fatihah · ayat/ })).toBeVisible();
+  report.checks.readingHistory = true;
+  for (const path of ['/assets/audio/azan.mp3', '/assets/audio/azan-subuh.mp3']) {
+    const audio = await context.request.get(base + path);
+    check(audio.status()).toBe(200);
+    check(audio.headers()['content-type']).toContain('audio');
+    check((await audio.body()).length).toBeGreaterThan(1000000);
+  }
+  report.checks.adhanAssets = true;
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(base + '/');
+  await check(page.locator('.prayer-widget')).toBeVisible();
+  check((await page.locator('.prayer-widget').boundingBox()).width).toBeLessThanOrEqual(660);
+  await page.screenshot({ path: 'artifacts/preview/production-home-desktop.png' });
+  await page.goto(base + '/salat');
+  await check(page.locator('.experience-handle')).toBeHidden();
+  const scene = await page.locator('.experience-hero').boundingBox(),
+    sheet = await page.locator('.experience-sheet').boundingBox();
+  check(sheet.x).toBeGreaterThan(scene.x + scene.width);
+  report.checks.desktopLayout = true;
+  await page.setViewportSize({ width: 430, height: 932 });
   await page.goto(base + '/kiblat');
   await check(page.locator('.qibla-room')).toBeVisible();
   await check

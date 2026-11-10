@@ -35,11 +35,16 @@ export default function PrayerNotifications() {
       for (const prayer of dueReminders(data.location, settings, now)) {
         if (disposed || sent.has(prayer.key) || pending.has(prayer.key)) continue;
         pending.add(prayer.key);
+        let notified = false;
         try {
-          const title = settings.minutesBefore
+          const title = prayer.advance
             ? `${prayerLabel(prayer.name)} ${settings.minutesBefore} menit lagi`
             : `Waktunya ${prayer.name === 'Imsak' || prayer.name === 'Terbit' ? '' : 'salat '}${prayerLabel(prayer.name)}`;
-          const sound = prayerSound(settings, prayer.name);
+          const configured = prayerSound(settings, prayer.name);
+          const sound =
+            prayer.advance && configured.tone === 'adhan'
+              ? { tone: 'soft' as const, duration: 5 as const }
+              : configured;
           const canNotify = 'Notification' in window && Notification.permission === 'granted';
           if (!canNotify && (!alarmSnapshot().ready || sound.tone === 'silent'))
             throw new Error('No available reminder channel');
@@ -57,16 +62,25 @@ export default function PrayerNotifications() {
           if (canNotify) {
             if (registration) await registration.showNotification(title, options);
             else new Notification(title, options);
+            notified = true;
           }
+          const audible = await playAlarm(sound, prayerLabel(prayer.name), 'reminder', prayer.name);
           sent.add(prayer.key);
-          if (playAlarm(sound, prayerLabel(prayer.name), 'reminder') && player.playing)
-            player.toggle();
+          if (audible && player.playing) player.toggle();
           try {
             localStorage.setItem(key, JSON.stringify([...sent].slice(-30)));
           } catch {
             /* No durable deduplication when browser storage is unavailable. */
           }
         } catch {
+          if (notified) {
+            sent.add(prayer.key);
+            try {
+              localStorage.setItem(key, JSON.stringify([...sent].slice(-30)));
+            } catch {
+              /* Delivery continues without durable storage. */
+            }
+          }
           if (!warned) toast('Notifikasi tidak dapat dikirim. Gunakan pengingat kalender.');
           warned = true;
         } finally {

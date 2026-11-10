@@ -6,6 +6,7 @@ import type { SurahDetail } from '@/lib/types';
 import { useQuran } from './use-quran';
 import { useAudioControls as useAudio } from './audio-provider';
 import { makeRounds } from './game-logic';
+import { useApp } from '@/components/app-provider';
 export default function Games() {
   const [surah, setSurah] = useState(1),
     [mode, setMode] = useState<'sambung' | 'tebak'>('sambung'),
@@ -101,6 +102,7 @@ function Rounds({
     [checked, setChecked] = useState(false),
     [score, setScore] = useState(0);
   const player = useAudio();
+  const { setData } = useApp();
   if (index >= rounds.length)
     return (
       <>
@@ -212,6 +214,22 @@ function Rounds({
           <button
             className="button"
             onClick={() => {
+              if (index === rounds.length - 1)
+                setData((data) => ({
+                  ...data,
+                  practiceHistory: [
+                    {
+                      id: crypto.randomUUID(),
+                      surah: surah.nomor,
+                      name: surah.namaLatin,
+                      mode,
+                      score,
+                      total: rounds.length,
+                      completedAt: new Date().toISOString(),
+                    },
+                    ...(data.practiceHistory ?? []),
+                  ].slice(0, 100),
+                }));
               setIndex((i) => i + 1);
               setAnswer(null);
               setChecked(false);

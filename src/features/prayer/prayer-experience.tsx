@@ -22,6 +22,7 @@ export function PrayerExperience({
   const [raised, setRaised] = useState(false);
   const [shortScreen, setShortScreen] = useState(false);
   const raisedRef = useRef(false);
+  const desktop = useRef(false);
   const progress = useRef(0);
   const motion = useRef(0);
   const drag = useRef<{
@@ -42,6 +43,7 @@ export function PrayerExperience({
     root.current?.style.setProperty('--sheet-progress', String(progress.current));
   }
   function snap(value: boolean) {
+    if (desktop.current) return;
     cancelAnimationFrame(motion.current);
     raisedRef.current = value;
     setRaised(value);
@@ -67,7 +69,7 @@ export function PrayerExperience({
     motion.current = requestAnimationFrame(frame);
   }
   function startDrag(event: PointerEvent<HTMLDivElement>) {
-    if (shortScreen || !event.isPrimary || event.button !== 0) return;
+    if (desktop.current || shortScreen || !event.isPrimary || event.button !== 0) return;
     const target = event.target as Element;
     if (
       !target.closest('.experience-handle') &&
@@ -113,7 +115,7 @@ export function PrayerExperience({
     const element = root.current;
     if (!element) return;
     const wheel = (event: WheelEvent) => {
-      if (!raisedRef.current && event.deltaY > 0) {
+      if (!desktop.current && !raisedRef.current && event.deltaY > 0) {
         event.preventDefault();
         snap(true);
       }
@@ -125,22 +127,31 @@ export function PrayerExperience({
     observer.observe(card);
     measure();
     const shortScreen = matchMedia('(max-height: 600px)');
+    const wideScreen = matchMedia('(min-width: 1200px) and (min-height: 601px)');
     const fit = () => {
+      const wasDesktop = desktop.current;
+      desktop.current = wideScreen.matches;
       setShortScreen(shortScreen.matches);
-      if (shortScreen.matches) {
+      if (shortScreen.matches || desktop.current || wasDesktop) {
         cancelAnimationFrame(motion.current);
+        drag.current = null;
+        delete element.dataset.dragging;
         delete element.dataset.settling;
-        raisedRef.current = true;
-        setRaised(true);
-        setProgress(1);
+        const compact = shortScreen.matches && !desktop.current;
+        raisedRef.current = compact;
+        setRaised(compact);
+        setProgress(compact ? 1 : 0);
+        if (wasDesktop && !desktop.current && content.current) content.current.scrollTop = 0;
       }
     };
     fit();
     shortScreen.addEventListener('change', fit);
+    wideScreen.addEventListener('change', fit);
     return () => {
       element.removeEventListener('wheel', wheel);
       observer.disconnect();
       shortScreen.removeEventListener('change', fit);
+      wideScreen.removeEventListener('change', fit);
       cancelAnimationFrame(motion.current);
     };
   }, []);
@@ -218,6 +229,7 @@ export function PrayerExperience({
           }}
           onKeyDown={(event) => {
             if (
+              !desktop.current &&
               !raisedRef.current &&
               ['PageDown', 'End', 'ArrowDown', ' '].includes(event.key) &&
               event.target === event.currentTarget

@@ -62,5 +62,17 @@
   {
     "route": "/panduan",
     "violations": []
+  },
+  {
+    "route": "/quran/riwayat",
+    "violations": []
+  },
+  {
+    "route": "/quran/riwayat?tab=hafalan",
+    "violations": []
+  },
+  {
+    "route": "/quran/112?tajwid=q",
+    "violations": []
   }
 ]

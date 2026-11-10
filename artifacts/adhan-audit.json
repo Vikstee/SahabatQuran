@@ -1,0 +1,21 @@
+{
+  "checkedAt": "2026-11-10T18:13:11.467Z",
+  "files": [
+    {
+      "file": "azan.mp3",
+      "bytes": 1232814,
+      "sha256": "67a50624818020285eded4bdaca60657c87f720e1ad551b56ffbfe6462080a4a"
+    },
+    {
+      "file": "azan-subuh.mp3",
+      "bytes": 1981170,
+      "sha256": "aa2db8c22d7082214b2c9891e9a3ba2d10600f6caa98afadf004eb50738b39c0"
+    }
+  ],
+  "durationsSeconds": [
+    154.017959,
+    247.554467
+  ],
+  "licenses": "public/licenses/azan-audio.txt",
+  "validation": "MP3 decode, buffer playback, preview stopping, configured duration, advance reminder and actual-time azan verified in Edge and Firefox; WebKit Windows checks unavailable-audio feedback."
+}
