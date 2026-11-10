@@ -4,7 +4,7 @@ import { hijriDate } from '../../src/features/prayer/lunar';
 
 test('mosque background and draggable sheet follow local time with one prayer card and one schedule', async ({
   page,
-}, testInfo) => {
+}) => {
   await page.clock.setFixedTime(new Date('2026-11-10T14:00:00Z'));
   await page.goto('/salat');
   const atmosphere = page.locator('.prayer-atmosphere');
@@ -17,22 +17,30 @@ test('mosque background and draggable sheet follow local time with one prayer ca
   await expect(page.locator('.prayer-list')).toHaveCount(1);
   await expect(page.locator('.prayer-row')).toHaveCount(7);
   const handle = page.locator('.experience-handle');
+  const sheet = page.locator('.experience-sheet');
+  const content = page.getByRole('region', { name: 'Jadwal dan pengaturan salat', exact: true });
   const cardHeight = (await page.locator('.prayer-widget').boundingBox())!.height;
+  const heroHeight = (await page.locator('.experience-hero').boundingBox())!.height;
   await expect(handle).toHaveAttribute('aria-expanded', 'false');
-  await handle.click();
+  const frames = await handle.evaluate(async (button) => {
+    const panel = button.parentElement!;
+    const frames: { top: number; radius: string }[] = [];
+    (button as HTMLButtonElement).click();
+    const started = performance.now();
+    while (performance.now() - started < 450) {
+      await new Promise(requestAnimationFrame);
+      frames.push({
+        top: panel.getBoundingClientRect().top,
+        radius: getComputedStyle(panel).borderTopLeftRadius,
+      });
+    }
+    return frames;
+  });
+  expect(new Set(frames.map((frame) => Math.round(frame.top))).size).toBeGreaterThan(3);
+  for (let i = 1; i < frames.length; i++)
+    expect(frames[i].top).toBeLessThanOrEqual(frames[i - 1].top + 1);
+  expect(frames.every((frame) => frame.radius === '28px')).toBe(true);
   await expect(handle).toHaveAttribute('aria-expanded', 'true');
-  await expect
-    .poll(async () =>
-      page
-        .locator('.experience-hero')
-        .evaluate(
-          (el) =>
-            Math.abs(
-              el.getBoundingClientRect().height - parseFloat(getComputedStyle(el).minHeight),
-            ) < 1,
-        ),
-    )
-    .toBe(true);
   await expect(page.locator('.experience-card')).toHaveCSS('opacity', '0');
   await expect(page.locator('.experience-compact')).toHaveCSS('opacity', '1');
   await expect(page.locator('.experience-compact h2')).toHaveText('Menuju Salat Subuh');
@@ -41,25 +49,17 @@ test('mosque background and draggable sheet follow local time with one prayer ca
   const locationTop = (await page.locator('.location-disclosure summary').boundingBox())!.y;
   const handleBox = (await handle.boundingBox())!;
   expect(locationTop).toBeGreaterThanOrEqual(handleBox.y + handleBox.height - 1);
-  await page.locator('.scroll').evaluate((el) => el.scrollBy(0, 500));
-  await expect
-    .poll(() =>
-      page
-        .locator('.experience-hero')
-        .evaluate(
-          (el) =>
-            Math.abs(
-              el.getBoundingClientRect().top - el.closest('.scroll')!.getBoundingClientRect().top,
-            ) < 2,
-        ),
-    )
-    .toBe(true);
+  const sheetTop = (await sheet.boundingBox())!.y;
+  await content.evaluate((el) => el.scrollBy(0, 500));
+  expect(await content.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  expect((await sheet.boundingBox())!.y).toBeCloseTo(sheetTop, 0);
+  expect(await page.locator('.scroll').evaluate((el) => el.scrollTop)).toBe(0);
+  expect((await page.locator('.experience-hero').boundingBox())!.height).toBe(heroHeight);
   expect((await page.locator('.prayer-widget').boundingBox())!.height).toBe(cardHeight);
   await handle.press('Enter');
   await expect(handle).toHaveAttribute('aria-expanded', 'false');
-  await expect(page.locator('.prayer-curve')).toBeVisible();
-  await page.locator('.scroll').evaluate((el) => el.scrollTo(0, 0));
-  await page.waitForTimeout(450);
+  await expect(page.locator('.experience-card')).toHaveCSS('opacity', '1');
+  expect(await content.evaluate((el) => el.scrollTop)).toBe(0);
   await handle.scrollIntoViewIfNeeded();
   const box = await handle.boundingBox();
   await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
@@ -68,17 +68,8 @@ test('mosque background and draggable sheet follow local time with one prayer ca
   await page.mouse.up();
   await expect(handle).toHaveAttribute('aria-expanded', 'true');
   await handle.press('Enter');
-  await expect(page.locator('.prayer-curve')).toBeVisible();
-  if (testInfo.project.use.isMobile) {
-    await page.locator('.scroll').evaluate((el) => {
-      el.dispatchEvent(new Event('touchmove', { bubbles: true }));
-      el.scrollBy(0, 100);
-    });
-  } else {
-    const scrollBox = (await page.locator('.scroll').boundingBox())!;
-    await page.mouse.move(scrollBox.x + scrollBox.width / 2, scrollBox.y + 300);
-    await page.mouse.wheel(0, 100);
-  }
+  await expect(page.locator('.experience-card')).toHaveCSS('opacity', '1');
+  await page.locator('.prayer-experience').dispatchEvent('wheel', { deltaY: 100 });
   await expect(handle).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('.experience-card')).toHaveCSS('opacity', '0');
   await expect(page.locator('.experience-compact')).toHaveCSS('opacity', '1');

@@ -1,6 +1,6 @@
 # Audit lokal Sahabat Qur’an
 
-Tanggal: 10 November 2026 (Asia/Jakarta).
+Tanggal: 11 November 2026 (Asia/Jakarta).
 
 ## Data dan layanan
 
@@ -25,9 +25,9 @@ Tanggal: 10 November 2026 (Asia/Jakarta).
 
 ## Cakupan pengujian browser
 
-**57 dari 57 pengujian lulus pada build produksi** (19 Edge, 19 WebKit, 19 Firefox), tanpa pengujian yang dilewati atau retry. Ringkasan dan ID build: `artifacts/browser-audit.json`.
+**63 dari 63 pengujian lulus pada build produksi** (21 Edge, 21 WebKit, 21 Firefox), tanpa pengujian yang dilewati atau retry pada pemeriksaan akhir. Ringkasan dan ID build: `artifacts/browser-audit.json`.
 
-Sembilan belas skenario dijalankan pada Edge/Chromium, WebKit, dan Firefox:
+Dua puluh satu skenario dijalankan pada Edge/Chromium, WebKit, dan Firefox:
 
 1. Daftar 114 surah → baca → penanda → catatan ayat → jurnal → reload.
 2. Perjalanan → jawaban salah → koreksi → refleksi → selesai → jurnal.
@@ -36,7 +36,7 @@ Sembilan belas skenario dijalankan pada Edge/Chromium, WebKit, dan Firefox:
 5. Satu audio → navigasi → pemutar kecil → pemutaran per ayat.
 6. Doa → detail/rujukan, panduan → artikel, game → pemeriksaan jawaban.
 7. Lebar 320, 430, 1280 piksel pada 14 halaman; audit otomatis WCAG A/AA pada halaman utama.
-8. Latar masjid, tarik/tombol/keyboard panel, header ringkas menempel, lokasi tidak terpotong, dan satu kartu/jadwal.
+8. Latar masjid, tarik/tombol/keyboard panel, gerakan satu arah tanpa loncatan, sudut panel tetap membulat, lokasi tidak terpotong, dan satu kartu/jadwal.
 9. Fase bulan dan label/tanggal Hijriah untuk sabit muda serta purnama.
 10. Animasi setelah Isya, melewati tengah malam, kembali siang, dan berganti senja.
 11. Kiblat 3D/manual, izin sensor absolut, penolakan izin, serta tidak menggunakan kamera.
@@ -45,11 +45,13 @@ Sembilan belas skenario dijalankan pada Edge/Chromium, WebKit, dan Firefox:
 14. Kota/zona, batas waktu salat, tanggal pilihan, dan kesejajaran baris yang disorot.
 15. Sumber bulanan dan hari ini sesuai zona provinsi, terpisah dari kota perangkat.
 16. Pilihan satu/semua waktu, penyimpanan pengaturan, satu ekspor kalender, izin dan pengiriman notifikasi simulasi, retry serta deduplikasi.
-17. Kartu salat beranda membuka modul salat; pergantian tema mempertahankan dimensi, profil/menu menjadi satu avatar, dan header tanpa garis/bayangan.
+17. Kartu salat beranda membuka modul salat; pergantian tema mempertahankan dimensi, profil/menu menjadi satu avatar, header gelembung semi transparan, serta bingkai kartu dihapus.
 18. Tutup pemutar melalui geser kiri/kanan, pembatalan geser pendek, dan keyboard; sumber audio dikosongkan dan navigasi tidak terpicu saat menggeser.
 19. Nada/durasi per waktu tersimpan, contoh berhenti otomatis/manual, pilihan tanpa suara, serta suara pengingat aplikasi dan tombol penghentian.
+20. Layout 320×640, 360×720, 393×851, 412×915, 430×932, dan lanskap 800×360: posisi header/kartu/judul, kesejajaran jam/tombol, baris terakhir dapat dijangkau di atas navigasi, serta perubahan tinggi viewport.
+21. Imsak pada tanggal pilihan tetap disorot sebelum waktunya, berpindah ke Subuh tepat pada batas waktu, dan semua waktu menjadi lewat setelah Isya.
 
-Audit otomatis kontras/semantik pada 16 halaman tersimpan dalam `artifacts/accessibility-audit.json`; panel ringkas dan dialog suara juga diperiksa dalam `artifacts/prayer-raised-accessibility.json` serta `artifacts/prayer-sound-accessibility.json`, semuanya tanpa pelanggaran otomatis. Hasil otomatis tidak menggantikan uji pembaca layar manual. Guliran sentuh pada WebKit headless disimulasikan karena driver tidak mendukung roda mouse dalam mode mobile.
+Audit otomatis kontras/semantik pada 16 halaman tersimpan dalam `artifacts/accessibility-audit.json`; panel ringkas dan dialog suara juga diperiksa dalam `artifacts/prayer-raised-accessibility.json` serta `artifacts/prayer-sound-accessibility.json`, semuanya tanpa pelanggaran otomatis. Hasil otomatis tidak menggantikan uji pembaca layar manual. Gestur panel memakai Pointer Events, tombol, dan keyboard; input roda pada WebKit mobile disimulasikan karena driver tidak mendukung roda mouse.
 
 ## Batas yang masih perlu diperiksa
 
@@ -73,7 +75,7 @@ Label formulir, kontras teks kecil, semantik indikator, dan area klik radio di F
 - Pemutar memakai satu foto latar gelap dari enam tema lokal. Nama Arab kanonis menggantikan visual gelombang dan sampul kedua; ukuran menyesuaikan ruang serta font yang sudah dimuat. Keterangan panjang pada pemutar lengkap dihapus.
 - Seek menampilkan posisi sementara saat drag dan mengubah waktu audio sekali saat dilepas. Perubahan posisi hanya memperbarui timeline, sehingga daftar 114 surah tidak dirender ulang setiap tick. Keadaan buffering dan batas antrean mengikuti elemen audio.
 - Kartu katalog perjalanan memiliki grid/foto tersendiri. Sorotan tetap pada langkah kedua dari referensi CSS diganti dengan status baca, latihan, dan sesi tersimpan; langkah terkunci tidak menjadi tautan aktif.
-- Penanda salat membandingkan timestamp lengkap, sehingga Subuh besok tidak disorot pada daftar hari ini. Label waktu, countdown, dan kurva mengikuti zona wilayah. Tanggal yang dipilih tetap menjadi tanggal tersebut saat melewati tengah malam.
+- Penanda daftar membandingkan timestamp lengkap dan memilih waktu terdekat yang belum lewat, termasuk Imsak/Syuruq. Daftar hari ini tidak menyorot Subuh besok. Hitung mundur kartu tetap menuju salat wajib berikutnya. Label waktu, countdown, dan kurva mengikuti zona wilayah. Tanggal yang dipilih tetap menjadi tanggal tersebut saat melewati tengah malam.
 - Jadwal wilayah memvalidasi provinsi, kabupaten, bulan, tahun, tanggal, dan format waktu. Sorotan hari ini memakai zona provinsi sumber, termasuk saat tanggal di WIB dan WITA berbeda. Perhitungan bulanan menggunakan tanggal kalender secara langsung.
 - Ikon suara tiap waktu mengubah pilihan yang tersimpan. Daftar berisi Imsak, Subuh, Syuruq, Zuhur, Asar, Magrib, dan Isya; Imsak/Syuruq opsional dan tidak menjadi salat wajib berikutnya. Pengingat mendukung pilihan semua dan jeda 0/5/10/15 menit. Pemicu memakai jadwal wilayah/koordinat lokal, jendela satu menit, serta deduplikasi.
 - Notifikasi diuji dengan API izin/pengiriman yang disimulasikan; bukan bukti pemberitahuan OS pada perangkat fisik. Penjadwal browser memerlukan aplikasi aktif. Kalender 30 hari memberi alarm untuk salat terpilih melalui aplikasi kalender; server push/cron belum dibuat.
@@ -81,7 +83,7 @@ Label formulir, kontras teks kecil, semantik indikator, dan area klik radio di F
 - Statistik sesi jurnal menghitung sesi selesai, tidak menghitung penanda baca atau latihan sebagai penyelesaian sesi.
 - Navbar memakai latar hampir solid agar label/ikon tetap jelas di atas kartu foto.
 - Fase widget berubah menurut Subuh/terbit/Zuhur/Asar/Magrib/Isya wilayah. Animasi bulan meneruskan interval malam melewati Isya dan tengah malam. Ilustrasi sabit/perbani/purnama dan label bulan mengikuti tanggal Hijriah sipil (`islamic-civil`), berganti setelah Magrib. Metode sipil dipilih agar Edge/WebKit/Firefox konsisten; bukan pengamatan hilal atau posisi astronomis Bulan.
-- Informasi kartu dan masjid berada pada satu foto/gradasi latar. Panel mendukung tarik, tombol, dan keyboard. Saat dinaikkan, kartu asli memudar/bergeser keluar; judul, jam dan sisa waktu ringkas menggantikannya. Header ringkas serta pegangan menempel selama daftar digulir. Pengembalian posisi gulir dibuat langsung agar tidak berlomba dengan animasi tinggi panel pada WebKit; gerak kartu, awan, dan panel tetap beranimasi. Ukuran kartu lengkap tidak diubah.
+- Informasi kartu dan masjid berada pada satu foto/gradasi latar. Panel mendukung tarik, tombol, dan keyboard. Satu nilai progres requestAnimationFrame menggerakkan transform panel, masjid, awan dan pemudaran kartu; tinggi adegan tetap. Panel memiliki sudut membulat dan daftar menggulir di dalamnya, sehingga judul, jam, masjid dan pegangan tetap terlihat. Header berupa gelembung semi transparan di atas latar. Layar pendek otomatis memakai mode ringkas; lanskap ponsel mempertahankan navigasi bawah. Ukuran kartu lengkap tidak diubah, bingkai dan bayangannya dihapus.
 - Pilihan per waktu hanya pada ikon suara daftar; ikon pagi/siang keemasan, Asar jingga, dan Imsak/Magrib/Isya ungu. Ikon durasi membuka pilihan nada lembut/lonceng/dentang/tanpa suara dan dering 5/10/15/20/30/60 detik. Web Audio dibuka lewat gestur pengguna, contoh berhenti otomatis atau manual, dan pengingat menjeda murottal. Suara OS/kalender tetap mengikuti perangkat. Pengaturan lama tetap valid; peta suara pada cadangan divalidasi ketat. Ekspor satu hari/30 hari memakai satu pemilih periode dan satu tombol di panel pengingat. Satu pemilih lokasi disimpan dalam panel yang dapat dibuka.
 - Pemutar kecil dapat digeser kiri/kanan untuk menghentikan audio, mengosongkan sumber/antrean, dan menyembunyikan popup. Geser pendek mengembalikan posisi; klik kontrol tetap bekerja. Tombol tutup mendukung keyboard.
 - Beranda menggunakan komponen kartu salat yang sama dan seluruh kartu menaut ke modul salat. Latar sapaan/header mengikuti enam fase waktu tanpa perubahan dimensi/lengkungan. Avatar tunggal di kanan header menggabungkan profil dan menu fitur; garis pemisah header dihapus.

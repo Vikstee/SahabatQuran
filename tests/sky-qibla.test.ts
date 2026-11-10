@@ -33,6 +33,10 @@ test('the night trajectory does not reset at local midnight', () => {
   assert.ok(next.progress > first.progress && next.progress - first.progress < 0.01);
 });
 test('Hijri date changes at local Magrib and stays consistent across midnight in WIB, WITA and WIT', () => {
+  assert.equal(
+    hijriDate(cities[0], new Date('2026-11-10T14:00:00Z')).label,
+    '30 Jumadilawal 1448 H',
+  );
   for (const place of [cities[0], cities[5], cities[7]]) {
     const sunset = prayerSchedule(place, new Date('2026-11-10T03:00:00Z'))[4].time;
     const before = hijriDate(place, new Date(+sunset - 1000));

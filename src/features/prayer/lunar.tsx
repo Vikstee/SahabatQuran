@@ -4,21 +4,32 @@ import type { Place } from '@/lib/types';
 export function hijriDate(place: Place, now: Date) {
   const sunset = prayerSchedule(place, now)[4].time;
   const date = new Date(+now + (now >= sunset ? 86400000 : 0));
-  const formatter = new Intl.DateTimeFormat('id-ID-u-ca-islamic-civil-nu-latn', {
+  const formatter = new Intl.DateTimeFormat('en-u-ca-islamic-civil-nu-latn', {
     timeZone: place.timezone,
     day: 'numeric',
-    month: 'long',
+    month: 'numeric',
     year: 'numeric',
   });
   const parts = formatter.formatToParts(date);
   const part = (type: Intl.DateTimeFormatPartTypes) =>
     parts.find((p) => p.type === type)?.value ?? '';
-  return {
-    day: Number(part('day')),
-    month: part('month'),
-    year: part('year'),
-    label: formatter.format(date),
-  };
+  const day = Number(part('day'));
+  const month = [
+    'Muharam',
+    'Safar',
+    'Rabiulawal',
+    'Rabiulakhir',
+    'Jumadilawal',
+    'Jumadilakhir',
+    'Rajab',
+    'Syakban',
+    'Ramadan',
+    'Syawal',
+    'Zulkaidah',
+    'Zulhijah',
+  ][Number(part('month')) - 1];
+  const year = part('year');
+  return { day, month, year, label: `${day} ${month} ${year} H` };
 }
 
 export function lunarPhase(day: number) {

@@ -15,6 +15,8 @@ try {
   check(response.status()).toBe(200);
   const card = page.getByRole('link', { name: 'Buka jadwal salat', exact: true });
   await check(card).toBeVisible();
+  await check(card.locator('.prayer-widget')).toHaveCSS('border-bottom-width', '0px');
+  await check(page.locator('.app-header')).toHaveCSS('border-radius', '999px');
   await check(page.locator('.next-prayer h2')).not.toBeEmpty();
   report.checks.publicHome = true;
   await page
@@ -32,7 +34,29 @@ try {
   await page.locator('.atmosphere-mosque-raster').evaluate((img) => img.decode());
   await page.locator('.experience-handle').click();
   await check(page.locator('.experience-compact')).toHaveCSS('opacity', '1');
+  await check(page.locator('.experience-sheet')).toHaveCSS('border-top-left-radius', '28px');
   report.checks.prayerRowsAndSheet = true;
+  await page.clock.setFixedTime(new Date('2026-11-10T18:00:00Z'));
+  const imsak = page.locator('.prayer-row[data-prayer="Imsak"]');
+  await check(imsak).toHaveClass('prayer-row next');
+  const boundary = new Date(await imsak.locator('time').getAttribute('datetime'));
+  await page.clock.setFixedTime(new Date(+boundary - 1000));
+  await check(imsak).toHaveClass('prayer-row next');
+  await page.clock.setFixedTime(boundary);
+  await check(imsak).toHaveClass('prayer-row passed');
+  await check(page.locator('.prayer-row.next strong')).toHaveText('Subuh');
+  report.checks.imsakBoundary = true;
+  await page.setViewportSize({ width: 360, height: 800 });
+  check(
+    await page
+      .locator('.experience-sheet-content')
+      .evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+  ).toBe(true);
+  const header = await page.locator('.app-header').boundingBox();
+  const compact = await page.locator('.experience-compact').boundingBox();
+  check(compact.y).toBeGreaterThan(header.y + header.height);
+  report.checks.narrowPhoneLayout = true;
+  await page.screenshot({ path: 'artifacts/preview/production-prayer-mobile.png' });
   await page.goto(base + '/quran/1');
   await check(page.locator('.reader-verse')).toHaveCount(7);
   report.checks.fatihah = true;

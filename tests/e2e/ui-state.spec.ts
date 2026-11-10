@@ -9,7 +9,9 @@ test('home reuses the live prayer card and opens the prayer module from the whol
   const link = page.getByRole('link', { name: 'Buka jadwal salat', exact: true });
   await expect(page.locator('.fresh-avatar, .profile-button')).toHaveCount(0);
   await expect(page.locator('.app-header')).toHaveCSS('border-bottom-width', '0px');
-  await expect(page.locator('.app-header')).toHaveCSS('box-shadow', 'none');
+  await expect(page.locator('.app-header')).toHaveCSS('border-radius', '999px');
+  await expect(link.locator('.prayer-widget')).toHaveCSS('border-bottom-width', '0px');
+  await expect(link.locator('.prayer-widget')).toHaveCSS('box-shadow', 'none');
   const profile = page.getByLabel('Buka menu profil', { exact: true });
   await profile.press('Enter');
   await expect(page.getByRole('link', { name: 'Profil & pengaturan', exact: true })).toBeVisible();
@@ -304,13 +306,32 @@ test('prayer clock, next highlight and selected dates follow the chosen region a
   await expect(page.locator('.prayer-row.next')).toHaveCount(0);
   await expect(page.locator('.prayer-row.passed')).toHaveCount(7);
   await page.getByRole('button', { name: 'Hari berikutnya', exact: true }).click();
-  await expect(page.locator('.prayer-row.next strong')).toHaveText('Subuh');
+  await expect(page.locator('.prayer-row.next strong')).toHaveText('Imsak');
   await page.getByRole('button', { name: 'Kembali ke hari ini', exact: true }).click();
   await expect(page.locator('.prayer-row.next')).toHaveCount(0);
   await page.getByLabel('Pilih kota', { exact: true }).selectOption('Jayapura');
   await expect(page.locator('.prayer-widget-top time b')).toHaveText('01:30');
   await expect(page.locator('.calendar-day strong')).toContainText('11 November');
+  await expect(page.locator('.prayer-row.next strong')).toHaveText('Imsak');
+});
+
+test('Imsak stays next before its time and only passes at the local boundary', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-10T16:54:00Z'));
+  await page.goto('/salat');
+  await page.locator('.location-disclosure summary').click();
+  await page.getByLabel('Pilih kota', { exact: true }).selectOption('Surabaya');
+  await page.getByRole('button', { name: 'Hari berikutnya', exact: true }).click();
+  const imsak = page.locator('.prayer-row[data-prayer="Imsak"]');
+  await expect(imsak).toHaveClass('prayer-row next');
+  const boundary = new Date((await imsak.locator('time').getAttribute('datetime'))!);
+  await page.clock.setFixedTime(new Date(+boundary - 1000));
+  await expect(imsak).toHaveClass('prayer-row next');
+  await expect(page.locator('.next-prayer h2')).toHaveText('Subuh');
+  await page.clock.setFixedTime(boundary);
+  await expect(imsak).toHaveClass('prayer-row passed');
   await expect(page.locator('.prayer-row.next strong')).toHaveText('Subuh');
+  await page.clock.setFixedTime(new Date('2026-11-11T13:00:00Z'));
+  await expect(page.locator('.prayer-row.next')).toHaveCount(0);
 });
 
 test('monthly source and today highlight follow the selected province, not the device city', async ({

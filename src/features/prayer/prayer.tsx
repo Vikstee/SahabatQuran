@@ -20,10 +20,8 @@ import type { FeatureProps } from '@/components/feature-router';
 import {
   cities,
   clockTime,
-  nextPrayer,
   calendarDate,
   prayerScheduleForDate,
-  prayerStatus,
   qibla,
   sameLocalDay,
 } from '@/lib/prayer';
@@ -58,7 +56,7 @@ function PrayerDay({ feature }: { feature: string }) {
   const times = withImsak(prayerScheduleForDate(place, day.year, day.month, day.day));
   const today = sameLocalDay(times[3].time, now, place.timezone);
   const reminders = data.prayerReminders ?? defaultReminders;
-  const next = nextPrayer(place, now);
+  const nextTime = times.find((p) => p.time > now);
   const kiblat = qibla(place);
   function moveDay(offset: number) {
     const date = new Date(Date.UTC(day.year, day.month - 1, day.day + offset));
@@ -208,7 +206,7 @@ function PrayerDay({ feature }: { feature: string }) {
       )}
       <section className="prayer-list">
         {times.map((p) => {
-          const status = prayerStatus(p.time, now, next.time);
+          const status = p.time <= now ? 'passed' : p === nextTime ? 'next' : 'upcoming';
           const Icon = {
             Imsak: Moon,
             Subuh: Sunrise,

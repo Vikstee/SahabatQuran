@@ -726,12 +726,11 @@ img {
 }
 .phone .prayer-widget {
   background: #080b10;
-  border: 1px solid #242b32;
-  border-bottom: 4px solid #202a31;
+  border: 0;
   border-radius: 24px;
   padding: 22px;
   color: #f6f9fd;
-  box-shadow: 0 8px 22px #183b301b;
+  box-shadow: none;
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -1525,7 +1524,8 @@ img {
     font-size: 20px;
   }
 }
-@media (max-width: 760px) {
+@media (max-width: 760px),
+  (max-width: 1000px) and (max-height: 500px) and (orientation: landscape) {
   body {
     background: var(--bg);
   }
@@ -2095,6 +2095,9 @@ img {
   display: flex;
   flex-direction: column;
   color: #365b46;
+  max-height: calc(100dvh - var(--app-header-space) - 20px);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
 }
 .app-menu nav a {
   min-height: 44px;
@@ -2697,5 +2700,82 @@ img {
   .quran-feature-tabs a {
     font-size: 10px;
     padding: 8px 10px;
+  }
+}
+
+.phone {
+  --app-header-space: calc(80px + env(safe-area-inset-top));
+}
+.phone .app-header,
+.phone.is-home .app-header {
+  position: absolute;
+  z-index: 40;
+  top: max(10px, env(safe-area-inset-top));
+  left: 18px;
+  right: 18px;
+  height: 52px;
+  min-height: 52px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: #f4f7f6d9;
+  color: #173e34;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 4px 20px #102c2310;
+}
+.phone .app-header h2,
+.phone .app-header .icon-button {
+  color: inherit;
+}
+.phone.is-home .app-header,
+.phone:has(.prayer-experience) .app-header {
+  background: #132238bd;
+  color: #f5f7fc;
+}
+.phone.is-home .app-header h2,
+.phone:has(.prayer-experience) .app-header h2 {
+  color: inherit;
+}
+.phone .content {
+  padding-top: calc(28px + var(--app-header-space));
+}
+.phone .scroll {
+  scroll-padding-top: var(--app-header-space);
+}
+.phone.is-home .content {
+  padding-top: 0;
+}
+.phone.is-home .home-masthead {
+  padding-top: calc(18px + var(--app-header-space));
+}
+@media (max-width: 760px) {
+  .phone {
+    --app-header-space: calc(72px + env(safe-area-inset-top));
+  }
+  .phone .app-header,
+  .phone.is-home .app-header {
+    left: 12px;
+    right: 12px;
+  }
+  .phone .content {
+    padding-top: calc(22px + var(--app-header-space));
+  }
+  .phone.is-home .content {
+    padding-top: 0;
+  }
+  .phone.is-home .home-masthead {
+    padding-top: calc(20px + var(--app-header-space));
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .phone {
+    --app-header-space: calc(60px + env(safe-area-inset-top));
+  }
+  .phone .app-header,
+  .phone.is-home .app-header {
+    top: 6px;
+    height: 44px;
+    min-height: 44px;
   }
 }
