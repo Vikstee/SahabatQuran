@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-11-10T17:21:35.858Z",
+  "checkedAt": "2026-11-10T18:24:16.170Z",
   "url": "https://sahabatquran-phi.vercel.app",
   "checks": {
     "publicHome": true,
@@ -7,22 +7,28 @@
     "imsakBoundary": true,
     "narrowPhoneLayout": true,
     "fatihah": true,
+    "tajwid": true,
+    "memorizationHistory": true,
+    "readingHistory": true,
+    "adhanAssets": true,
+    "desktopLayout": true,
     "qibla": true,
     "authForm": true,
     "manifest": true
   },
   "runtimeErrors": [],
   "deployment": {
-    "id": "dpl_DpAMn2HfBDeJ3STjYwrpQmVFH1w7",
+    "id": "dpl_Giw11eP6GzR6xh9RGT7qEppeF1iB",
     "project": "sahabatquran",
     "target": "production",
     "state": "READY",
     "nodeVersion": "24.x",
-    "sourceCommit": "96b4b069bd5b97dd44a25a5283a4a35044ce8053"
+    "sourceCommit": "ddbc6adbb841cd06dbcf8db6a8c9d98d2e7f60e4"
   },
   "limits": [
-    "Phone widths and browser-height changes were emulated; physical Android hardware was not verified.",
-    "Email delivery and Supabase Auth redirect allowlist were not verified.",
-    "Physical device GPS, orientation and PWA installation were not verified."
+    "Native macOS Safari, physical Android hardware and OS background alarms were not verified.",
+    "Azan requires user-activated audio and the app remaining open; existing custom tones are preserved.",
+    "Source annotation 32:3 is invalid and uses standard uncoloured text.",
+    "Email delivery, Supabase Auth redirect allowlist, GPS/orientation hardware and physical PWA installation were not verified."
   ]
 }
