@@ -1,0 +1,22 @@
+SAHABAT QUR’AN
+Revisi tampilan · 23 Oktober 2026
+
+CARA MEMBUKA
+1. Ekstrak ZIP ini.
+2. Buka Sahabat-Quran.html menggunakan Chrome, Edge, atau browser lain.
+3. Gunakan navigasi aplikasi untuk membaca, belajar, dan menulis refleksi.
+
+PERUBAHAN
+- Area baca berlanjut sampai bawah, di belakang navbar transparan.
+- Navbar glassmorphism dengan blur, highlight, dan tombol aktif hijau.
+- Tombol Tadabbur tetap di kanan atas navbar saat bacaan digulir.
+- Ikon akses cepat lebih kecil, proporsional, dan tidak terpotong.
+- Tampilan arah kiblat dengan skala arah, jarum berlapis, dan penanda Ka’bah di ujungnya.
+- Tombol lokasi untuk menghitung arah kiblat berdasarkan koordinat perangkat bila browser mengizinkan.
+- Centang 2,5D lebih besar; panel hijau pada umpan balik jawaban dihilangkan.
+- Bahasa antarmuka disederhanakan menjadi bahasa aplikasi.
+
+PENYIMPANAN
+Catatan, refleksi, dan penanda ayat disimpan di browser perangkat ini.
+Gunakan Pengaturan → Unduh catatan saya untuk menyimpan salinan catatan.
+Gambar dan font tertanam; tampilan utama dapat dibuka tanpa internet.

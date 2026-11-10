@@ -1,0 +1,8 @@
+{
+  "checkedAt": "2026-11-10T06:15:07.581Z",
+  "method": "Two synthetic identities in a transaction; all test rows rolled back",
+  "nonMemberIsolation": "passed",
+  "crossUserWrite": "denied",
+  "invitationAndMemberRead": "passed",
+  "memberSend": "passed"
+}

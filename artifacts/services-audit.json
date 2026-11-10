@@ -1,0 +1,32 @@
+{
+  "checkedAt": "2026-11-10T06:12:06.291Z",
+  "quran": {
+    "source": "Supabase / EQuran.id / Kemenag RI",
+    "surah": 114,
+    "verses": 6
+  },
+  "prayer": {
+    "province": "DKI Jakarta",
+    "district": "Kab. Kepulauan Seribu",
+    "source": "Bimas Islam Kemenag RI melalui EQuran.id",
+    "days": 30
+  },
+  "assistant": {
+    "mode": "semantic",
+    "references": [
+      "76:24",
+      "41:35",
+      "29:3",
+      "2:155",
+      "11:115"
+    ]
+  },
+  "user_data_anonymous_access": "denied",
+  "study_groups_anonymous_access": "denied",
+  "group_messages_anonymous_access": "denied",
+  "audio": {
+    "reachable": true,
+    "status": 206,
+    "contentType": "audio/mpeg"
+  }
+}

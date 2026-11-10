@@ -1,0 +1,19 @@
+SAHABAT QURAN — SUMBER VISUAL
+
+Foto pegunungan: Ahmet Yüksek
+https://unsplash.com/photos/j1NLkOVGmdM
+
+Foto arsitektur: Zoshua Colah
+https://unsplash.com/photos/O5Mw9D7OXaw
+
+Foto Al-Quran: Defrino Maasy
+https://unsplash.com/photos/k79CK0QSyHE
+
+Lisensi foto: Unsplash License
+https://unsplash.com/license
+
+Foto bersifat ilustratif, bukan dokumentasi kejadian dalam kisah Al-Quran.
+Ilustrasi beranda, onboarding, jurnal, dan selesai dibuat menggunakan
+Image Generation bawaan. Aset visual diwarisi dari proyek sumber. Semua gambar tertanam agar aplikasi tetap bekerja offline.
+
+Font: Plus Jakarta Sans dan Amiri Quran. Lisensi OFL disertakan.

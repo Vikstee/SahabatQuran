@@ -1,0 +1,9 @@
+{
+  "provider": "EQuran.id official SDK",
+  "source": "Kemenag RI melalui EQuran.id",
+  "url": "https://equran.id/apidev/v2",
+  "fetchedAt": "2026-11-10T04:46:19.363Z",
+  "surahCount": 114,
+  "verseCount": 6236,
+  "sha256": "c210fb1d8971e18881ec5e1a899adcd2c4a624f52e5e5f480c74fc09a7919796"
+}

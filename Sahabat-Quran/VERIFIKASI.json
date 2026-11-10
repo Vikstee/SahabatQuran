@@ -1,0 +1,13 @@
+{
+  "routes": 196,
+  "errors": [],
+  "badCopy": [],
+  "overflows": [],
+  "tadabburFixed": true,
+  "tadabburOpens": true,
+  "tadabburCloses": true,
+  "bookmarkPersisted": true,
+  "reflectionSaved": true,
+  "journalPersisted": true,
+  "gpsCallbackWorks": true
+}

@@ -1,0 +1,14 @@
+{
+  "date": "2026-11-10",
+  "timezone": "Asia/Jakarta",
+  "environment": "Next.js production build on localhost",
+  "status": "passed",
+  "total": 21,
+  "passed": 21,
+  "failed": 0,
+  "skipped": 0,
+  "projects": { "edge": 7, "webkit": 7, "firefox": 7 },
+  "responsiveWidths": [320, 430, 1280],
+  "unitTests": { "passed": 8, "failed": 0 },
+  "physicalDevicesTested": false
+}

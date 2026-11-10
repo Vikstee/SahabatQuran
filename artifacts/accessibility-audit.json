@@ -1,0 +1,34 @@
+[
+  {
+    "route": "/",
+    "violations": []
+  },
+  {
+    "route": "/quran/1",
+    "violations": []
+  },
+  {
+    "route": "/quran/audio",
+    "violations": []
+  },
+  {
+    "route": "/salat",
+    "violations": []
+  },
+  {
+    "route": "/pengaturan",
+    "violations": []
+  },
+  {
+    "route": "/akun",
+    "violations": []
+  },
+  {
+    "route": "/game",
+    "violations": []
+  },
+  {
+    "route": "/asisten",
+    "violations": []
+  }
+]

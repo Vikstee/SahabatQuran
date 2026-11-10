@@ -1,0 +1,52 @@
+{
+  "checkedAt": "2026-11-10T05:04:11.399Z",
+  "counts": {
+    "surahs": 114,
+    "verses": 6236,
+    "incomplete_surahs": 0
+  },
+  "access": [
+    {
+      "table_name": "group_members",
+      "rls": true,
+      "anon_select": false,
+      "anon_insert": false,
+      "user_insert": false
+    },
+    {
+      "table_name": "group_messages",
+      "rls": true,
+      "anon_select": false,
+      "anon_insert": false,
+      "user_insert": true
+    },
+    {
+      "table_name": "quran_surahs",
+      "rls": true,
+      "anon_select": true,
+      "anon_insert": false,
+      "user_insert": false
+    },
+    {
+      "table_name": "quran_verses",
+      "rls": true,
+      "anon_select": true,
+      "anon_insert": false,
+      "user_insert": false
+    },
+    {
+      "table_name": "study_groups",
+      "rls": true,
+      "anon_select": false,
+      "anon_insert": false,
+      "user_insert": false
+    },
+    {
+      "table_name": "user_data",
+      "rls": true,
+      "anon_select": false,
+      "anon_insert": false,
+      "user_insert": true
+    }
+  ]
+}

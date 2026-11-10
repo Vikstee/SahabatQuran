@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+.env*
+!.env.example
+.reference/
+test-results/
+playwright-report/
+*.tsbuildinfo
+graphify-out/
+.npm-cache/
+supabase/certs/*
+!supabase/certs/README.md

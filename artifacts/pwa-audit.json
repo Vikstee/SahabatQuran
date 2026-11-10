@@ -1,0 +1,9 @@
+{
+  "checkedAt": "2026-11-10T06:34:14.757Z",
+  "productionServiceWorker": true,
+  "manifest": true,
+  "offlineFatihah": true,
+  "offlinePrayerCalculation": true,
+  "privateEndpointCaching": false,
+  "cachedPublicResources": 27
+}
