@@ -20,12 +20,13 @@ export function dayCycle(place: Place, now: Date) {
                 ? 'dusk'
                 : 'night';
   const moon = time < sunrise || time >= sunset;
-  const start = moon
-    ? time >= sunset
-      ? sunset
-      : +prayerSchedule(place, now, -1)[4].time
-    : sunrise;
-  const end = moon ? (time >= sunset ? +prayerSchedule(place, now, 1)[1].time : sunrise) : sunset;
+  const evening = time < sunrise ? prayerSchedule(place, now, -1) : today;
+  const morning = time >= sunset ? prayerSchedule(place, now, 1) : today;
+  const start = moon ? +evening[4].time : sunrise;
+  const end = moon ? +morning[1].time : sunset;
+  const nightCurve = phase === 'night';
+  const curveStart = nightCurve ? +evening[4].time : fajr;
+  const curveEnd = nightCurve ? +morning[0].time : isya;
   return {
     phase,
     body: moon ? 'moon' : 'sun',
@@ -38,5 +39,12 @@ export function dayCycle(place: Place, now: Date) {
       dusk: 'Senja',
     }[phase],
     progress: Math.max(0, Math.min(1, (time - start) / (end - start))),
+    timeline: {
+      mode: nightCurve ? 'night' : 'day',
+      prayers: nightCurve
+        ? [evening[4], evening[5], morning[0]]
+        : today.filter((p) => p.name !== 'Terbit'),
+      progress: Math.max(0, Math.min(1, (time - curveStart) / (curveEnd - curveStart))),
+    },
   };
 }

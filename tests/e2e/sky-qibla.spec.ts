@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { cities, prayerSchedule } from '../../src/lib/prayer';
+import { cities, clockTime, prayerSchedule } from '../../src/lib/prayer';
 import { hijriDate } from '../../src/features/prayer/lunar';
 
 test('mosque background and draggable sheet follow local time with one prayer card and one schedule', async ({
@@ -121,6 +121,96 @@ test('night animation keeps moving after Isya, crosses midnight and returns to d
   await page.clock.setFixedTime(new Date(+times[4].time + 1000));
   await expect(widget).toHaveAttribute('data-phase', 'dusk');
   await expect(widget).toHaveAttribute('data-body', 'moon');
+});
+
+test('the moon timeline runs from Magrib through Isya to the following Subuh at the right', async ({
+  page,
+}) => {
+  const today = prayerSchedule(cities[0], new Date('2026-11-13T03:00:00Z'));
+  const following = prayerSchedule(cities[0], today[4].time, 1);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.clock.setFixedTime(new Date(+today[4].time + 60000));
+  await page.goto('/');
+  const widget = page.locator('.prayer-widget');
+  const labels = widget.locator('.curve-labels > div');
+  const marker = widget.locator('.prayer-sun');
+  await expect(widget).toHaveAttribute('data-curve', 'day');
+  await expect(widget).toHaveAttribute('data-body', 'moon');
+  await expect(labels.locator('span')).toHaveText(['Subuh', 'Jumat', 'Asar', 'Magrib', 'Isya']);
+  await expect
+    .poll(() => marker.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41))
+    .toBeGreaterThan(300);
+  let previousX = -Infinity;
+  for (const at of [
+    new Date(+today[5].time + 60000),
+    new Date(+today[5].time + 3600000),
+    new Date('2026-11-13T16:59:00Z'),
+    new Date('2026-11-13T17:01:00Z'),
+    new Date(+following[0].time - 60000),
+  ]) {
+    await page.clock.setFixedTime(at);
+    await expect(widget).toHaveAttribute('data-body', 'moon');
+    await expect(widget).toHaveAttribute('data-curve', 'night');
+    await expect(labels.locator('span')).toHaveText(['Magrib', 'Isya', 'Subuh']);
+    await expect(labels.last().locator('time')).toHaveAttribute(
+      'datetime',
+      following[0].time.toISOString(),
+    );
+    await expect(labels.last().locator('time')).toHaveText(
+      clockTime(following[0].time, cities[0].timezone),
+    );
+    await expect(widget.locator('.curve-labels .upcoming span')).toHaveText('Subuh');
+    await expect
+      .poll(() => marker.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41))
+      .toBeGreaterThan(previousX + 0.1);
+    previousX = await marker.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
+  }
+  expect(previousX).toBeGreaterThan(330);
+  if (test.info().project.name === 'edge')
+    await page.screenshot({ path: 'artifacts/preview/home-night-timeline.png' });
+  await page.clock.setFixedTime(new Date(+following[1].time + 1000));
+  await expect(widget).toHaveAttribute('data-body', 'sun');
+  await expect(labels.locator('span')).toHaveText(['Subuh', 'Zuhur', 'Asar', 'Magrib', 'Isya']);
+});
+
+test('the daily sun curve keeps all five prayers until Isya and then opens the next night', async ({
+  page,
+}) => {
+  const schedule = prayerSchedule(cities[0], new Date('2026-11-13T03:00:00Z'));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.clock.setFixedTime(new Date(+schedule[0].time + 1000));
+  await page.goto('/salat');
+  const widget = page.locator('.prayer-widget');
+  const labels = widget.locator('.curve-labels > div');
+  const marker = widget.locator('.prayer-sun');
+  let previousX = -Infinity;
+  for (const at of [
+    new Date(+schedule[0].time + 1000),
+    new Date(+schedule[1].time + 1000),
+    new Date(+schedule[2].time + 1000),
+    new Date(+schedule[3].time + 1000),
+    new Date(+schedule[4].time + 1000),
+    new Date(+schedule[5].time - 1000),
+  ]) {
+    await page.clock.setFixedTime(at);
+    await expect(widget).toHaveAttribute('data-curve', 'day');
+    await expect(labels.locator('span')).toHaveText(['Subuh', 'Jumat', 'Asar', 'Magrib', 'Isya']);
+    await expect(labels.last().locator('time')).toHaveAttribute(
+      'datetime',
+      schedule[5].time.toISOString(),
+    );
+    await expect
+      .poll(() => marker.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41))
+      .toBeGreaterThan(previousX + 0.1);
+    previousX = await marker.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
+  }
+  await expect(widget).toHaveAttribute('data-body', 'moon');
+  expect(previousX).toBeGreaterThan(330);
+  if (test.info().project.name === 'edge')
+    await page.screenshot({ path: 'artifacts/preview/prayer-dusk-until-isya.png' });
+  await page.clock.setFixedTime(new Date(+schedule[5].time + 1000));
+  await expect(widget).toHaveAttribute('data-curve', 'night');
+  await expect(labels.locator('span')).toHaveText(['Magrib', 'Isya', 'Subuh']);
 });
 
 test('3D qibla supports manual controls, permission-based orientation and denial without using a camera', async ({

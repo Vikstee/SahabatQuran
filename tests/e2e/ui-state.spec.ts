@@ -59,6 +59,25 @@ test('daylight changes the card illustration and home atmosphere without changin
     masthead = page.locator('.home-masthead');
   const initial = await card.boundingBox();
   const colors = new Set<string>();
+  const expectAlignedSun = async () => {
+    const geometry = await masthead.locator('.home-sun').evaluate((el) => {
+      const disc = el.querySelector<SVGCircleElement>('.home-sun-disc')!;
+      const rays = el.querySelector<SVGPathElement>('.home-sun-rays path')!;
+      const center = new DOMPoint(disc.cx.baseVal.value, disc.cy.baseVal.value).matrixTransform(
+        disc.getScreenCTM()!,
+      );
+      const origin = rays.getPointAtLength(0).matrixTransform(rays.getScreenCTM()!);
+      const rect = disc.getBoundingClientRect();
+      return {
+        offset: Math.hypot(center.x - origin.x, center.y - origin.y),
+        width: rect.width,
+        height: rect.height,
+      };
+    });
+    expect(geometry.offset).toBeLessThan(0.1);
+    expect(geometry.width).toBeCloseTo(46, 0);
+    expect(geometry.height).toBeCloseTo(geometry.width, 0);
+  };
   for (const { phase, at, body } of samples) {
     await page.clock.setFixedTime(at);
     await expect(masthead).toHaveAttribute('data-phase', phase);
@@ -68,8 +87,12 @@ test('daylight changes the card illustration and home atmosphere without changin
     );
     await expect(card.locator('.lunar-preview .day-sun')).toHaveCount(body === 'sun' ? 1 : 0);
     await expect(masthead.locator('.home-daylight')).toHaveCount(phase === 'night' ? 0 : 1);
-    if (body === 'sun')
+    if (body === 'sun') {
       await expect(masthead.locator('.home-daylight')).toHaveCSS('pointer-events', 'none');
+      await expectAlignedSun();
+    } else if (phase !== 'night') {
+      await expect(masthead.locator('.home-sun')).not.toBeVisible();
+    }
     const rect = (await card.boundingBox())!;
     expect(rect.height).toBeCloseTo(initial!.height, 0);
     expect(rect.width).toBeCloseTo(initial!.width, 0);
@@ -78,9 +101,18 @@ test('daylight changes the card illustration and home atmosphere without changin
       await page.screenshot({ path: `artifacts/preview/home-${phase}.png` });
   }
   expect(colors.size).toBe(6);
+  await page.clock.setFixedTime(samples.find((sample) => sample.phase === 'afternoon')!.at);
+  await expect(masthead).toHaveAttribute('data-phase', 'afternoon');
+  const frontCloud = masthead.locator('.home-day-clouds-front').first();
+  const cloudTransform = await frontCloud.evaluate((el) => getComputedStyle(el).transform);
+  await expect
+    .poll(() => frontCloud.evaluate((el) => getComputedStyle(el).transform))
+    .not.toBe(cloudTransform);
+  await expect(frontCloud).toHaveCSS('animation-duration', '12s');
   if (test.info().project.name === 'edge') {
     for (const width of [320, 430, 1280]) {
       await page.setViewportSize({ width, height: 932 });
+      await expectAlignedSun();
       expect(
         await page
           .locator('.phone .content')

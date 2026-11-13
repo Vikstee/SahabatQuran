@@ -31,6 +31,62 @@ test('the night trajectory does not reset at local midnight', () => {
   assert.equal(first.phase, 'night');
   assert.equal(next.phase, 'night');
   assert.ok(next.progress > first.progress && next.progress - first.progress < 0.01);
+  assert.ok(next.timeline.progress > first.timeline.progress);
+  assert.deepEqual(next.timeline.prayers, first.timeline.prayers);
+});
+
+test('after Isya the lunar timeline leads to the following Subuh in WIB, WITA and WIT', () => {
+  for (const place of [cities[0], cities[5], cities[7]]) {
+    const today = prayerSchedule(place, new Date('2026-11-13T03:00:00Z'));
+    const tomorrow = prayerSchedule(place, today[4].time, 1);
+    const expected = [today[4], today[5], tomorrow[0]];
+    let previous = -1;
+    for (const instant of [+today[5].time, +today[5].time + 1000, +tomorrow[0].time - 1000]) {
+      const sky = dayCycle(place, new Date(instant));
+      assert.equal(sky.body, 'moon');
+      assert.equal(sky.timeline.mode, 'night');
+      assert.deepEqual(sky.timeline.prayers, expected);
+      assert.ok(sky.timeline.progress > previous);
+      previous = sky.timeline.progress;
+    }
+    assert.ok(previous > 0.999);
+    const dawn = dayCycle(place, tomorrow[0].time);
+    assert.equal(dawn.timeline.mode, 'day');
+    assert.deepEqual(
+      dawn.timeline.prayers,
+      tomorrow.filter((p) => p.name !== 'Terbit'),
+    );
+    assert.equal(dawn.timeline.progress, 0);
+  }
+});
+
+test('the daily curve includes all five prayers through Isya and keeps the dusk moon at the right', () => {
+  for (const place of [cities[0], cities[5], cities[7]]) {
+    const schedule = prayerSchedule(place, new Date('2026-11-13T03:00:00Z'));
+    let previous = -1;
+    for (const instant of [
+      +schedule[0].time,
+      +schedule[1].time,
+      +schedule[2].time,
+      +schedule[3].time,
+      +schedule[4].time,
+      +schedule[5].time - 1000,
+    ]) {
+      const sky = dayCycle(place, new Date(instant));
+      assert.equal(sky.timeline.mode, 'day');
+      assert.deepEqual(
+        sky.timeline.prayers,
+        schedule.filter((p) => p.name !== 'Terbit'),
+      );
+      assert.ok(sky.timeline.progress > previous);
+      previous = sky.timeline.progress;
+    }
+    const dusk = dayCycle(place, schedule[4].time);
+    assert.equal(dusk.body, 'moon');
+    assert.ok(dusk.timeline.progress > 0.8);
+    assert.ok(previous > 0.999);
+    assert.equal(dayCycle(place, schedule[5].time).timeline.mode, 'night');
+  }
 });
 test('Hijri date changes at local Magrib and stays consistent across midnight in WIB, WITA and WIT', () => {
   assert.equal(

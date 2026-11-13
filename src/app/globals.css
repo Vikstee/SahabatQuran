@@ -687,20 +687,7 @@ img {
   animation: home-cloud-drift 18s ease-in-out infinite alternate;
 }
 .home-masthead:is([data-phase='morning'], [data-phase='day'], [data-phase='afternoon'])::before {
-  opacity: 1;
-  animation: none;
-  background:
-    radial-gradient(
-      circle at var(--home-sun-x, 83%) var(--home-sun-y, 21%),
-      #f8dba9aa 0 22px,
-      #f8dba92b 24px,
-      transparent 56px
-    ),
-    radial-gradient(
-      ellipse 45% 40% at var(--home-sun-x, 83%) var(--home-sun-y, 21%),
-      #ffe4b73d,
-      transparent
-    );
+  content: none;
 }
 .home-masthead[data-phase='day'] {
   --home-sun-x: 72%;
@@ -725,20 +712,20 @@ img {
   color: #dfb5bd;
   opacity: 0.8;
 }
-.home-masthead:is([data-phase='dawn'], [data-phase='dusk']) .home-sun-rays {
+.home-masthead:is([data-phase='dawn'], [data-phase='dusk']) .home-sun {
   display: none;
 }
 .home-masthead[data-phase='day'] .home-daylight {
   color: #f5faff;
 }
 .home-masthead[data-phase='morning'] .home-sun-rays {
-  transform-origin: 490px 96px;
+  transform-origin: 0 0;
   transform: rotate(8deg);
 }
 .home-masthead[data-phase='afternoon'] .home-sun-rays {
-  transform-origin: 490px 96px;
+  transform-origin: 0 0;
   transform: rotate(-14deg);
-  opacity: 0.14;
+  opacity: 0.25;
 }
 .home-daylight {
   position: absolute;
@@ -748,42 +735,67 @@ img {
   z-index: -1;
   pointer-events: none;
   color: #e4eff3;
-  fill: currentColor;
   mask-image: linear-gradient(90deg, transparent 15%, #000 57%);
 }
+.home-sun {
+  position: absolute;
+  left: var(--home-sun-x, 83%);
+  top: var(--home-sun-y, 21%);
+  width: 600px;
+  height: 500px;
+  translate: -300px -100px;
+  overflow: visible;
+}
+.home-sun-disc {
+  opacity: 0.85;
+}
+.home-cloudscape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
 .home-day-clouds {
-  opacity: 0.24;
-  animation: home-day-cloud-drift 22s ease-in-out infinite alternate;
+  opacity: 0.35;
+  animation: home-day-cloud-drift 18s ease-in-out infinite alternate;
+  animation-delay: -7s;
 }
 .home-day-clouds-back {
-  opacity: 0.16;
-  animation-duration: 32s;
-  animation-direction: alternate-reverse;
+  opacity: 0.2;
+  animation-duration: 26s;
+  animation-delay: -18s;
 }
 .home-day-clouds-front {
-  opacity: 0.29;
-  animation-duration: 14s;
-  animation-delay: -6s;
+  opacity: 0.48;
+  animation-duration: 12s;
+  animation-delay: -4s;
+}
+.home-cloud-offset {
+  animation-delay: -11s;
+  animation-direction: alternate-reverse;
 }
 .home-sun-rays {
-  opacity: 0.1;
+  opacity: 0.2;
 }
 .home-day-wisps {
-  opacity: 0.19;
-  animation: home-day-cloud-drift 36s ease-in-out infinite alternate-reverse;
+  opacity: 0.12;
+  animation: home-day-cloud-drift 24s ease-in-out infinite alternate-reverse;
 }
-.home-masthead[data-phase='day'] .home-day-clouds {
-  opacity: 0.3;
+.home-masthead[data-phase='day'] .home-day-clouds-front {
+  opacity: 0.55;
 }
 .home-masthead[data-phase='afternoon'] .home-daylight {
   color: #e8d2b8;
 }
-.home-masthead[data-phase='afternoon'] .home-day-clouds {
-  opacity: 0.23;
+.home-masthead[data-phase='afternoon'] .home-day-clouds-front {
+  opacity: 0.42;
 }
 @keyframes home-day-cloud-drift {
+  from {
+    transform: translate3d(-55px, 3px, 0);
+  }
   to {
-    transform: translateX(48px);
+    transform: translate3d(85px, -5px, 0);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1038,7 +1050,7 @@ img {
   font-size: 9px;
   color: #9a9da7;
 }
-.curve-labels small {
+.curve-labels time {
   font-size: 9px;
   display: block;
   line-height: 1.3;
@@ -1046,7 +1058,7 @@ img {
   color: #b4b8bf;
 }
 .curve-labels .upcoming,
-.curve-labels .upcoming small {
+.curve-labels .upcoming time {
   color: #fff;
   font-weight: 700;
 }
@@ -1968,7 +1980,7 @@ img {
     white-space: nowrap;
   }
   .curve-labels,
-  .curve-labels small {
+  .curve-labels time {
     font-size: 8px;
   }
   .phone .widget-zone {
@@ -2219,7 +2231,7 @@ img {
     padding-right: 10px;
   }
   .curve-labels,
-  .curve-labels small {
+  .curve-labels time {
     font-size: 7px;
   }
   .phone .module-copy h3 {

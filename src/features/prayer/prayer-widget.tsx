@@ -1,5 +1,5 @@
 'use client';
-import { clockTime, countdown, nextPrayer, prayerSchedule, sameLocalDay } from '@/lib/prayer';
+import { clockTime, countdown, nextPrayer, sameLocalDay } from '@/lib/prayer';
 import type { Place } from '@/lib/types';
 import { dayCycle } from './day-cycle';
 import { hijriDate, lunarPhase, MoonShape } from './lunar';
@@ -8,11 +8,10 @@ export function PrayerWidget({ place, now }: { place: Place; now: Date }) {
   const next = nextPrayer(place, now);
   const nextLabel = prayerLabel(next.name, next.time, place.timezone).replace(/^Salat /, '');
   const tomorrow = !sameLocalDay(now, next.time, place.timezone);
-  const schedule = prayerSchedule(place, next.time).filter((p) => p.name !== 'Terbit');
   const sky = dayCycle(place, now);
   const hijri = hijriDate(place, now);
   const moon = lunarPhase(hijri.day);
-  const progress = sky.progress;
+  const progress = sky.timeline.progress;
   const point = (t: number) => ({
     x: 20 * (1 - t) ** 3 + 375 * (1 - t) ** 2 * t + 705 * (1 - t) * t ** 2 + 340 * t ** 3,
     y: 100 - 306 * t * (1 - t),
@@ -29,6 +28,7 @@ export function PrayerWidget({ place, now }: { place: Place; now: Date }) {
       className="prayer-widget"
       data-phase={sky.phase}
       data-body={sky.body}
+      data-curve={sky.timeline.mode}
       aria-label={`Salat berikutnya ${nextLabel} pukul ${clockTime(next.time, place.timezone)}`}
     >
       <div className="prayer-widget-top">
@@ -148,10 +148,10 @@ export function PrayerWidget({ place, now }: { place: Place; now: Date }) {
             </g>
           </svg>
           <div className="curve-labels">
-            {schedule.map((p) => (
+            {sky.timeline.prayers.map((p) => (
               <div key={p.name} className={+p.time === +next.time ? 'upcoming' : ''}>
                 <span>{prayerLabel(p.name, p.time, place.timezone).replace(/^Salat /, '')}</span>
-                <small>{clockTime(p.time, place.timezone)}</small>
+                <time dateTime={p.time.toISOString()}>{clockTime(p.time, place.timezone)}</time>
               </div>
             ))}
           </div>
