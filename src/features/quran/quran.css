@@ -226,6 +226,51 @@
 .phone .reader-verse {
   padding: 20px 0 14px;
 }
+.phone .reader-verse[data-audio-active='true'] > .reader-verse-head .verse-index {
+  --verse-fill: #185b49;
+  --verse-frame: #9b782b;
+  color: #fff;
+}
+.recitation-word {
+  white-space: nowrap;
+}
+@property --recitation-progress {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+.recitation-word[data-recited],
+.recitation-word[data-recited] [data-tajwid] {
+  color: #9f1239;
+}
+.recitation-word[data-reciting] {
+  background-image: linear-gradient(
+    to left,
+    #9f1239 var(--recitation-progress),
+    #244e34 var(--recitation-progress)
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  transition: --recitation-progress 70ms linear;
+  text-shadow: none;
+}
+.recitation-word[data-reciting] [data-tajwid] {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+@media (forced-colors: active) {
+  .recitation-word[data-reciting] {
+    background: none;
+    color: Highlight;
+    -webkit-text-fill-color: currentColor;
+  }
+  .recitation-word[data-reciting] [data-tajwid] {
+    color: inherit;
+    -webkit-text-fill-color: currentColor;
+  }
+}
 .phone .reader-verse + .reader-verse {
   border-color: #e4eae4;
 }
@@ -233,10 +278,45 @@
   color: #526f59;
 }
 .phone .verse-index {
-  border: 1px solid #dce7d8;
-  border-radius: 8px;
-  background: #edf3e9;
-  color: #476b3d;
+  --verse-fill: #fbfaf3;
+  --verse-frame: #67816a;
+  position: relative;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #234b36;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.verse-index > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: var(--verse-fill);
+  stroke: var(--verse-frame);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.verse-index > svg circle {
+  fill: none;
+  stroke-width: 0.8;
+}
+.verse-index > span {
+  position: relative;
+  z-index: 1;
+}
+@media (forced-colors: active) {
+  .phone .verse-index {
+    --verse-fill: Canvas;
+    --verse-frame: CanvasText;
+    color: CanvasText;
+  }
 }
 .phone .reader-verse > .arabic {
   margin: 15px 0 18px;

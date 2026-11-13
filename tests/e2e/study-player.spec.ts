@@ -25,18 +25,18 @@ test('home shows a horizontal video rail beneath the learning link and opens the
 }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   const rail = page.getByRole('region', { name: 'Video kajian pilihan' });
-  await expect(rail.locator('.study-video-card')).toHaveCount(8);
+  await expect(rail.getByRole('link')).toHaveCount(8);
   await rail.scrollIntoViewIfNeeded();
   const learningLink = await page.locator('.community-line[href="/kajian"]').boundingBox();
   const bounds = await rail.boundingBox();
   expect(bounds!.y).toBeGreaterThanOrEqual(learningLink!.y + learningLink!.height);
   expect(await rail.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
-  await rail.locator('.study-video-card').last().scrollIntoViewIfNeeded();
+  await rail.getByRole('link').last().scrollIntoViewIfNeeded();
   expect(await rail.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
   expect(
     await page.locator('.content').evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
   ).toBe(true);
-  await rail.locator('.study-video-card').last().click();
+  await rail.getByRole('link').last().click();
   await expect(page).toHaveURL(/\/kajian\/bencana$/);
   await expect(page.locator('.study-player-preview img')).toHaveAttribute(
     'src',

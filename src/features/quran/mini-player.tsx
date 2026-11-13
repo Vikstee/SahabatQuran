@@ -95,7 +95,13 @@ export default function MiniPlayer() {
           {p.track.verse ? ` · ${p.track.verse}` : ''}
         </strong>
         <small>
-          {p.buffering ? 'Memuat audio…' : p.playing ? 'Sedang diputar' : 'Murottal dijeda'}
+          {p.buffering
+            ? 'Memuat audio…'
+            : p.playing && p.cursor
+              ? `Ayat ${p.cursor.ayah}${p.cursor.word ? ` · kata ${p.cursor.word}` : ''}`
+              : p.playing
+                ? 'Sedang diputar'
+                : 'Murottal dijeda'}
         </small>
       </Link>
       <button aria-label={p.playing ? 'Jeda murottal' : 'Putar murottal'} onClick={p.toggle}>

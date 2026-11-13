@@ -14,12 +14,21 @@ export function ChannelAvatar() {
   );
 }
 
-export default function VideoCard({ study, compact = false }: { study: Study; compact?: boolean }) {
+export default function VideoCard({
+  study,
+  compact = false,
+  duplicate = false,
+}: {
+  study: Study;
+  compact?: boolean;
+  duplicate?: boolean;
+}) {
   return (
     <Link
       prefetch={false}
       href={`/kajian/${study.id}`}
       className={`study-video-card ${compact ? 'is-compact' : ''}`}
+      tabIndex={duplicate ? -1 : undefined}
     >
       <div className="study-video-thumbnail">
         <img src={study.poster} width={480} height={360} alt="" loading="lazy" />

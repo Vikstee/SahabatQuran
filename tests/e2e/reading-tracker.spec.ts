@@ -119,7 +119,7 @@ test('target settings offer surah and juz counts and explain invalid ranges with
   }
 });
 
-test('voice uses tolerant Arabic matching only for visible verses and stops on pause or denied permission', async ({
+test('voice checks complete Arabic phrases only for visible verses and stops on pause or denied permission', async ({
   page,
 }) => {
   await page.addInitScript(() => {

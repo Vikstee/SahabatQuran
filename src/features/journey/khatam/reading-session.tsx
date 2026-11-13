@@ -17,6 +17,7 @@ import type { SurahDetail } from '@/lib/types';
 import { activeCycle, beginCycle, beginDraft, coverage, quranSurahs, verseId } from './progress';
 import { markRead, resetReading, resumeReading } from './reading-checks';
 import ReadingTargetForm from './reading-target-form';
+import { scrollReaderElement } from '@/features/quran/scroll-reader';
 import { completedSurahs, targetChoice, targetProgress, targetRange } from './reading-target';
 import {
   listenToReading,
@@ -39,10 +40,12 @@ export default function ReadingSession({
   surah,
   blocked,
   children,
+  onAdvance,
 }: {
   surah: SurahDetail;
   blocked: boolean;
   children: ReactNode;
+  onAdvance?: () => void;
 }) {
   const { data, setData, toast, ready } = useApp(),
     audio = useAudioControls();
@@ -67,6 +70,40 @@ export default function ReadingSession({
     latest = useRef({ data, blocked, audioPlaying: audio.playing });
   const milestones = useRef<{ cycleId: string; surahs: number[] } | null>(null),
     announcedTargets = useRef(new Set<string>());
+  const previousChecks = useRef<{
+    cycleId: string | undefined;
+    surah: number;
+    read: Set<number>;
+  } | null>(null);
+  const advanceHandler = useRef(onAdvance);
+  advanceHandler.current = onAdvance;
+  const voiceActive = voiceRunning(voiceState);
+  useEffect(() => {
+    const previous = previousChecks.current;
+    previousChecks.current = { cycleId: cycle?.id, surah: surah.nomor, read };
+    if (
+      !previous ||
+      previous.cycleId !== cycle?.id ||
+      previous.surah !== surah.nomor ||
+      draft?.method !== 'voice' ||
+      draft.paused ||
+      !voiceActive
+    )
+      return;
+    const completed = surah.ayat
+      .filter((ayah) => {
+        const id = verseId(surah.nomor, ayah.nomorAyat);
+        return read.has(id) && !previous.read.has(id);
+      })
+      .at(-1);
+    if (!completed) return;
+    const next = document.getElementById(`verse-${completed.nomorAyat + 1}`);
+    if (next) {
+      advanceHandler.current?.();
+      const frame = requestAnimationFrame(() => scrollReaderElement(next, true));
+      return () => cancelAnimationFrame(frame);
+    }
+  }, [read, cycle?.id, surah, draft?.method, draft?.paused, voiceActive]);
   useEffect(() => {
     latest.current = { data, blocked, audioPlaying: audio.playing };
   }, [data, blocked, audio.playing]);
@@ -518,7 +555,8 @@ export default function ReadingSession({
             <summary>Privasi mikrofon</summary>
             <p>
               Suara diproses layanan pengenal browser melalui internet setelah kamu menekan Mulai.
-              Tracker mencocokkan bacaan, bukan menilai tajwid.
+              Semua kata perlu terbaca berurutan sampai akhir. Toleransi sedang hanya untuk variasi
+              tulisan dan salah transkripsi kecil; tajwid tidak dinilai.
             </p>
           </details>
         )}

@@ -1,8 +1,8 @@
 'use client';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, ChevronRight } from 'lucide-react';
+import { ArrowRight, ChevronRight } from 'lucide-react';
 import { useApp } from '@/components/app-provider';
-import { Art, Photo, SectionHeading } from '@/components/ui';
+import { Art, SectionHeading } from '@/components/ui';
 import { AllFeaturesIcon, FeatureIcon } from '@/components/feature-icon';
 import { appFeatures, defaultHomeFeatures } from '@/lib/features';
 import { useNow } from '@/features/prayer/use-now';
@@ -10,8 +10,8 @@ import { PrayerWidget } from '@/features/prayer/prayer-widget';
 import { dayCycle } from '@/features/prayer/day-cycle';
 import HomeDaylight from './daylight';
 import { resumeReading } from '@/features/journey/khatam/reading-checks';
-import { studies } from '@/features/discover/studies';
-import VideoCard from '@/features/discover/study-video-card';
+import JourneyRail from './journey-rail';
+import StudyRail from './study-rail';
 export default function Home() {
   const { data } = useApp();
   const now = useNow();
@@ -69,26 +69,7 @@ export default function Home() {
             <ArrowRight size={17} />
           </Link>
         )}
-        <SectionHeading title="Pilih perjalananmu" href="/perjalanan" label="Jelajahi" />
-        <div className="poster-rail" aria-label="Perjalanan pilihan" tabIndex={0}>
-          {[
-            ['arches', 'Belajar jadi bijak', 'Musa & Khidir · Al-Kahf', 'kebijaksanaan'],
-            ['quran', 'Karakter mukmin', 'Al-Furqan · 63–77', 'karakter'],
-            ['editorial-book', 'Awali Al-Fatihah', 'Pembuka · 7 ayat', 'fatihah'],
-          ].map(([photo, title, meta, id]) => (
-            <Link prefetch={false} key={id} className="poster-card" href={`/perjalanan/${id}`}>
-              <Photo name={photo} />
-              <span className="poster-tag">Jelajahi</span>
-              <div>
-                <h3>{title}</h3>
-                <p>{meta}</p>
-                <span>
-                  Lihat perjalanan <ArrowUpRight size={15} />
-                </span>
-              </div>
-            </Link>
-          ))}
-        </div>
+        <JourneyRail />
       </section>
       <Link prefetch={false} className="journal-ribbon" href="/jurnal">
         <div>
@@ -116,16 +97,7 @@ export default function Home() {
             <ChevronRight size={19} />
           </span>
         </Link>
-        <div
-          className="home-study-rail"
-          role="region"
-          aria-label="Video kajian pilihan"
-          tabIndex={0}
-        >
-          {studies.map((study) => (
-            <VideoCard key={study.id} study={study} />
-          ))}
-        </div>
+        <StudyRail />
         <nav className="home-extra-links" aria-label="Fitur harian">
           <Link prefetch={false} href="/doa">
             <FeatureIcon name="dua" />

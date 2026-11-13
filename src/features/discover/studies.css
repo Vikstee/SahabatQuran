@@ -94,17 +94,34 @@
 }
 .home-study-rail {
   display: flex;
-  gap: 18px;
+  gap: 0;
   overflow-x: auto;
   min-width: 0;
-  padding: 2px 1px 16px;
-  scroll-snap-type: x proximity;
-  scrollbar-width: thin;
-  scrollbar-color: #c7d8ce transparent;
+  padding: 2px 0;
+  scroll-snap-type: none;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  overflow-anchor: none;
+  cursor: grab;
+  user-select: none;
 }
-.home-study-rail > .study-video-card {
-  flex: 0 0 min(76vw, 310px);
-  scroll-snap-align: start;
+.home-study-rail::-webkit-scrollbar {
+  display: none;
+}
+.home-study-rail:active {
+  cursor: grabbing;
+}
+.study-cycle {
+  display: flex;
+  gap: 18px;
+  justify-content: space-between;
+  flex: 0 0 auto;
+  min-width: 100%;
+  padding-right: 18px;
+}
+.study-cycle > .study-video-card {
+  width: min(76vw, 310px);
+  flex: 0 0 auto;
 }
 .phone .home-study-rail .study-video-info h2 {
   font-size: 14px;

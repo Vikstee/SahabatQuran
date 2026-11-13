@@ -8,6 +8,7 @@ import { qaris } from './qari';
 import { surahArtwork } from './surah-artwork';
 import { SurahName } from './surah-name';
 import { AudioSeek } from './audio-seek';
+import { readerVerseTracks } from './reader-tracks';
 export default function ReaderPlayer({ surah }: { surah: SurahDetail }) {
   const { data, setData } = useApp(),
     p = useAudio();
@@ -47,7 +48,9 @@ export default function ReaderPlayer({ surah }: { surah: SurahDetail }) {
               ? 'MEMUAT AUDIO…'
               : active && p.track?.verse
                 ? `AYAT ${p.track.verse}`
-                : 'SURAH LENGKAP'}
+                : active && p.cursor
+                  ? `AYAT ${p.cursor.ayah}${p.cursor.word ? ` · KATA ${p.cursor.word}` : ''}`
+                  : 'SURAH LENGKAP'}
           </span>
           <h2>{surah.namaLatin}</h2>
           <p>
@@ -66,6 +69,8 @@ export default function ReaderPlayer({ surah }: { surah: SurahDetail }) {
                   arabicName: surah.nama,
                   meaning: surah.arti,
                   audio: surah.audioFull,
+                  followText: true,
+                  verses: readerVerseTracks(surah),
                 });
             }}
           >

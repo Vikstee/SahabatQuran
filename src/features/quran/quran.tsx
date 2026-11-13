@@ -32,6 +32,9 @@ import TajwidLegend from './tajwid-legend';
 import { recordReading, toggleMemorized } from './progress';
 import { tajwidRules, type TajwidRule, type TajwidIndex, type TajwidSurah } from './tajwid';
 import { useTajwid } from './use-tajwid';
+import { readerVerseTracks } from './reader-tracks';
+import AudioFollow from './audio-follow';
+import ArabicText from './arabic-text';
 import dynamic from 'next/dynamic';
 const AudioPlayer = dynamic(() => import('./audio-player'), { loading: Loading });
 const Games = dynamic(() => import('./games'), { loading: Loading });
@@ -384,7 +387,14 @@ function Reader({ id }: { id: number }) {
       .map((verse) => verse.nomorAyat),
   );
   return (
-    <ReadingSession surah={surah} blocked={tafsirAyah !== null}>
+    <ReadingSession
+      surah={surah}
+      blocked={tafsirAyah !== null}
+      onAdvance={() => {
+        setTajwidFilter('');
+        setHafalanFilter('all');
+      }}
+    >
       <div className="reader-heading">
         <span className="eyebrow">
           SURAH {id} · {surah.tempatTurun}
@@ -532,6 +542,14 @@ function Reader({ id }: { id: number }) {
         </Empty>
       )}
       <div className="reader-verses">
+        <AudioFollow
+          surah={id}
+          version={`${settings.showTajwid}:${!!tajwid.data}`}
+          reveal={() => {
+            setTajwidFilter('');
+            setHafalanFilter('all');
+          }}
+        />
         {surah.ayat.map((v) => {
           const saved = settings.bookmarks.some((b) => b.surah === id && b.ayah === v.nomorAyat);
           const memorized =
@@ -547,7 +565,13 @@ function Reader({ id }: { id: number }) {
               id={`verse-${v.nomorAyat}`}
             >
               <div className="reader-verse-head">
-                <span className="verse-index">{v.nomorAyat}</span>
+                <span className="verse-index">
+                  <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                    <path d="M24 2 31 8 40 8 40 17 46 24 40 31 40 40 31 40 24 46 17 40 8 40 8 31 2 24 8 17 8 8 17 8Z" />
+                    <circle cx="24" cy="24" r="14" />
+                  </svg>
+                  <span>{v.nomorAyat}</span>
+                </span>
                 <span>
                   {surah.namaLatin} · {v.nomorAyat}
                 </span>
@@ -564,22 +588,10 @@ function Reader({ id }: { id: number }) {
                 </button>
               </div>
               <p className="arabic" lang="ar" dir="rtl">
-                {settings.showTajwid && segments
-                  ? segments.map((segment, index) =>
-                      segment.rule ? (
-                        <span
-                          key={index}
-                          className={`tajwid-${tajwidRules[segment.rule].group}`}
-                          data-tajwid={segment.rule}
-                          title={`${tajwidRules[segment.rule].label}: ${tajwidRules[segment.rule].description}`}
-                        >
-                          {segment.text}
-                        </span>
-                      ) : (
-                        segment.text
-                      ),
-                    )
-                  : v.teksArab}{' '}
+                <ArabicText
+                  text={v.teksArab}
+                  segments={settings.showTajwid ? (segments ?? undefined) : undefined}
+                />{' '}
                 <span className="verse-end">۝{v.nomorAyat.toLocaleString('ar-EG')}</span>
               </p>
               {settings.showLatin && <p className="verse-latin">{v.teksLatin}</p>}
@@ -612,16 +624,9 @@ function Reader({ id }: { id: number }) {
                         arabicName: surah.nama,
                         meaning: surah.arti,
                         audio: v.audio,
+                        followText: true,
                       },
-                      surah.ayat.map((a) => ({
-                        id: `verse-${id}-${a.nomorAyat}`,
-                        surah: id,
-                        verse: a.nomorAyat,
-                        name: surah.namaLatin,
-                        arabicName: surah.nama,
-                        meaning: surah.arti,
-                        audio: a.audio,
-                      })),
+                      readerVerseTracks(surah),
                     )
                   }
                 >

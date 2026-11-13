@@ -32,7 +32,7 @@ test('manual and voice checks persist in a single session, preserve gaps, and ca
   assert.equal(data.khatam!.draft, null);
   assert.equal(validData(data), true);
 });
-test('Arabic matching tolerates diacritics, letter variants, small typos and missing words without accepting unrelated speech', () => {
+test('medium Arabic matching tolerates diacritics, letter variants and small recognition typos', () => {
   assert.deepEqual(arabicWords('ٱلْحَمْدُ لِلَّهِ'), ['الحمد', 'لله']);
   assert.equal(
     voiceMatches('بسم الله الرحمان الرحيم', 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ'),
@@ -40,6 +40,11 @@ test('Arabic matching tolerates diacritics, letter variants, small typos and mis
   );
   assert.equal(voiceMatches('الحمد لله رب العلمين', 'الحمد لله رب العالمين'), true);
   assert.equal(voiceMatches('اهدنا الصراط المستقيم', 'اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ'), true);
+  assert.equal(voiceMatches('مالك يوم الدين', 'مٰلِكِ يَوْمِ الدِّيْنِۗ'), true);
+  assert.equal(
+    voiceMatches('الحمد لله رب العالمين', 'اَلْحَمْدُ لِلّٰهِ رَبِّ الْعٰلَمِيْنَۙ'),
+    true,
+  );
   assert.equal(voiceMatches('رحلة جميلة في المدينة', 'الحمد لله رب العالمين'), false);
   assert.equal(voiceMatches('الله', 'بسم الله الرحمن الرحيم'), false);
   assert.equal(voiceMatches('hello world', 'الحمد لله'), false);
@@ -63,15 +68,24 @@ test('resume advances checked verses across surahs, preserves unread history and
   assert.deepEqual(resumeReading(ordinary), ordinary.lastRead);
 });
 
-test('voice accepts partial phrases and substantial recognition typos while rejecting isolated and unrelated words', () => {
-  assert.equal(voiceMatches('اهدنا الصرات', 'اهدنا الصراط المستقيم'), true);
+test('voice requires the complete ordered reading, including the last word', () => {
+  assert.equal(voiceMatches('اهدنا الصرات', 'اهدنا الصراط المستقيم'), false);
   assert.equal(
     voiceMatches(
       'صراط الذين انعمت المغضوب الضالين',
       'صراط الذين أنعمت عليهم غير المغضوب عليهم ولا الضالين',
     ),
-    true,
+    false,
   );
   assert.equal(voiceMatches('بسم الله', 'بسم الله الرحمن الرحيم'), false);
   assert.equal(voiceMatches('رحلة جميلة في المدينة', 'إياك نعبد وإياك نستعين'), false);
+  assert.equal(voiceMatches('بسم الرحمن الرحيم', 'بسم الله الرحمن الرحيم'), false);
+  assert.equal(voiceMatches('بسم الله الرحيم الرحمن', 'بسم الله الرحمن الرحيم'), false);
+  assert.equal(voiceMatches('الحمد لله رب', 'الحمد لله رب العالمين'), false);
+  assert.equal(voiceMatches('اياك نعبد واياك', 'إياك نعبد وإياك نستعين'), false);
+  assert.equal(voiceMatches('ملك نوم الدين', 'مَالِكِ يَوْمِ الدِّينِ'), false);
+  assert.equal(voiceMatches('اهدنا الصراط المستق', 'اهدنا الصراط المستقيم'), false);
+  assert.equal(voiceMatches('الحمد لله رب العالمين', 'الحمد لله رب العالمين'), true);
+  assert.equal(voiceMatches('بسم الله الرحمن الرحيم', 'بسم الله الرحمن الرحيم'), true);
+  assert.equal(voiceMatches('بسم الله الرهم الرحيم', 'بسم الله الرحمن الرحيم'), false);
 });
