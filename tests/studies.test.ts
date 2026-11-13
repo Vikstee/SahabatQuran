@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { statSync } from 'node:fs';
 import { filterStudies, studies } from '../src/features/discover/studies';
 
 test('kajian videos have unique YouTube IDs, official attribution and matching thumbnails', () => {
@@ -12,6 +13,7 @@ test('kajian videos have unique YouTube IDs, official attribution and matching t
     assert.equal(new URL(video.thumbnail).hostname, 'i.ytimg.com');
     assert.ok(new URL(video.thumbnail).pathname.includes(video.videoId));
     assert.ok(video.title && video.category && video.channel);
+    assert.ok(statSync(`public${video.poster}`).size > 1000);
   }
 });
 test('kajian search combines the selected theme and normalized query without unrelated matches', () => {

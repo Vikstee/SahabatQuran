@@ -3,7 +3,7 @@
 Verified 2026-11-13 through YouTube oEmbed and the publisher's channel.
 Publisher: [Lajnah Kemenag](https://www.youtube.com/@LajnahKemenag), Lajnah Pentashihan Mushaf Al-Qur'an, Kementerian Agama RI.
 
-Videos stream through the official YouTube embedded player. Thumbnails load from YouTube. Video files are not copied into this application. Discussion in Sahabat Qur'an is stored separately from YouTube comments.
+Videos stream through the official YouTube embedded player. The credited YouTube thumbnails are stored in `public/assets/kajian/` for reliable previews; their original URLs remain in `src/features/discover/studies.json`. Video files are not copied into this application. Discussion in Sahabat Qur'an is stored separately from YouTube comments.
 
 `public/assets/lajnah-kemenag.jpg` is the official channel avatar, used only to identify the publisher. Source: [channel profile image](https://yt3.googleusercontent.com/ytc/AIdro_m1z3a4CuTnJLv9VNyxxxdIGWH5G4um3sWRxfYUQUFJRwE=s120-c-k-c0x00ffffff-no-rj), retrieved 2026-11-13. Publisher identity and video rights remain with their respective owners.
 

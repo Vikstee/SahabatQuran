@@ -13,6 +13,7 @@ const titles: Record<string, string> = {
 export const studies = catalog.map((video) => ({
   ...video,
   title: titles[video.id] ?? video.title,
+  poster: `/assets/kajian/${video.id}.jpg`,
 }));
 export type Study = (typeof studies)[number];
 export function filterStudies(query: string, category = 'Semua') {

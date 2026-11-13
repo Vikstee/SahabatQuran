@@ -35,7 +35,7 @@ npm start
 - **Game:** sambung ayat dan tebak ayat melalui murottal; soal dan kunci dibentuk dari urutan ayat sumber.
 - **Asisten Al-Qur’an:** pencarian semantik AI EQuran.id, lalu verifikasi setiap teks hasil terhadap korpus. Jika layanan tidak tersedia, beralih ke pencarian kata kunci yang ditandai. Tidak membuat fatwa atau jawaban agama generatif.
 - **Doa & dzikir:** 227 bacaan pada snapshot saat ini, dengan latin, arti, kategori, dan keterangan sumber. Jumlah/ID mengikuti penyedia.
-- **Kajian:** katalog video dari kanal resmi Lajnah Kemenag, pencarian dan filter tema, pemutar YouTube di dalam halaman, serta video terkait. Komentar publik tersimpan di Sahabat Qur’an; pengguna yang masuk dapat mengirim dan menghapus komentarnya sendiri. Sumber tercantum di `public/licenses/kajian-sources.md`.
+- **Kajian:** deretan video horizontal di beranda, katalog dari kanal resmi Lajnah Kemenag, pencarian dan filter tema, serta video terkait. Thumbnail lokal tampil sebelum tombol putar ditekan; pemutar YouTube menampilkan status memuat dan opsi coba ulang/buka sumber bila gagal. Komentar publik tersimpan di Sahabat Qur’an; pengguna yang masuk dapat mengirim dan menghapus komentarnya sendiri. Sumber tercantum di `public/licenses/kajian-sources.md`.
 - **Blog & panduan:** panduan penggunaan asli Sahabat Qur’an. Materi editorial dibedakan dari tafsir.
 - **Jurnal & akun:** CRUD catatan, draf, pencarian, berbagi, cadangan JSON, pemulihan, akun Supabase, dan simpan/muat cloud secara eksplisit.
 - **Kelompok:** mode perangkat serta mode daring Supabase; buat, gabung lewat kode, daftar anggota, dan diskusi. Pesan cloud diperbarui setiap delapan detik.

@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, ChevronRight, BookOpen } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ChevronRight } from 'lucide-react';
 import { useApp } from '@/components/app-provider';
 import { Art, Photo, SectionHeading } from '@/components/ui';
 import { AllFeaturesIcon, FeatureIcon } from '@/components/feature-icon';
@@ -10,6 +10,8 @@ import { PrayerWidget } from '@/features/prayer/prayer-widget';
 import { dayCycle } from '@/features/prayer/day-cycle';
 import HomeDaylight from './daylight';
 import { resumeReading } from '@/features/journey/khatam/reading-checks';
+import { studies } from '@/features/discover/studies';
+import VideoCard from '@/features/discover/study-video-card';
 export default function Home() {
   const { data } = useApp();
   const now = useNow();
@@ -114,15 +116,28 @@ export default function Home() {
             <ChevronRight size={19} />
           </span>
         </Link>
-        <div className="home-extra-links">
+        <div
+          className="home-study-rail"
+          role="region"
+          aria-label="Video kajian pilihan"
+          tabIndex={0}
+        >
+          {studies.map((study) => (
+            <VideoCard key={study.id} study={study} />
+          ))}
+        </div>
+        <nav className="home-extra-links" aria-label="Fitur harian">
           <Link prefetch={false} href="/doa">
-            <BookOpen size={17} />
-            Doa harian
+            <FeatureIcon name="dua" />
+            <span>Doa harian</span>
+            <ChevronRight size={15} aria-hidden="true" />
           </Link>
           <Link prefetch={false} href="/mulai">
-            Atur ritme belajarmu <ArrowRight size={15} />
+            <FeatureIcon name="target" />
+            <span>Ritme belajar</span>
+            <ChevronRight size={15} aria-hidden="true" />
           </Link>
-        </div>
+        </nav>
       </section>
       <section className="home-community">
         <SectionHeading title="Belajar bersama" href="/kelompok" label="Kelompok" />

@@ -1,59 +1,13 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
-import {
-  ArrowUpRight,
-  BadgeCheck,
-  BookOpen,
-  ChevronDown,
-  Play,
-  Search,
-  Share2,
-  X,
-} from 'lucide-react';
+import { ArrowUpRight, BadgeCheck, BookOpen, ChevronDown, Search, Share2, X } from 'lucide-react';
 import { useApp } from '@/components/app-provider';
 import { ButtonLink, Empty } from '@/components/ui';
-import { filterStudies, studies, type Study } from './studies';
+import { filterStudies, studies } from './studies';
 import StudyComments from './study-comments';
-
-function ChannelAvatar() {
-  return (
-    <img
-      className="study-channel-avatar"
-      src="/assets/lajnah-kemenag.jpg"
-      width={34}
-      height={34}
-      alt=""
-    />
-  );
-}
-
-function VideoCard({ study, compact = false }: { study: Study; compact?: boolean }) {
-  return (
-    <Link
-      prefetch={false}
-      href={`/kajian/${study.id}`}
-      className={`study-video-card ${compact ? 'is-compact' : ''}`}
-    >
-      <div className="study-video-thumbnail">
-        <img src={study.thumbnail} width={480} height={360} alt="" loading="lazy" />
-        <span className="study-video-play" aria-hidden="true">
-          <Play size={22} fill="currentColor" />
-        </span>
-      </div>
-      <div className="study-video-info">
-        <ChannelAvatar />
-        <div>
-          <h2>{study.title}</h2>
-          <p>
-            {study.channel} <BadgeCheck size={13} aria-hidden="true" />
-          </p>
-          <small>{study.category}</small>
-        </div>
-      </div>
-    </Link>
-  );
-}
+import StudyPlayer from './study-player';
+import VideoCard, { ChannelAvatar } from './study-video-card';
 export default function Studies({ id }: { id?: string }) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('Semua');
@@ -82,15 +36,7 @@ export default function Studies({ id }: { id?: string }) {
     return (
       <article className="study-watch">
         <div className="study-watch-main">
-          <div className="study-player">
-            <iframe
-              src={`https://www.youtube-nocookie.com/embed/${study.videoId}?playsinline=1&rel=0`}
-              title={`Pemutar YouTube: ${study.title}`}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
-              allowFullScreen
-              referrerPolicy="strict-origin-when-cross-origin"
-            />
-          </div>
+          <StudyPlayer key={study.videoId} study={study} />
           <div className="study-watch-copy">
             <span className="study-watch-category">{study.category}</span>
             <h1>{study.title}</h1>

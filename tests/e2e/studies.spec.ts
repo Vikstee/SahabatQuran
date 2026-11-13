@@ -105,10 +105,16 @@ test('kajian search, theme filters and watch page stay connected to the real vid
   await page.getByRole('button', { name: 'Lihat semua kajian', exact: true }).click();
   await expect(page.locator('.study-video-card')).toHaveCount(8);
   await page.locator('.study-video-card').first().click();
+  await expect(page.locator('.study-player-preview img')).toBeVisible();
+  await expect(page.locator('.study-player iframe')).toHaveCount(0);
+  await page.getByRole('button', { name: /^Putar video:/ }).click();
   await expect(page.locator('.study-player iframe')).toHaveAttribute(
     'src',
-    `https://www.youtube-nocookie.com/embed/${videoId}?playsinline=1&rel=0`,
+    /youtube-nocookie\.com\/embed\/SPnDXQg1ZUQ\?/,
   );
+  const embed = new URL((await page.locator('.study-player iframe').getAttribute('src')) as string);
+  expect(embed.searchParams.get('enablejsapi')).toBe('1');
+  expect(embed.searchParams.get('origin')).toBe(new URL(page.url()).origin);
   await expect(page.locator('.study-player iframe')).toHaveAttribute('allowfullscreen', '');
   await page.getByText('Tentang video', { exact: true }).click();
   await expect(page.getByRole('link', { name: 'Lihat video asli' })).toHaveAttribute(
