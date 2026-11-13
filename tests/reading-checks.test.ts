@@ -12,7 +12,11 @@ import {
   resetReading,
   resumeReading,
 } from '../src/features/journey/khatam/reading-checks';
-import { voiceMatches, arabicWords } from '../src/features/journey/khatam/voice-matching';
+import {
+  voiceMatches,
+  arabicWords,
+  matchVoiceReading,
+} from '../src/features/journey/khatam/voice-matching';
 
 test('manual and voice checks persist in a single session, preserve gaps, and can be undone or reset', () => {
   let data = beginDraft(beginCycle(freshData(), null, 'cycle'), 'reading');
@@ -68,7 +72,7 @@ test('resume advances checked verses across surahs, preserves unread history and
   assert.deepEqual(resumeReading(ordinary), ordinary.lastRead);
 });
 
-test('voice requires the complete ordered reading, including the last word', () => {
+test('voice keeps the opening and ending while rejecting incomplete or unrelated readings', () => {
   assert.equal(voiceMatches('اهدنا الصرات', 'اهدنا الصراط المستقيم'), false);
   assert.equal(
     voiceMatches(
@@ -87,5 +91,40 @@ test('voice requires the complete ordered reading, including the last word', () 
   assert.equal(voiceMatches('اهدنا الصراط المستق', 'اهدنا الصراط المستقيم'), false);
   assert.equal(voiceMatches('الحمد لله رب العالمين', 'الحمد لله رب العالمين'), true);
   assert.equal(voiceMatches('بسم الله الرحمن الرحيم', 'بسم الله الرحمن الرحيم'), true);
-  assert.equal(voiceMatches('بسم الله الرهم الرحيم', 'بسم الله الرحمن الرحيم'), false);
+  assert.equal(voiceMatches('بسم الله غيره الرحيم', 'بسم الله الرحمن الرحيم'), false);
+});
+
+test('fast-reading matching accepts merged or split words and bounded ASR errors', () => {
+  assert.equal(
+    voiceMatches('بسمالله الرحمنالرحيم', 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ'),
+    true,
+  );
+  assert.equal(
+    voiceMatches('الحمدلله ربالعالمين', 'اَلْحَمْدُ لِلّٰهِ رَبِّ الْعٰلَمِيْنَۙ'),
+    true,
+  );
+  assert.equal(voiceMatches('اياك نعبد و اياك نستعين', 'إياك نعبد وإياك نستعين'), true);
+  assert.equal(voiceMatches('اهدنا الصرات المستقيم', 'اهدنا الصراط المستقيم'), true);
+  assert.equal(voiceMatches('الحمد لله العالمين', 'الحمد لله رب العالمين'), true);
+  assert.equal(voiceMatches('الحمدلله رب', 'الحمد لله رب العالمين'), false);
+  assert.equal(voiceMatches('بسمالله الرحمن', 'بسم الله الرحمن الرحيم'), false);
+  assert.equal(voiceMatches('الرحيم الرحمن الله بسم', 'بسم الله الرحمن الرحيم'), false);
+});
+
+test('a completed ayah consumes its words before the following ayah is checked', () => {
+  const rest = matchVoiceReading(
+    'بسم الله الرحمن الرحيم الحمد لله رب العالمين',
+    'بسم الله الرحمن الرحيم',
+  );
+  assert.equal(rest, 'الحمد لله رب العالمين');
+  assert.equal(matchVoiceReading(rest!, 'الرحمن الرحيم'), null);
+  assert.equal(matchVoiceReading(rest!, 'الحمد لله رب العالمين'), '');
+  assert.equal(matchVoiceReading('بسمالله الرحمنالرحيم', 'بسم الله الرحمن الرحيم'), '');
+  assert.equal(
+    voiceMatches(
+      `بسم الله الرحمن الرحيم ${Array(250).fill('كلمة').join(' ')}`,
+      'بسم الله الرحمن الرحيم',
+    ),
+    true,
+  );
 });

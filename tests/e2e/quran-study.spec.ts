@@ -1,5 +1,50 @@
 import { test, expect } from '@playwright/test';
 import { cities, prayerSchedule } from '../../src/lib/prayer';
+import AxeBuilder from '@axe-core/playwright';
+
+test('catalog keeps compact filters, retained choices and readable surah rows at mobile and desktop widths', async ({
+  page,
+}) => {
+  await page.goto('/quran');
+  await expect(page.locator('.surah-item')).toHaveCount(114);
+  const toggle = page.getByRole('button', { name: 'Filter dan urutan', exact: true });
+  const options = page.locator('#catalog-filter-options');
+  await expect(options).toBeHidden();
+  await expect(page.locator('.catalog-shortcuts a')).toHaveCount(4);
+  await page.getByRole('searchbox', { name: 'Cari surah' }).fill('Al-Fatihah');
+  await expect(page.locator('.surah-item')).toHaveCount(1);
+  await page.getByRole('searchbox', { name: 'Cari surah' }).clear();
+  await toggle.click();
+  await page.getByRole('combobox', { name: 'Urutkan surah', exact: true }).selectOption('nama');
+  await page.getByRole('combobox', { name: 'Filter hukum tajwid', exact: true }).selectOption('q');
+  await toggle.click();
+  await expect(options).toBeHidden();
+  await toggle.click();
+  await expect(page.getByRole('combobox', { name: 'Urutkan surah', exact: true })).toHaveValue(
+    'nama',
+  );
+  await expect(
+    page.getByRole('combobox', { name: 'Filter hukum tajwid', exact: true }),
+  ).toHaveValue('q');
+  await toggle.click();
+  for (const width of [320, 430, 1280]) {
+    await page.setViewportSize({ width, height: 932 });
+    expect(
+      await page.locator('.quran-catalog').evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+    ).toBe(true);
+    const cover = await page.locator('.quran-catalog-cover').boundingBox();
+    const cta = await page.getByRole('link', { name: 'Buka bacaan', exact: true }).boundingBox();
+    expect(cta!.y + cta!.height).toBeLessThan(cover!.y + cover!.height - 8);
+    if (test.info().project.name === 'edge')
+      await page.screenshot({ path: `artifacts/preview/quran-catalog-${width}.png` });
+  }
+  if (test.info().project.name === 'edge') {
+    const audit = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+      .analyze();
+    expect(audit.violations.map((item) => item.id)).toEqual([]);
+  }
+});
 
 test('reading and memorized verses persist, filter correctly and reopen from history', async ({
   page,
@@ -31,6 +76,7 @@ test('tajwid rules filter the catalog and verses with unchanged verse numbers an
   page,
 }) => {
   await page.goto('/quran');
+  await page.getByRole('button', { name: 'Filter dan urutan', exact: true }).click();
   const filter = page.getByRole('combobox', { name: 'Filter hukum tajwid', exact: true });
   await expect(filter).toBeEnabled();
   await filter.selectOption('q');

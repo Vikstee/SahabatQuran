@@ -1,7 +1,7 @@
 import type { SurahDetail } from '@/lib/types';
 import { partCount, verseId } from './progress';
 import { textParts, visibleFraction } from './tracking';
-import { voiceMatches } from './voice-matching';
+import { matchVoiceReading } from './voice-matching';
 type Result = { isFinal: boolean; length: number; [index: number]: { transcript: string } };
 type Recognition = {
   lang: string;
@@ -110,25 +110,60 @@ export function listenToReading(
     transcript = '';
   let retryTimer: ReturnType<typeof setTimeout> | undefined;
   let startTimer: ReturnType<typeof setTimeout> | undefined;
+  let scrollTimer: ReturnType<typeof setTimeout> | undefined;
+  let recentFinal = '',
+    recentAt = 0;
   const seen = new Set<string>();
-  const phrases = new Map<string, string>();
+  const replayed = new Set<string>();
   const scroller = document.querySelector('.phone .scroll');
-  const keepVisible = (visible = visibleVoiceParts(surah)) => {
-    const ids = new Set(visible.map((part) => `${part.verse}:${part.part}`));
-    for (const id of phrases.keys())
-      if (!ids.has(id)) {
-        phrases.delete(id);
-      }
+  const onScroll = () => {
+    seen.clear();
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => {
+      if (performance.now() - recentAt < 6000 && recentFinal) matchVisible(true);
+    }, 100);
   };
-  const onScroll = () => keepVisible();
   scroller?.addEventListener('scroll', onScroll, { passive: true });
   const report = (phase: VoiceFeedback['phase'], message: string) => {
     if (!stopped) callbacks.onState({ phase, message, transcript });
+  };
+  const matchVisible = (replay = false) => {
+    if (
+      stopped ||
+      document.hidden ||
+      callbacks.isBlocked() ||
+      document.querySelector('dialog[open]')
+    )
+      return;
+    const visible = visibleVoiceParts(surah);
+    const matching = visible.filter((part) => {
+      const id = `${part.verse}:${part.part}`;
+      if (replay && replayed.has(id)) return false;
+      const remaining = matchVoiceReading(recentFinal, part.text);
+      if (remaining === null) return false;
+      recentFinal = remaining;
+      return true;
+    });
+    if (matching.length) {
+      for (const part of matching) {
+        const id = `${part.verse}:${part.part}`;
+        replayed.add(id);
+      }
+      callbacks.onMatch(matching);
+      report('matched', 'Ucapan cocok dengan ayat di layar. Tanda bacaan diperbarui.');
+    } else if (!replay)
+      report(
+        'unmatched',
+        visible.length
+          ? 'Bacaan belum lengkap atau belum sesuai. Lanjutkan sampai akhir; ulangi bagian yang terlewat.'
+          : 'Tampilkan teks Arab ayat di layar agar bacaan dapat dicocokkan.',
+      );
   };
   const cleanup = () => {
     stopped = true;
     clearTimeout(startTimer);
     clearTimeout(retryTimer);
+    clearTimeout(scrollTimer);
     scroller?.removeEventListener('scroll', onScroll);
     recognition.onresult = recognition.onend = recognition.onerror = null;
     recognition.onstart = recognition.onspeechstart = recognition.onspeechend = null;
@@ -185,37 +220,21 @@ export function listenToReading(
       document.querySelector('dialog[open]')
     )
       return;
-    const visible = visibleVoiceParts(surah);
-    keepVisible(visible);
     for (let i = event.resultIndex; i < event.results.length; i++) {
       const result = event.results[i];
-      transcript = result[0]?.transcript.trim().slice(-600) ?? '';
-      if (!transcript) continue;
+      const text = result[0]?.transcript.trim().slice(0, 6000) ?? '';
+      transcript = text.slice(-600);
+      if (!text) continue;
       retries = 0;
       report('hearing', 'Ucapan dikenali. Mencocokkan dengan ayat di layar…');
       const key = `${i}:${result[0]?.transcript}`;
       if (result.isFinal && seen.has(key)) continue;
       if (result.isFinal) seen.add(key);
       if (!result.isFinal) continue;
-      const matching = visible.filter((part) => {
-        const id = `${part.verse}:${part.part}`;
-        const heard = phrases.get(id) ?? '';
-        const matched = voiceMatches(`${heard} ${transcript}`, part.text);
-        // Keep split utterances only for parts that remain visible.
-        phrases.set(id, `${heard} ${transcript}`.trim().split(/\s+/).slice(-40).join(' '));
-        return matched;
-      });
-      if (matching.length) {
-        for (const part of matching) phrases.delete(`${part.verse}:${part.part}`);
-        callbacks.onMatch(matching);
-        report('matched', 'Ucapan cocok dengan ayat di layar. Tanda bacaan diperbarui.');
-      } else if (result.isFinal)
-        report(
-          'unmatched',
-          visible.length
-            ? 'Bacaan belum lengkap atau belum sesuai. Lanjutkan sampai akhir; ulangi bagian yang terlewat.'
-            : 'Tampilkan teks Arab ayat di layar agar bacaan dapat dicocokkan.',
-        );
+      const now = performance.now();
+      recentFinal = `${now - recentAt < 6000 ? recentFinal : ''} ${text}`.trim().slice(-6000);
+      recentAt = now;
+      matchVisible();
     }
   };
   recognition.onerror = (event) => {

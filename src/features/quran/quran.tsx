@@ -12,10 +12,10 @@ import {
   Play,
   Share2,
   BookOpen,
-  Headphones,
-  History,
   Check,
+  SlidersHorizontal,
 } from 'lucide-react';
+import { FeatureIcon } from '@/components/feature-icon';
 import { useApp } from '@/components/app-provider';
 import { Art, ButtonLink, Empty, ErrorMessage, Loading, Photo } from '@/components/ui';
 import type { FeatureProps } from '@/components/feature-router';
@@ -35,6 +35,8 @@ import { useTajwid } from './use-tajwid';
 import { readerVerseTracks } from './reader-tracks';
 import AudioFollow from './audio-follow';
 import ArabicText from './arabic-text';
+import QuranNumber from './quran-number';
+import { scrollReaderElement } from './scroll-reader';
 import dynamic from 'next/dynamic';
 const AudioPlayer = dynamic(() => import('./audio-player'), { loading: Loading });
 const Games = dynamic(() => import('./games'), { loading: Loading });
@@ -98,6 +100,7 @@ function Catalog() {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('Semua');
   const [sort, setSort] = useState('mushaf');
+  const [optionsOpen, setOptionsOpen] = useState(false);
   const [tajwidFilter, setTajwidFilter] = useState<TajwidRule | ''>('');
   const tajwid = useTajwid<TajwidIndex>('index');
   const last = resumeReading(settings);
@@ -116,20 +119,20 @@ function Catalog() {
         sort === 'nama' ? a.namaLatin.localeCompare(b.namaLatin) : a.nomor - b.nomor,
       ) ?? [];
   return (
-    <>
-      <div className="page-intro illustrated-intro">
-        <p className="eyebrow">RUANG TILAWAH</p>
-        <h1>
-          Dekat dengan ayat.
-          <br />
-          Dekat dengan hati.
-        </h1>
-        <Art name="book" />
-      </div>
-      <div className="quran-cover">
+    <div className="quran-catalog">
+      <header className="quran-catalog-intro">
+        <div>
+          <p className="eyebrow">RUANG TILAWAH</p>
+          <h1>Al-Qur’an</h1>
+        </div>
+        <span lang="ar" dir="rtl">
+          القرآن الكريم
+        </span>
+      </header>
+      <div className="quran-cover quran-catalog-cover">
         <Photo name="quran" alt="Al-Qur’an pada rehal kayu" eager />
         <div>
-          <span className="badge">{last ? 'LANJUTKAN BACAAN' : 'MULAI DARI SATU AYAT'}</span>
+          <span className="catalog-cover-label">{last ? 'LANJUTKAN BACAAN' : 'MULAI MEMBACA'}</span>
           <h2>{last?.name ?? 'Surah Al-Fatihah'}</h2>
           <p>{last ? `Lanjutkan · ayat ${last.ayah}` : 'Pembukaan · 7 ayat'}</p>
           <Link
@@ -141,110 +144,136 @@ function Catalog() {
           </Link>
         </div>
       </div>
-      <div className="quran-feature-tabs">
-        <Link prefetch={false} href="/quran/riwayat">
-          <History size={17} />
-          Riwayat bacaan & hafalan
+      <nav className="catalog-shortcuts" aria-label="Fitur Al-Qur’an">
+        <Link prefetch={false} href="/quran/riwayat" aria-label="Riwayat bacaan dan hafalan">
+          <span className="catalog-shortcut-icon">
+            <FeatureIcon name="history" />
+          </span>
+          <span>Riwayat</span>
         </Link>
         <Link prefetch={false} href="/quran/audio">
-          <Headphones size={17} />
-          Pemutar murottal
+          <span className="catalog-shortcut-icon">
+            <FeatureIcon name="headphones" />
+          </span>
+          <span>Murottal</span>
         </Link>
         <Link prefetch={false} href="/game">
-          <Play size={17} />
-          Game edukatif
+          <span className="catalog-shortcut-icon">
+            <FeatureIcon name="quiz" />
+          </span>
+          <span>Kuis</span>
         </Link>
         <Link prefetch={false} href="/asisten">
-          <Search size={17} />
-          Cari makna
+          <span className="catalog-shortcut-icon">
+            <FeatureIcon name="ai-chat" />
+          </span>
+          <span>Cari makna</span>
         </Link>
-      </div>
-      <label className="search-field">
-        <Search size={19} aria-hidden="true" />
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Cari nama, nomor, atau arti surah"
-          aria-label="Cari surah"
-        />
-      </label>
-      <div className="filter-row" aria-label="Filter tempat turun">
-        {['Semua', 'Mekah', 'Madinah'].map((f) => (
-          <button
-            key={f}
-            className={`pill ${filter === f ? 'selected' : ''}`}
-            aria-pressed={filter === f}
-            onClick={() => setFilter(f)}
-          >
-            {f}
-          </button>
-        ))}
-      </div>
-      <div className="between">
-        <h2>Daftar surah</h2>
-        <label className="sort-select">
-          Urutkan
-          <select value={sort} onChange={(e) => setSort(e.target.value)}>
-            <option value="mushaf">Urutan mushaf</option>
-            <option value="nama">Nama A–Z</option>
-          </select>
+      </nav>
+      <section className="catalog-library" aria-labelledby="catalog-list-title">
+        <label className="search-field catalog-search">
+          <Search size={19} aria-hidden="true" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Cari nama, nomor, atau arti surah"
+            aria-label="Cari surah"
+          />
         </label>
-      </div>
-      <label className="web-field">
-        Filter hukum tajwid
-        <select
-          value={tajwidFilter}
-          disabled={!tajwid.data}
-          onChange={(e) => setTajwidFilter(e.target.value as TajwidRule | '')}
-        >
-          <option value="">Semua hukum</option>
-          {Object.entries(tajwidRules).map(([code, rule]) => (
-            <option value={code} key={code}>
-              {rule.label}
-            </option>
-          ))}
-        </select>
-      </label>
-      {tajwid.error && <ErrorMessage>{tajwid.error}</ErrorMessage>}
-      {!surahs && !error && <Loading />}
-      {error && (
-        <>
-          <ErrorMessage>{error}</ErrorMessage>
-          <button className="button" onClick={retry}>
-            Coba lagi
-          </button>
-        </>
-      )}
-      <p className="quiet-note" role="status">
-        {surahs ? `${found.length} dari 114 surah` : 'Memuat daftar surah…'}
-      </p>
-      <div className="surah-list-v2">
-        {found.map((s) => (
-          <Link
-            prefetch={false}
-            key={s.nomor}
-            href={`/quran/${s.nomor}${tajwidFilter ? `?tajwid=${tajwidFilter}` : ''}`}
-            className="surah-item"
+        <div className="catalog-list-heading">
+          <h2 id="catalog-list-title">Daftar surah</h2>
+          <p className="catalog-result-count" role="status">
+            {surahs ? `${found.length} dari 114 surah` : 'Memuat surah…'}
+          </p>
+        </div>
+        <div className="catalog-toolbar">
+          <div className="catalog-regions" role="group" aria-label="Filter tempat turun">
+            {['Semua', 'Mekah', 'Madinah'].map((f) => (
+              <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}>
+                {f}
+              </button>
+            ))}
+          </div>
+          <button
+            className="catalog-filter-toggle"
+            aria-expanded={optionsOpen}
+            aria-controls="catalog-filter-options"
+            onClick={() => setOptionsOpen(!optionsOpen)}
           >
-            <span className="surah-number">{s.nomor}</span>
+            <SlidersHorizontal size={17} aria-hidden="true" />
             <span>
-              <strong>{s.namaLatin}</strong>
-              <small>
-                {s.arti} · {s.jumlahAyat} ayat
-              </small>
+              Filter<span className="sr-only"> dan urutan</span>
             </span>
-            <span className="surah-arabic" lang="ar" dir="rtl">
-              {s.nama}
-            </span>
-          </Link>
-        ))}
-      </div>
-      {surahs && !found.length && (
-        <Empty art="book" title="Belum menemukan surah itu.">
-          <p>Coba nama, arti, atau nomor surah lainnya.</p>
-        </Empty>
-      )}
+            {(tajwidFilter || sort !== 'mushaf') && <i aria-hidden="true" />}
+          </button>
+        </div>
+        <div className="catalog-filter-options" id="catalog-filter-options" hidden={!optionsOpen}>
+          <label>
+            Urutkan
+            <select
+              aria-label="Urutkan surah"
+              value={sort}
+              onChange={(e) => setSort(e.target.value)}
+            >
+              <option value="mushaf">Urutan mushaf</option>
+              <option value="nama">Nama A–Z</option>
+            </select>
+          </label>
+          <label>
+            Filter hukum tajwid
+            <select
+              aria-label="Filter hukum tajwid"
+              value={tajwidFilter}
+              disabled={!tajwid.data}
+              onChange={(e) => setTajwidFilter(e.target.value as TajwidRule | '')}
+            >
+              <option value="">Semua hukum</option>
+              {Object.entries(tajwidRules).map(([code, rule]) => (
+                <option value={code} key={code}>
+                  {rule.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        {tajwid.error && <ErrorMessage>{tajwid.error}</ErrorMessage>}
+        {!surahs && !error && <Loading />}
+        {error && (
+          <>
+            <ErrorMessage>{error}</ErrorMessage>
+            <button className="button" onClick={retry}>
+              Coba lagi
+            </button>
+          </>
+        )}
+        <div className="surah-list-v2">
+          {found.map((s) => (
+            <Link
+              prefetch={false}
+              key={s.nomor}
+              href={`/quran/${s.nomor}${tajwidFilter ? `?tajwid=${tajwidFilter}` : ''}`}
+              className="surah-item"
+            >
+              <QuranNumber value={s.nomor} className="surah-number" />
+              <span className="surah-description">
+                <strong>{s.namaLatin}</strong>
+                <small>
+                  {s.arti} · {s.jumlahAyat} ayat
+                </small>
+              </span>
+              <span className="surah-arabic" lang="ar" dir="rtl">
+                {s.nama}
+              </span>
+            </Link>
+          ))}
+        </div>
+        {surahs && !found.length && (
+          <Empty art="book" title="Belum menemukan surah itu.">
+            <p>Coba nama, arti, atau nomor surah lainnya.</p>
+          </Empty>
+        )}
+      </section>
       <div className="prayer-actions">
         <ButtonLink href="/tersimpan" secondary>
           <Bookmark size={16} />
@@ -262,7 +291,7 @@ function Catalog() {
         </Link>
         .
       </p>
-    </>
+    </div>
   );
 }
 function Reader({ id }: { id: number }) {
@@ -355,9 +384,10 @@ function Reader({ id }: { id: number }) {
   function jump(n: number) {
     setTajwidFilter('');
     setHafalanFilter('all');
-    requestAnimationFrame(() =>
-      document.getElementById(`verse-${n}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
-    );
+    requestAnimationFrame(() => {
+      const verse = document.getElementById(`verse-${n}`);
+      if (verse) scrollReaderElement(verse, true);
+    });
     if (surah) setData((d) => recordReading(d, { surah: id, ayah: n, name: surah.namaLatin }));
   }
   if (error)
@@ -565,13 +595,7 @@ function Reader({ id }: { id: number }) {
               id={`verse-${v.nomorAyat}`}
             >
               <div className="reader-verse-head">
-                <span className="verse-index">
-                  <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-                    <path d="M24 2 31 8 40 8 40 17 46 24 40 31 40 40 31 40 24 46 17 40 8 40 8 31 2 24 8 17 8 8 17 8Z" />
-                    <circle cx="24" cy="24" r="14" />
-                  </svg>
-                  <span>{v.nomorAyat}</span>
-                </span>
+                <QuranNumber value={v.nomorAyat} className="verse-index" />
                 <span>
                   {surah.namaLatin} · {v.nomorAyat}
                 </span>

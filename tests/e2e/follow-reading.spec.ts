@@ -154,6 +154,40 @@ function silentAudio() {
   buffer.writeUInt32LE(size, 40);
   return buffer;
 }
+
+test('fast speech spanning multiple ayahs continues after auto-scroll and a manual jump follows the selected ayah', async ({
+  page,
+}) => {
+  await fakeSpeech(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/quran/1?ayat=1');
+  await page.locator('.tadabbur-fab').click();
+  const dialog = page.getByRole('dialog', { name: 'Mulai bacaan', exact: true });
+  await dialog.getByRole('radio', { name: /Voice tracker/ }).check();
+  await dialog.getByRole('button', { name: 'Mulai voice tracker', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Status voice tracker' })).toContainText(
+    'Mikrofon aktif',
+  );
+  await page.locator('#verse-1 > .arabic').scrollIntoViewIfNeeded();
+  await say(page, 'بسمالله الرحمنالرحيم الحمدلله ربالعالمين الرحمن الرحيم');
+  for (const ayah of [1, 2, 3])
+    await expect(
+      page.getByRole('button', { name: `Batalkan tanda sudah dibaca ayat ${ayah}`, exact: true }),
+    ).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('.reader-filter-options > summary').click();
+  await page.getByRole('combobox', { name: 'Lompat ke ayat', exact: true }).selectOption('6');
+  await expect(page.locator('#verse-6 > .arabic')).toBeInViewport();
+  await say(page, 'اهدناالصراط المستقيم');
+  await expect(
+    page.getByRole('button', { name: 'Batalkan tanda sudah dibaca ayat 6', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await expect(
+    page.getByRole('button', { name: 'Tandai sudah dibaca ayat 4', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'false');
+  await expect(
+    page.getByRole('button', { name: 'Tandai sudah dibaca ayat 5', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'false');
+});
 async function mockAudio(page: Page) {
   const wav = silentAudio();
   await page.route('**/*.mp3', (route) => {

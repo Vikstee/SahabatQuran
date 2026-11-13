@@ -555,8 +555,8 @@ export default function ReadingSession({
             <summary>Privasi mikrofon</summary>
             <p>
               Suara diproses layanan pengenal browser melalui internet setelah kamu menekan Mulai.
-              Semua kata perlu terbaca berurutan sampai akhir. Toleransi sedang hanya untuk variasi
-              tulisan dan salah transkripsi kecil; tajwid tidak dinilai.
+              Pencocokan lebih lentur untuk bacaan cepat dan kata yang tersambung. Awal dan akhir
+              bagian ayat tetap perlu dikenali; tajwid tidak dinilai.
             </p>
           </details>
         )}

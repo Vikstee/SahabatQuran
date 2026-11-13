@@ -13,9 +13,8 @@ export function arabicWords(text: string) {
     .split(/\s+/)
     .filter(Boolean);
 }
-function similar(a: string, b: string) {
-  if (a === b) return true;
-  if (Math.min(a.length, b.length) < 5 || Math.abs(a.length - b.length) > 1) return false;
+function distance(a: string, b: string) {
+  if (a === b) return 0;
   let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
   for (let i = 1; i <= a.length; i++) {
     const row = [i];
@@ -27,24 +26,48 @@ function similar(a: string, b: string) {
       );
     previous = row;
   }
-  return previous[b.length] <= 1;
+  return previous[b.length];
+}
+const sameBoundary = (heard: string, expected: string) =>
+  heard === expected ||
+  (expected.length >= 4 &&
+    Math.abs(heard.length - expected.length) <= 1 &&
+    distance(heard, expected) <= 1);
+export function matchVoiceReading(spoken: string, expected: string): string | null {
+  const actual = arabicWords(spoken).slice(0, 1000),
+    target = arabicWords(expected);
+  if (!target.length || !actual.length) return null;
+  const text = target.join('');
+  const rest = (end: number) => {
+    let offset = 0;
+    return actual
+      .map((word) => {
+        const from = offset;
+        offset += word.length;
+        return offset <= end ? '' : word.slice(Math.max(0, end - from));
+      })
+      .filter(Boolean)
+      .join(' ');
+  };
+  if (target.length === 1) return actual.join('') === text ? '' : null;
+  const exact = actual.join('').indexOf(text);
+  if (exact >= 0) return rest(exact + text.length);
+  const allowance = Math.min(6, Math.floor(text.length * 0.12));
+  // ASR may merge/split fast Arabic words. Require both boundaries and near-complete text.
+  for (let start = 0; start < actual.length; start++) {
+    let candidate = '';
+    for (let end = start; end < actual.length; end++) {
+      candidate += actual[end];
+      if (candidate.length > text.length + allowance) break;
+      if (candidate.length < text.length - allowance) continue;
+      if (!(candidate.startsWith(target[0]) || sameBoundary(actual[start], target[0]))) continue;
+      const last = target.at(-1)!;
+      if (!(candidate.endsWith(last) || sameBoundary(actual[end], last))) continue;
+      if (distance(candidate, text) <= allowance) return actual.slice(end + 1).join(' ');
+    }
+  }
+  return null;
 }
 export function voiceMatches(spoken: string, expected: string) {
-  const actual = arabicWords(spoken).slice(-220),
-    target = arabicWords(expected);
-  if (!target.length || !actual.length) return false;
-  if (target.length === 1) return actual.length === 1 && actual[0] === target[0];
-  // Require every word in order; only small ASR spelling errors remain acceptable.
-  for (let start = 0; start <= actual.length - target.length; start++) {
-    let typos = 0;
-    if (
-      target.every((word, index) => {
-        const heard = actual[start + index];
-        if (heard === word) return true;
-        return similar(word, heard) && ++typos <= Math.max(1, Math.floor(target.length * 0.2));
-      })
-    )
-      return true;
-  }
-  return false;
+  return matchVoiceReading(spoken, expected) !== null;
 }
