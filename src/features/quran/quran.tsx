@@ -23,6 +23,11 @@ import type { Surah, SurahDetail } from '@/lib/types';
 import { useQuran } from './use-quran';
 import { useAudioControls as useAudio } from './audio-provider';
 import ReaderPlayer from './reader-player';
+import ReadingSession, {
+  ReadingCheck,
+  ReadingStatus,
+} from '@/features/journey/khatam/reading-session';
+import { resumeReading } from '@/features/journey/khatam/reading-checks';
 import TajwidLegend from './tajwid-legend';
 import { recordReading, toggleMemorized } from './progress';
 import { tajwidRules, type TajwidRule, type TajwidIndex, type TajwidSurah } from './tajwid';
@@ -92,7 +97,7 @@ function Catalog() {
   const [sort, setSort] = useState('mushaf');
   const [tajwidFilter, setTajwidFilter] = useState<TajwidRule | ''>('');
   const tajwid = useTajwid<TajwidIndex>('index');
-  const last = settings.lastRead;
+  const last = resumeReading(settings);
   const found =
     surahs
       ?.filter(
@@ -123,7 +128,7 @@ function Catalog() {
         <div>
           <span className="badge">{last ? 'LANJUTKAN BACAAN' : 'MULAI DARI SATU AYAT'}</span>
           <h2>{last?.name ?? 'Surah Al-Fatihah'}</h2>
-          <p>{last ? `Terakhir dibaca · ayat ${last.ayah}` : 'Pembukaan · 7 ayat'}</p>
+          <p>{last ? `Lanjutkan · ayat ${last.ayah}` : 'Pembukaan · 7 ayat'}</p>
           <Link
             prefetch={false}
             className="hero-pill"
@@ -248,10 +253,9 @@ function Catalog() {
         </ButtonLink>
       </div>
       <p className="reader-source">
-        Teks, transliterasi, terjemahan & tafsir: Kemenag RI melalui EQuran.id. Sumber dan rincian
-        tersedia di{' '}
+        Kemenag RI · EQuran.id ·{' '}
         <Link prefetch={false} href="/pengaturan/sumber">
-          halaman sumber
+          Sumber bacaan
         </Link>
         .
       </p>
@@ -261,7 +265,6 @@ function Catalog() {
 function Reader({ id }: { id: number }) {
   const { data: settings, setData, toggleBookmark, toast } = useApp();
   const { data: surah, error, retry } = useQuran<SurahDetail>(id);
-  const [tadabbur, setTadabbur] = useState(false);
   const [tafsir, setTafsir] = useState<{ ayat: number; teks: string }[] | null>(null);
   const [tafsirAyah, setTafsirAyah] = useState<number | null>(null);
   const [tafsirError, setTafsirError] = useState('');
@@ -269,8 +272,6 @@ function Reader({ id }: { id: number }) {
   const [tajwidFilter, setTajwidFilter] = useState<TajwidRule | ''>('');
   const [hafalanFilter, setHafalanFilter] = useState('all');
   const tajwid = useTajwid<TajwidSurah>(id, !!settings.showTajwid || !!tajwidFilter);
-  const fab = useRef<HTMLButtonElement>(null);
-  const panel = useRef<HTMLElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const lastTafsirButton = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
@@ -324,18 +325,6 @@ function Reader({ id }: { id: number }) {
       scroll.removeEventListener('scroll', onScroll);
     };
   }, [id, surah, setData]);
-  useEffect(() => {
-    if (!tadabbur) return;
-    panel.current?.querySelector<HTMLButtonElement>('button')?.focus();
-    const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setTadabbur(false);
-        fab.current?.focus();
-      }
-    };
-    document.addEventListener('keydown', key);
-    return () => document.removeEventListener('keydown', key);
-  }, [tadabbur]);
   useEffect(() => {
     if (tafsirAyah === null) return;
     dialog.current?.showModal();
@@ -395,7 +384,7 @@ function Reader({ id }: { id: number }) {
       .map((verse) => verse.nomorAyat),
   );
   return (
-    <>
+    <ReadingSession surah={surah} blocked={tafsirAyah !== null}>
       <div className="reader-heading">
         <span className="eyebrow">
           SURAH {id} · {surah.tempatTurun}
@@ -413,6 +402,7 @@ function Reader({ id }: { id: number }) {
         </div>
       </div>
       <ReaderPlayer surah={surah} />
+      <ReadingStatus />
       <section className="reader-controls" aria-label="Pengaturan dan filter bacaan">
         <div className="reader-controls-heading">
           <h2>Pengaturan bacaan</h2>
@@ -608,6 +598,7 @@ function Reader({ id }: { id: number }) {
                   <Check size={15} />
                   {memorized ? 'Sudah hafal' : 'Tandai hafal'}
                 </button>
+                <ReadingCheck surah={id} ayah={v.nomorAyat} />
                 <button
                   className="text-link"
                   aria-label={`Putar ayat ${v.nomorAyat}`}
@@ -701,50 +692,7 @@ function Reader({ id }: { id: number }) {
           )}
         </div>
       </div>
-      <p className="reader-source">
-        Teks & terjemahan: Kemenag RI melalui EQuran.id.
-        <br />
-        Tafsir adalah rujukan sumber; catatan adalah refleksi pribadimu.
-      </p>
-      <div className="reader-floating">
-        {tadabbur && (
-          <section
-            ref={panel}
-            className="tadabbur-popover"
-            role="region"
-            aria-label="Menu tadabbur"
-          >
-            <div className="between">
-              <span className="eyebrow">RUANG TADABBUR</span>
-              <button
-                className="icon-button"
-                aria-label="Tutup menu tadabbur"
-                onClick={() => {
-                  setTadabbur(false);
-                  fab.current?.focus();
-                }}
-              >
-                <X size={18} />
-              </button>
-            </div>
-            <h2>Dari ayat, jadi hikmah.</h2>
-            <p>Baca, pahami, lalu tulis refleksimu.</p>
-            <ButtonLink href="/perjalanan">Perjalanan belajar</ButtonLink>
-            <ButtonLink href="/jurnal" secondary>
-              Jurnal pribadi
-            </ButtonLink>
-          </section>
-        )}
-        <button
-          ref={fab}
-          className="tadabbur-fab"
-          aria-expanded={tadabbur}
-          onClick={() => setTadabbur((o) => !o)}
-        >
-          <Leaf size={20} />
-          Tadabbur
-        </button>
-      </div>
+      <p className="reader-source">Teks & terjemahan: Kemenag RI melalui EQuran.id.</p>
       <dialog ref={dialog} className="app-dialog" onCancel={() => setTafsirAyah(null)}>
         <div className="between">
           <h2>Tafsir · ayat {tafsirAyah}</h2>
@@ -764,6 +712,6 @@ function Reader({ id }: { id: number }) {
           <Loading />
         )}
       </dialog>
-    </>
+    </ReadingSession>
   );
 }

@@ -1,0 +1,38 @@
+{
+  "checkedAt": "2026-11-12T20:03:25.545Z",
+  "checks": [
+    {
+      "width": 320,
+      "view": "overview",
+      "violations": []
+    },
+    {
+      "width": 430,
+      "view": "overview",
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "view": "overview",
+      "violations": []
+    },
+    {
+      "width": 430,
+      "view": "game",
+      "violations": []
+    },
+    {
+      "width": 430,
+      "view": "reading-methods",
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "view": "reference-photo",
+      "violations": []
+    }
+  ],
+  "offlineReaderDeepLink": true,
+  "offlineJourney": true,
+  "errors": []
+}

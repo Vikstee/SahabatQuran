@@ -63,6 +63,18 @@
   filter: drop-shadow(0 0 10px #cfdaff30);
   animation: lunar-float 5s ease-in-out infinite alternate;
 }
+.lunar-preview[data-body='sun'] svg {
+  color: #eed6a2;
+  filter: drop-shadow(0 0 9px #f4d49526);
+}
+.prayer-widget[data-phase='afternoon'] .lunar-preview svg {
+  color: #e8bc89;
+}
+.day-sun-cloud {
+  fill: #c2d8dc;
+  stroke: #536e78;
+  stroke-width: 1;
+}
 .lunar-preview > span {
   color: #e2e6ed;
   font-size: 9px;

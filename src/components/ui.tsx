@@ -1,8 +1,47 @@
 import Link from 'next/link';
-import { ArrowRight, ChevronRight, LoaderCircle, type LucideIcon } from 'lucide-react';
+import Image from 'next/image';
+import { ArrowRight, ChevronRight, type LucideIcon } from 'lucide-react';
+import { BrandLoading } from './brand-loading';
 import type { ReactNode } from 'react';
 
 export function Art({ name, className = '' }: { name: string; className?: string }) {
+  if (
+    [
+      'dua',
+      'headphones',
+      'history',
+      'calendar',
+      'route',
+      'lightbulb',
+      'target',
+      'settings',
+      'account',
+    ].includes(name)
+  )
+    return (
+      <Image
+        src={`/assets/features/${name}-25d.png`}
+        alt=""
+        aria-hidden="true"
+        width={1254}
+        height={1254}
+        sizes="96px"
+        className={`icon-25d icon-object ${className}`}
+      />
+    );
+  if (['treasure-map', 'ai-chat', 'quiz', 'learning-video'].includes(name))
+    return (
+      <Image
+        src={`/assets/${name}-25d.png`}
+        alt=""
+        aria-hidden="true"
+        width={1536}
+        height={1024}
+        sizes="160px"
+        className={`icon-25d icon-object ${className}`}
+        decoding="async"
+      />
+    );
   const bounds: Record<string, string> = {
     book: '25 65 545 460',
     clock: '563 55 460 460',
@@ -17,7 +56,7 @@ export function Art({ name, className = '' }: { name: string; className?: string
       viewBox={bounds[name] ?? bounds.book}
       aria-hidden="true"
     >
-      <image href="/assets/icons-25d.png" width="1536" height="1024" />
+      <image href="/assets/icons-25d-cutout.png" width="1536" height="1024" />
     </svg>
   );
 }
@@ -108,8 +147,8 @@ export function Empty({
 export function Loading() {
   return (
     <div className="module-loading" role="status">
-      <LoaderCircle className="spin" size={28} aria-hidden="true" />
-      <p>Menyiapkan ruangmu…</p>
+      <BrandLoading />
+      <span className="sr-only">Memuat…</span>
     </div>
   );
 }

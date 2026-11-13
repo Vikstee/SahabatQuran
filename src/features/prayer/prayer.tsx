@@ -31,7 +31,13 @@ import { PrayerWidget } from './prayer-widget';
 import { PrayerExperience } from './prayer-experience';
 import { hijriDate } from './lunar';
 import { ReminderSettings } from './reminder-settings';
-import { defaultReminders, prayerLabel, prayerSound, withImsak } from './reminders';
+import {
+  defaultReminders,
+  nextPrayerAgenda,
+  prayerLabel,
+  prayerSound,
+  withImsak,
+} from './reminders';
 import { unlockAlarm, alarmSnapshot, stopAlarm } from './alarm-audio';
 import dynamic from 'next/dynamic';
 const Monthly = dynamic(() => import('./monthly'));
@@ -56,7 +62,7 @@ function PrayerDay({ feature }: { feature: string }) {
   const times = withImsak(prayerScheduleForDate(place, day.year, day.month, day.day));
   const today = sameLocalDay(times[3].time, now, place.timezone);
   const reminders = data.prayerReminders ?? defaultReminders;
-  const nextTime = times.find((p) => p.time > now);
+  const nextTime = nextPrayerAgenda(place, now);
   const kiblat = qibla(place);
   function moveDay(offset: number) {
     const date = new Date(Date.UTC(day.year, day.month - 1, day.day + offset));
@@ -206,7 +212,13 @@ function PrayerDay({ feature }: { feature: string }) {
       )}
       <section className="prayer-list">
         {times.map((p) => {
-          const status = p.time <= now ? 'passed' : p === nextTime ? 'next' : 'upcoming';
+          const status =
+            p.time <= now
+              ? 'passed'
+              : nextTime && +p.time === +nextTime.time && p.name === nextTime.name
+                ? 'next'
+                : 'upcoming';
+          const label = prayerLabel(p.name, p.time, place.timezone);
           const Icon = {
             Imsak: Moon,
             Subuh: Sunrise,
@@ -229,7 +241,7 @@ function PrayerDay({ feature }: { feature: string }) {
                 <Icon size={22} aria-hidden="true" />
               </span>
               <div className="prayer-row-copy">
-                <strong>{prayerLabel(p.name)}</strong>
+                <strong>{label}</strong>
                 <small className={status === 'next' ? undefined : 'sr-only'}>
                   {status === 'next'
                     ? 'Berikutnya'
@@ -241,7 +253,7 @@ function PrayerDay({ feature }: { feature: string }) {
               <time dateTime={p.time.toISOString()}>{clockTime(p.time, place.timezone)}</time>
               <button
                 className={`prayer-reminder-toggle ${selected ? 'is-selected' : ''}`}
-                aria-label={`Pengingat ${p.name}`}
+                aria-label={`Pengingat ${label}`}
                 aria-pressed={selected}
                 onClick={() => {
                   toggleReminder(p.name);
@@ -249,7 +261,7 @@ function PrayerDay({ feature }: { feature: string }) {
                     void unlockAlarm().catch(() =>
                       toast('Suara belum siap. Periksa pengaturan audio browser.'),
                     );
-                  if (selected && alarmSnapshot().label === prayerLabel(p.name)) stopAlarm();
+                  if (selected && alarmSnapshot().label === label) stopAlarm();
                   if (!selected && !reminders.enabled)
                     toast(
                       'Waktu dipilih. Aktifkan pengingat atau tambahkan ke kalender di panel pengingat.',
@@ -265,7 +277,7 @@ function PrayerDay({ feature }: { feature: string }) {
               </button>
               <button
                 className="prayer-duration-button"
-                aria-label={`Atur suara ${prayerLabel(p.name)}`}
+                aria-label={`Atur suara ${label}`}
                 onClick={() => setSoundName(p.name)}
               >
                 <svg viewBox="0 0 32 34" aria-hidden="true">
@@ -302,7 +314,12 @@ function PrayerDay({ feature }: { feature: string }) {
       </section>
       <ReminderSettings panel={panel} date={times[3].time} />
       {soundName && (
-        <SoundSettings key={soundName} name={soundName} onClose={() => setSoundName(null)} />
+        <SoundSettings
+          key={soundName}
+          name={soundName}
+          date={times[3].time}
+          onClose={() => setSoundName(null)}
+        />
       )}
       <ButtonLink href="/kiblat" secondary>
         <Compass size={18} />

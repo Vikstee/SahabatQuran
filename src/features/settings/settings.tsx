@@ -229,7 +229,7 @@ export default function Settings({ segments }: FeatureProps) {
         </Card>
         <Card>
           <Cloud size={25} />
-          <h2>Cadangan Supabase</h2>
+          <h2>Cadangan cloud</h2>
           {user ? (
             <>
               <p>{user.email}</p>

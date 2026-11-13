@@ -233,7 +233,7 @@ export default function QiblaRoom({
           <button aria-label="Putar tampilan ke kiri" onClick={() => rotate(-15)}>
             <ArrowLeft size={20} />
           </button>
-          <span>{mode === 'sensor' && received ? 'Sensor aktif' : 'Simulasi manual'}</span>
+          <span>{mode === 'sensor' && received ? 'Sensor aktif' : 'Mode manual'}</span>
           <button aria-label="Putar tampilan ke kanan" onClick={() => rotate(15)}>
             <ArrowRight size={20} />
           </button>

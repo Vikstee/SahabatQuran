@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 import { calendarDate, cities, clockTime, prayerSchedule } from '../../src/lib/prayer';
 
 test('home reuses the live prayer card and opens the prayer module from the whole card', async ({
@@ -38,6 +39,66 @@ test('home reuses the live prayer card and opens the prayer module from the whol
   await link.click();
   await expect(page).toHaveURL(/\/salat$/);
   await expect(page.locator('.next-prayer > strong')).toHaveText(time);
+});
+
+test('daylight changes the card illustration and home atmosphere without changing the card layout', async ({
+  page,
+}) => {
+  const times = prayerSchedule(cities[0], new Date('2026-11-13T03:00:00Z'));
+  const samples = [
+    { phase: 'night', at: new Date(+times[5].time + 3600000), body: 'moon' },
+    { phase: 'dawn', at: new Date((+times[0].time + +times[1].time) / 2), body: 'moon' },
+    { phase: 'morning', at: new Date((+times[1].time + +times[2].time) / 2), body: 'sun' },
+    { phase: 'day', at: new Date((+times[2].time + +times[3].time) / 2), body: 'sun' },
+    { phase: 'afternoon', at: new Date((+times[3].time + +times[4].time) / 2), body: 'sun' },
+    { phase: 'dusk', at: new Date((+times[4].time + +times[5].time) / 2), body: 'moon' },
+  ];
+  await page.clock.setFixedTime(samples[0].at);
+  await page.goto('/');
+  const card = page.locator('.prayer-widget'),
+    masthead = page.locator('.home-masthead');
+  const initial = await card.boundingBox();
+  const colors = new Set<string>();
+  for (const { phase, at, body } of samples) {
+    await page.clock.setFixedTime(at);
+    await expect(masthead).toHaveAttribute('data-phase', phase);
+    await expect(card.locator('.lunar-preview')).toHaveAttribute('data-body', body);
+    await expect(card.locator('.lunar-preview')).toHaveAccessibleName(
+      body === 'sun' ? /Ilustrasi Matahari/ : /Ilustrasi (Bulan|Sabit|Perbani|Cembung|Purnama)/,
+    );
+    await expect(card.locator('.lunar-preview .day-sun')).toHaveCount(body === 'sun' ? 1 : 0);
+    await expect(masthead.locator('.home-daylight')).toHaveCount(phase === 'night' ? 0 : 1);
+    if (body === 'sun')
+      await expect(masthead.locator('.home-daylight')).toHaveCSS('pointer-events', 'none');
+    const rect = (await card.boundingBox())!;
+    expect(rect.height).toBeCloseTo(initial!.height, 0);
+    expect(rect.width).toBeCloseTo(initial!.width, 0);
+    colors.add(await masthead.evaluate((el) => getComputedStyle(el).backgroundImage));
+    if (test.info().project.name === 'edge')
+      await page.screenshot({ path: `artifacts/preview/home-${phase}.png` });
+  }
+  expect(colors.size).toBe(6);
+  if (test.info().project.name === 'edge') {
+    for (const width of [320, 430, 1280]) {
+      await page.setViewportSize({ width, height: 932 });
+      expect(
+        await page
+          .locator('.phone .content')
+          .evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+      ).toBe(true);
+      const axe = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+        .analyze();
+      expect(axe.violations.map((item) => item.id)).toEqual([]);
+      await page.screenshot({ path: `artifacts/preview/home-afternoon-${width}.png` });
+    }
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const cloud of await page.locator('.home-day-clouds').all())
+      await expect(cloud).toHaveCSS('animation-name', 'none');
+  }
+  await page.clock.setFixedTime(samples[0].at);
+  await expect(masthead.locator('.home-daylight')).toHaveCount(0);
+  await expect(card.locator('.lunar-preview')).toHaveAttribute('data-body', 'moon');
 });
 
 test('mini murottal dismisses in either direction, cancels a short swipe and closes with keyboard', async ({

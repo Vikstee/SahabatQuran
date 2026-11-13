@@ -1,5 +1,7 @@
 import type { AppData } from './types';
 import { defaultPlace } from './prayer';
+import { validHomeFeatures } from './features';
+import { validKhatam } from '@/features/journey/khatam/progress';
 export const freshData = (): AppData => ({
   version: 1,
   name: 'Sahabat',
@@ -24,6 +26,8 @@ export function validData(value: unknown): value is AppData {
   const d = value as AppData;
   return (
     d.version === 1 &&
+    (d.homeFeatures === undefined || validHomeFeatures(d.homeFeatures)) &&
+    (d.khatam === undefined || validKhatam(d.khatam)) &&
     (d.showTajwid === undefined || typeof d.showTajwid === 'boolean') &&
     (d.readingHistory === undefined ||
       (Array.isArray(d.readingHistory) &&

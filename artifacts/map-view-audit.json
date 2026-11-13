@@ -1,0 +1,17 @@
+{
+  "checks": [
+    {
+      "width": 320,
+      "violations": []
+    },
+    {
+      "width": 430,
+      "violations": []
+    },
+    {
+      "width": 1280,
+      "violations": []
+    }
+  ],
+  "errors": []
+}

@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import dynamic from 'next/dynamic';
 import {
   ArrowRight,
   BookOpen,
@@ -14,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '@/components/app-provider';
 import {
+  Art,
   ButtonLink,
   Card,
   Empty,
@@ -27,6 +29,7 @@ import type { SurahDetail } from '@/lib/types';
 import { useQuran } from '@/features/quran/use-quran';
 import { courses } from './courses';
 import { coursePages, courseStep } from './progress';
+const KhatamJourney = dynamic(() => import('./khatam/journey'), { loading: Loading });
 function Steps({ step }: { step: number }) {
   return (
     <div className="study-status">
@@ -52,12 +55,23 @@ function Steps({ step }: { step: number }) {
 export default function Journey({ segments }: FeatureProps) {
   const { data } = useApp();
   const [filter, setFilter] = useState('Untukmu');
+  if (segments[0] === 'khatam') return <KhatamJourney />;
   const upcoming = courses.find((c) => !data.completed.includes(c.id)) ?? courses[0];
   const finished = data.completed.filter((id) => courses.some((c) => c.id === id)).length;
   if (!segments.length)
     return (
       <>
         <h1>Temukan ritmemu.</h1>
+        <Link prefetch={false} href="/perjalanan/khatam" className="khatam-entry">
+          <span className="khatam-entry-icon">
+            <Art name="treasure-map" />
+          </span>
+          <span>
+            <strong>Jejak Khatam</strong>
+            <small>Perjalanan khatammu</small>
+          </span>
+          <ArrowRight size={20} aria-hidden="true" />
+        </Link>
         <Link prefetch={false} className="journey-hero" href={`/perjalanan/${upcoming.id}`}>
           <Photo name={upcoming.image} className="journey-photo" eager />
           <div className="journey-inner">
@@ -526,10 +540,6 @@ function Lesson({ course: c, page }: { course: (typeof courses)[number]; page: s
           );
         })}
       </div>
-      <p className="quiet-note">
-        Materi pendamping membaca, bukan pengganti tafsir atau bimbingan guru. Rujukan ayat selalu
-        tersedia pada setiap sesi.
-      </p>
     </>
   );
 }

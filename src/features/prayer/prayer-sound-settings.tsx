@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Play, Square } from 'lucide-react';
 import { useApp } from '@/components/app-provider';
 import { ErrorMessage } from '@/components/ui';
@@ -23,12 +24,15 @@ export const toneLabels = {
 };
 export function PrayerSoundSettings({
   name,
+  date,
   onClose,
 }: {
   name: PrayerAlertName;
+  date: Date;
   onClose: () => void;
 }) {
   const { data, setData } = useApp();
+  const label = prayerLabel(name, date, data.location.timezone);
   const settings = data.prayerReminders ?? defaultReminders;
   const [sound, setSound] = useState(() => prayerSound(settings, name));
   const [error, setError] = useState('');
@@ -42,7 +46,8 @@ export function PrayerSoundSettings({
       if (alarmSnapshot().kind === 'preview') stopAlarm();
     };
   }, []);
-  return (
+  if (typeof document === 'undefined') return null;
+  return createPortal(
     <dialog
       ref={dialog}
       className="app-dialog prayer-sound-dialog"
@@ -50,7 +55,7 @@ export function PrayerSoundSettings({
       onCancel={onClose}
     >
       <div className="between">
-        <h2 id="prayer-sound-title">Pengingat {prayerLabel(name)}</h2>
+        <h2 id="prayer-sound-title">Pengingat {label}</h2>
         <button className="icon-button" aria-label="Tutup pengaturan suara" onClick={onClose}>
           <X size={20} />
         </button>
@@ -110,7 +115,7 @@ export function PrayerSoundSettings({
           try {
             if (!(await unlockAlarm()))
               setError('Suara belum siap. Periksa izin audio browser dan coba kembali.');
-            else await playAlarm(sound, `Contoh ${prayerLabel(name)}`, 'preview', name);
+            else await playAlarm(sound, `Contoh ${label}`, 'preview', name);
           } catch {
             setError('Suara belum dapat diputar. Periksa pengaturan suara browser.');
           }
@@ -150,6 +155,7 @@ export function PrayerSoundSettings({
       >
         Simpan suara
       </button>
-    </dialog>
+    </dialog>,
+    document.body,
   );
 }

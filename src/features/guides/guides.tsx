@@ -24,10 +24,7 @@ export default function Guides({ segments }: FeatureProps) {
             {p}
           </p>
         ))}
-        <p className="tiny-source">
-          Panduan editorial Sahabat Qur’an. Untuk data Al-Qur’an dan perhitungan salat, lihat
-          halaman sumber aplikasi.
-        </p>
+        <p className="tiny-source">Editorial Sahabat Qur’an.</p>
         <ButtonLink href={article.href}>{article.action}</ButtonLink>
         <ButtonLink href="/jurnal/baru" secondary>
           Catat hal yang ingin diingat
@@ -49,9 +46,6 @@ export default function Guides({ segments }: FeatureProps) {
         <br />
         Pemahaman yang tumbuh.
       </h1>
-      <p className="muted">
-        Panduan praktis untuk membaca, memahami, dan mencatat dengan Sahabat Qur’an.
-      </p>
       <label className="search-field">
         <Search size={18} />
         <input

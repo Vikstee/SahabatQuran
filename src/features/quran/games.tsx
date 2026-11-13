@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
-import { Check, Headphones, Play, Trophy } from 'lucide-react';
+import Link from 'next/link';
+import { Check, Headphones, Play, Flame, Triangle, Diamond, Circle, Square } from 'lucide-react';
 import { Art, ButtonLink, Card, ErrorMessage, Loading } from '@/components/ui';
 import type { SurahDetail } from '@/lib/types';
 import { useQuran } from './use-quran';
@@ -12,13 +13,17 @@ export default function Games() {
     [mode, setMode] = useState<'sambung' | 'tebak'>('sambung'),
     [started, setStarted] = useState(false);
   return (
-    <>
-      <span className="eyebrow">GAME EDUKATIF · MURAJAAH</span>
-      <h1>
-        Ingat ayatnya.
-        <br />
-        Temukan maknanya.
-      </h1>
+    <div className={`quiz-page${started ? ' is-playing' : ''}`}>
+      {!started && (
+        <header className="quiz-hero">
+          <div>
+            <span className="eyebrow">ARENA MURAJAAH</span>
+            <h1>Siap uji ingatanmu?</h1>
+            <p>Sambung ayat atau tebak dari suaranya.</p>
+          </div>
+          <Art name="quiz" />
+        </header>
+      )}
       {!started ? (
         <>
           <div className="game-mode-grid">
@@ -55,10 +60,6 @@ export default function Games() {
             <Play size={18} />
             Mulai latihan
           </button>
-          <p className="quiet-note">
-            Maksimal 10 soal berbeda per sesi, menyesuaikan jumlah ayat. Jawaban diperiksa terhadap
-            urutan ayat dari sumber Al-Qur’an.
-          </p>
         </>
       ) : (
         <GameSession
@@ -68,10 +69,12 @@ export default function Games() {
           reset={() => setStarted(false)}
         />
       )}
-      <ButtonLink href="/quran" secondary>
-        Kembali membaca
-      </ButtonLink>
-    </>
+      {!started && (
+        <ButtonLink href="/quran" secondary>
+          Kembali membaca
+        </ButtonLink>
+      )}
+    </div>
   );
 }
 function GameSession({
@@ -100,20 +103,17 @@ function Rounds({
     [index, setIndex] = useState(0),
     [answer, setAnswer] = useState<number | null>(null),
     [checked, setChecked] = useState(false),
-    [score, setScore] = useState(0);
+    [score, setScore] = useState(0),
+    [streak, setStreak] = useState(0);
   const player = useAudio();
   const { setData } = useApp();
   if (index >= rounds.length)
     return (
       <>
         <section className="game-results">
-          <Trophy size={60} />
+          <Art name="quiz" />
           <span className="eyebrow">SESI LATIHAN SELESAI</span>
-          <h2>
-            Setiap pengulangan,
-            <br />
-            satu langkah lebih dekat.
-          </h2>
+          <h2>{score === rounds.length ? 'Sempurna!' : 'Latihan tuntas!'}</h2>
           <strong>
             {score} / {rounds.length}
           </strong>
@@ -131,16 +131,25 @@ function Rounds({
     verse = surah.ayat[round.prompt - 1];
   return (
     <>
-      <div className="between">
-        <span className="badge">{surah.namaLatin}</span>
-        <span className="small muted">
-          Soal {index + 1} dari {rounds.length}
-        </span>
-      </div>
+      <header className="quiz-meta">
+        <div className="between quiz-scoreboard">
+          <span className="badge">{surah.namaLatin}</span>
+          <span className="small muted">
+            Soal {index + 1} dari {rounds.length}
+          </span>
+        </div>
+        <div className="quiz-score-strip">
+          <strong>{score * 100} poin</strong>
+          <span>
+            <Flame size={17} aria-hidden="true" />
+            {streak} beruntun
+          </span>
+        </div>
+      </header>
       <div className="progress">
         <span style={{ width: `${(index / rounds.length) * 100}%` }} />
       </div>
-      <Card>
+      <Card className="quiz-question">
         {mode === 'sambung' ? (
           <>
             <h2>Ayat mana yang berikutnya?</h2>
@@ -175,7 +184,7 @@ function Rounds({
         {round.options.map((number, i) => (
           <label
             key={number}
-            className={`choice ${answer === number ? 'selected' : ''} ${checked && number === round.answer ? 'answer-correct' : ''}`}
+            className={`choice quiz-tile quiz-color-${i} ${answer === number ? 'selected' : ''} ${checked && number === round.answer ? 'answer-correct' : ''} ${checked && answer === number && number !== round.answer ? 'answer-wrong' : ''}`}
           >
             <input
               type="radio"
@@ -184,7 +193,12 @@ function Rounds({
               disabled={checked}
               onChange={() => setAnswer(number)}
             />
-            <span className="avatar">{'ABCD'[i]}</span>
+            <span className="quiz-answer-symbol" aria-hidden="true">
+              {(() => {
+                const Shape = [Triangle, Diamond, Circle, Square][i];
+                return <Shape size={22} />;
+              })()}
+            </span>
             <span
               className={mode === 'sambung' ? 'arabic game-option' : ''}
               lang={mode === 'sambung' ? 'ar' : undefined}
@@ -199,17 +213,17 @@ function Rounds({
       </fieldset>
       {checked ? (
         <>
-          <Card>
+          <Card className={`quiz-feedback ${answer === round.answer ? 'is-correct' : ''}`}>
             <span className="badge">
-              {answer === round.answer ? 'Alhamdulillah, tepat!' : 'Mari ulangi perlahan.'}
+              {answer === round.answer ? 'Jawaban tepat' : 'Belum tepat'}
             </span>
             <p>
               Jawaban: {surah.namaLatin} ayat {round.answer}.
             </p>
             <p>{surah.ayat[round.answer - 1].teksIndonesia}</p>
-            <ButtonLink href={`/quran/${surah.nomor}?ayat=${round.answer}`} secondary>
+            <Link className="text-link" href={`/quran/${surah.nomor}?ayat=${round.answer}`}>
               Lihat ayat & tafsir
-            </ButtonLink>
+            </Link>
           </Card>
           <button
             className="button"
@@ -244,7 +258,10 @@ function Rounds({
           disabled={answer === null}
           onClick={() => {
             setChecked(true);
-            if (answer === round.answer) setScore((s) => s + 1);
+            if (answer === round.answer) {
+              setScore((s) => s + 1);
+              setStreak((s) => s + 1);
+            } else setStreak(0);
           }}
         >
           Periksa jawaban

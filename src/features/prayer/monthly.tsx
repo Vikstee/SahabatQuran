@@ -314,11 +314,7 @@ export default function Monthly() {
           </button>
         </>
       )}
-      <p className="quiet-note">
-        {official
-          ? 'Data diminta sesuai wilayah, bulan, dan tahun yang dipilih. Jika sumber belum menyediakan periode tersebut, gunakan perhitungan lokal. Zona waktu mengikuti wilayah sumber.'
-          : 'Jadwal dihitung ulang untuk setiap tanggal, tanpa tabel tahunan tetap. Imsak adalah estimasi 10 menit sebelum Subuh; Dhuha tidak ditaksir pada mode lokal. Cocokkan dengan jadwal resmi setempat.'}
-      </p>
+      <p className="quiet-note">Cocokkan jadwal dengan masjid setempat.</p>
       <ButtonLink href="/salat" secondary>
         Kembali ke waktu salat hari ini
       </ButtonLink>

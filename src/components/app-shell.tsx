@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { BrandLogo } from './brand';
 import { usePathname } from 'next/navigation';
 import {
   ArrowLeft,
@@ -50,9 +51,14 @@ export function AppShell({ children }: { children: ReactNode }) {
     doa: 'Doa harian',
     akun: 'Akun Sahabat Qur’an',
     tersimpan: 'Ayat tersimpan',
+    fitur: 'Semua fitur',
   };
   const section = pathname.split('/')[1];
-  const title = home ? 'Sahabat Qur’an' : (titles[section] ?? 'Sahabat Qur’an');
+  const title = home
+    ? 'Sahabat Qur’an'
+    : pathname.startsWith('/perjalanan/khatam')
+      ? 'Jejak Khatam'
+      : (titles[section] ?? 'Sahabat Qur’an');
   const screen = home
     ? '04'
     : ((
@@ -100,11 +106,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </a>
       <aside className="desktop-sidebar">
         <Link prefetch={false} href="/" className="desktop-brand">
-          <span className="brandmark">
-            <BookOpen size={23} />
-          </span>
-          Sahabat Qur’an
-          <span className="brand-dot" />
+          <BrandLogo wordmark />
         </Link>
         <p className="sidebar-tagline">
           Dekat dengan ayat.
@@ -191,7 +193,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <header className="app-header">
           {home ? (
             <span className="brandmark">
-              <BookOpen size={21} aria-hidden="true" />
+              <BrandLogo />
             </span>
           ) : (
             <Link

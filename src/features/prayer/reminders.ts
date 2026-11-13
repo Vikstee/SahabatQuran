@@ -11,9 +11,21 @@ export const reminderNames = [
   'Magrib',
   'Isya',
 ] as const;
-export const prayerLabel = (name: PrayerAlertName) => (name === 'Terbit' ? 'Syuruq' : name);
+export function prayerLabel(name: PrayerAlertName, at?: Date, timezone?: string) {
+  if (name === 'Terbit') return 'Syuruq';
+  if (name === 'Zuhur' && at && timezone) {
+    const { year, month, day } = calendarDate(at, timezone);
+    if (new Date(Date.UTC(year, month - 1, day)).getUTCDay() === 5) return 'Salat Jumat';
+  }
+  return name;
+}
 export function withImsak(schedule: ReturnType<typeof prayerSchedule>) {
   return [{ name: 'Imsak' as const, time: new Date(+schedule[0].time - 10 * 60000) }, ...schedule];
+}
+export function nextPrayerAgenda(place: Place, now: Date) {
+  return [0, 1]
+    .flatMap((offset) => withImsak(prayerSchedule(place, now, offset)))
+    .find((prayer) => prayer.time > now);
 }
 export function prayerSound(settings: PrayerReminderSettings, name: PrayerAlertName): PrayerSound {
   return (
@@ -80,14 +92,14 @@ export function prayerCalendar(
         `DTSTAMP:${stamp(new Date())}`,
         `DTSTART:${stamp(p.time)}`,
         `DTEND:${stamp(new Date(+p.time + 10 * 60000))}`,
-        `SUMMARY:${p.name === 'Imsak' || p.name === 'Terbit' ? prayerLabel(p.name) : `Salat ${p.name}`}`,
+        `SUMMARY:${p.name === 'Imsak' || p.name === 'Terbit' ? prayerLabel(p.name, p.time, place.timezone) : `Salat ${prayerLabel(p.name, p.time, place.timezone).replace(/^Salat /, '')}`}`,
         `DESCRIPTION:${escape(`Jadwal astronomis untuk ${place.name} (${place.timezone}). Sesuaikan dengan masjid setempat.`)}`,
         ...(settings.prayers.includes(p.name)
           ? [
               'BEGIN:VALARM',
               settings.minutesBefore ? `TRIGGER:-PT${settings.minutesBefore}M` : 'TRIGGER:PT0S',
               'ACTION:DISPLAY',
-              `DESCRIPTION:Pengingat ${prayerLabel(p.name)}`,
+              `DESCRIPTION:Pengingat ${prayerLabel(p.name, p.time, place.timezone)}`,
               'END:VALARM',
             ]
           : []),

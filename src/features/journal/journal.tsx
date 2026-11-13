@@ -250,7 +250,7 @@ function Editor({ entry }: { entry?: Entry }) {
         <ArrowLeft size={16} />
         Kembali ke jurnal
       </Link>
-      <p className="local-label">Draf catatan baru disimpan otomatis di perangkat ini.</p>
+      <p className="local-label">Draf tersimpan otomatis.</p>
     </>
   );
 }

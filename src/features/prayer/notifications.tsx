@@ -37,9 +37,10 @@ export default function PrayerNotifications() {
         pending.add(prayer.key);
         let notified = false;
         try {
+          const label = prayerLabel(prayer.name, prayer.time, data.location.timezone);
           const title = prayer.advance
-            ? `${prayerLabel(prayer.name)} ${settings.minutesBefore} menit lagi`
-            : `Waktunya ${prayer.name === 'Imsak' || prayer.name === 'Terbit' ? '' : 'salat '}${prayerLabel(prayer.name)}`;
+            ? `${label} ${settings.minutesBefore} menit lagi`
+            : `Waktunya ${prayer.name === 'Imsak' || prayer.name === 'Terbit' ? label : `salat ${label.replace(/^Salat /, '')}`}`;
           const configured = prayerSound(settings, prayer.name);
           const sound =
             prayer.advance && configured.tone === 'adhan'
@@ -64,7 +65,7 @@ export default function PrayerNotifications() {
             else new Notification(title, options);
             notified = true;
           }
-          const audible = await playAlarm(sound, prayerLabel(prayer.name), 'reminder', prayer.name);
+          const audible = await playAlarm(sound, label, 'reminder', prayer.name);
           sent.add(prayer.key);
           if (audible && player.playing) player.toggle();
           try {

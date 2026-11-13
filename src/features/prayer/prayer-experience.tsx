@@ -4,6 +4,7 @@ import { Moon, Sun } from 'lucide-react';
 import { clockTime, nextPrayer } from '@/lib/prayer';
 import type { Place } from '@/lib/types';
 import { dayCycle } from './day-cycle';
+import { prayerLabel } from './reminders';
 import { PrayerAtmosphere } from './prayer-atmosphere';
 
 export function PrayerExperience({
@@ -188,7 +189,10 @@ export function PrayerExperience({
         <div className="experience-compact" aria-hidden={!raised}>
           <SkyIcon size={24} aria-hidden="true" />
           <div>
-            <h2>Menuju Salat {next.name}</h2>
+            <h2>
+              Menuju Salat{' '}
+              {prayerLabel(next.name, next.time, place.timezone).replace(/^Salat /, '')}
+            </h2>
             <p>
               <time dateTime={next.time.toISOString()}>{clockTime(next.time, place.timezone)}</time>
               <span>

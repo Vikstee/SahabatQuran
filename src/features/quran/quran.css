@@ -644,8 +644,8 @@
   background: #f6f8f6;
 }
 .tajwid-color-key i {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   flex-shrink: 0;
   border-radius: 50%;
   background: currentColor;
@@ -679,25 +679,25 @@
   text-decoration: underline;
 }
 .tajwid-silent {
-  color: #626e6a;
+  color: #68716f;
 }
 .tajwid-mad {
-  color: #3154b5;
+  color: #154be0;
 }
 .tajwid-qalqalah {
-  color: #af3535;
+  color: #d50016;
 }
 .tajwid-ikhfa {
-  color: #8b2488;
+  color: #a009aa;
 }
 .tajwid-idgham {
-  color: #26714c;
+  color: #008333;
 }
 .tajwid-iqlab {
-  color: #146681;
+  color: #007b9b;
 }
 .tajwid-ghunnah {
-  color: #96500e;
+  color: #b05600;
 }
 .history-link {
   display: flex;

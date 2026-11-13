@@ -30,9 +30,7 @@ export default function Groups({ segments }: FeatureProps) {
       .select('*')
       .order('created_at', { ascending: false });
     if (error) {
-      setError(
-        'Kelompok daring belum dapat dimuat. Periksa koneksi dan migrasi Supabase. Kelompok perangkat tetap dapat digunakan.',
-      );
+      setError('Kelompok daring belum dapat dimuat. Periksa koneksi lalu coba lagi.');
       return;
     }
     setGroups(
@@ -92,8 +90,7 @@ export default function Groups({ segments }: FeatureProps) {
       if (cloud) {
         if (!supabase || !user) throw new Error('Masuk ke akun terlebih dahulu.');
         const result = await supabase.rpc('create_study_group', { p_name: name.trim() });
-        if (result.error)
-          throw new Error('Kelompok belum berhasil dibuat. Periksa koneksi dan migrasi Supabase.');
+        if (result.error) throw new Error('Kelompok belum berhasil dibuat. Coba lagi sebentar.');
         id = result.data;
         await load();
       } else {
@@ -199,13 +196,13 @@ export default function Groups({ segments }: FeatureProps) {
               setError('');
             }}
           />{' '}
-          Gunakan cloud
+          Sinkronkan kelompok
         </label>
       )}
       <p className="quiet-note">
         {cloud
-          ? 'Hanya anggota kelompok dapat membaca diskusi. Diperbarui setiap 8 detik.'
-          : 'Mode lokal: kode dan pesan hanya tersedia di browser ini. Masuk untuk menghubungkan anggota di perangkat lain.'}
+          ? 'Diskusi khusus anggota.'
+          : 'Tersimpan di perangkat. Masuk untuk terhubung dengan anggota lain.'}
       </p>
     </div>
   );

@@ -13,7 +13,7 @@ const config: NextConfig = {
           {
             key: 'Permissions-Policy',
             value:
-              'geolocation=(self), accelerometer=(self), gyroscope=(self), magnetometer=(self), camera=(), microphone=()',
+              'geolocation=(self), accelerometer=(self), gyroscope=(self), magnetometer=(self), camera=(), microphone=(self)',
           },
           { key: 'X-Frame-Options', value: 'DENY' },
         ],

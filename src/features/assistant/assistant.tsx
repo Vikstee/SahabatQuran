@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
-import { Bot, Search, Send } from 'lucide-react';
-import { ButtonLink, Card, ErrorMessage, Loading } from '@/components/ui';
+import { Search, Send, Plus, ArrowUpRight } from 'lucide-react';
+import { Art, ButtonLink, Card, ErrorMessage, Loading } from '@/components/ui';
 type Hit = { surah: number; ayah: number; name: string; arabic: string; translation: string };
 type Turn = { question: string; results: Hit[]; mode: string };
 export default function Assistant() {
@@ -30,21 +30,30 @@ export default function Assistant() {
     }
   }
   return (
-    <>
+    <section
+      className={`assistant-chat${turns.length ? ' has-conversation' : ''}`}
+      aria-label="Asisten ayat"
+    >
+      <div className="assistant-toolbar">
+        <span>ASISTEN AL-QUR’AN</span>
+        {!!turns.length && (
+          <button
+            className="text-link"
+            onClick={() => {
+              setTurns([]);
+              setError('');
+            }}
+            disabled={loading}
+          >
+            <Plus size={16} />
+            Percakapan baru
+          </button>
+        )}
+      </div>
       <div className="assistant-intro">
-        <span className="assistant-symbol">
-          <Bot size={30} />
-        </span>
-        <span className="eyebrow">ASISTEN AL-QUR’AN</span>
-        <h1>
-          Mulai dari
-          <br />
-          rasa ingin tahu.
-        </h1>
-        <p>
-          Temukan rujukan ayat melalui pencarian makna dengan bantuan AI EQuran.id. Teks hasil
-          selalu diambil dari korpus Al-Qur’an yang terverifikasi.
-        </p>
+        <Art name="ai-chat" className="assistant-symbol" />
+        <h1>Apa yang ingin kamu pelajari?</h1>
+        <p>Temukan ayat untuk hal yang sedang kamu pikirkan.</p>
       </div>
       {!turns.length && (
         <div className="assistant-suggestions">
@@ -55,8 +64,9 @@ export default function Assistant() {
             'Menuntut ilmu dengan rendah hati',
           ].map((q) => (
             <button key={q} onClick={() => void search(q)}>
-              <Search size={17} />
-              {q}
+              <Search size={16} />
+              <span>{q}</span>
+              <ArrowUpRight size={15} />
             </button>
           ))}
         </div>
@@ -64,11 +74,9 @@ export default function Assistant() {
       {turns.map((turn, i) => (
         <section className="assistant-turn" key={i}>
           <div className="assistant-question">{turn.question}</div>
-          <p className="quiet-note">
-            {turn.mode === 'semantic'
-              ? 'Rujukan melalui pencarian semantik EQuran.id.'
-              : 'Pencarian kata kunci · layanan semantik belum memberikan hasil yang dapat diverifikasi.'}
-          </p>
+          <span className="assistant-result-label">
+            {turn.mode === 'semantic' ? 'Rujukan ayat' : 'Hasil kata kunci'}
+          </span>
           {turn.results.length ? (
             turn.results.map((hit) => (
               <Card key={`${hit.surah}:${hit.ayah}`}>
@@ -86,10 +94,7 @@ export default function Assistant() {
             ))
           ) : (
             <Card>
-              <p>
-                Belum ada rujukan yang cocok. Coba tema atau kata yang lebih spesifik, misalnya
-                “sabar” atau “orang tua”.
-              </p>
+              <p>Belum ada ayat yang cocok. Coba tema yang lebih spesifik.</p>
             </Card>
           )}
         </section>
@@ -114,6 +119,13 @@ export default function Assistant() {
           maxLength={200}
           required
           placeholder="Tema apa yang ingin kamu pahami?"
+          rows={2}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+              event.preventDefault();
+              void search(query);
+            }
+          }}
         />
         <button
           className="button"
@@ -123,11 +135,7 @@ export default function Assistant() {
           <Send size={19} />
         </button>
       </form>
-      <p className="tiny-source">
-        Pertanyaan dikirim ke EQuran.id untuk pencarian makna. Asisten menampilkan rujukan dan tidak
-        menghasilkan fatwa atau jawaban agama baru. Baca konteks serta tafsir dan diskusikan
-        pertanyaan hukum dengan guru yang kompeten.
-      </p>
-    </>
+      <p className="assistant-source">Pencarian oleh EQuran.id · Baca ayat beserta tafsirnya.</p>
+    </section>
   );
 }

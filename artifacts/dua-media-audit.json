@@ -1,0 +1,372 @@
+[
+  {
+    "theme": "sleep",
+    "width": 1280,
+    "height": 880,
+    "fps": 24,
+    "duration": 8,
+    "frames": 192,
+    "motion": true,
+    "bytes": 204239
+  },
+  {
+    "theme": "wake",
+    "width": 1280,
+    "height": 880,
+    "fps": 24,
+    "duration": 8,
+    "frames": 192,
+    "motion": true,
+    "bytes": 200196
+  },
+  {
+    "theme": "wash",
+    "width": 1280,
+    "height": 880,
+    "fps": 24,
+    "duration": 8,
+    "frames": 192,
+    "motion": true,
+    "bytes": 52956
+  },
+  {
+    "theme": "clothes",
+    "width": 1280,
+    "height": 880,
+    "fps": 24,
+    "duration": 8,
+    "frames": 192,
+    "motion": true,
+    "bytes": 118825
+  },
+  {
+    "theme": "protection",
+    "width": 1280,
+    "height": 880,
+    "fps": 24,
+    "duration": 8,
+    "frames": 192,
+    "motion": true,
+    "bytes": 109545
+  },
+  {
+    "theme": "wind",
+    "width": 1280,
+    "height": 880,
+    "fps": 24,
+    "duration": 8,
+    "frames": 192,
+    "motion": true,
+    "bytes": 161761
+  },
+  {
+    "theme": "rain",
+    "width": 1280,
+    "height": 880,
+    "fps": 24,
+    "duration": 8,
+    "frames": 192,
+    "motion": true,
+    "bytes": 156962
+  },
+  {
+    "theme": "family",
+    "width": 1280,
+    "height": 880,
+    "fps": 24,
+    "duration": 8,
+    "frames": 192,
+    "motion": true,
+    "bytes": 101541
+  },
+  {
+    "theme": "healing",
+    "width": 1280,
+    "height": 880,
+    "fps": 24,
+    "duration": 8,
+    "frames": 192,
+    "motion": true,
+    "bytes": 104194
+  },
+  {
+    "theme": "memorial",
+    "width": 1280,
+    "height": 880,
+    "fps": 24,
+    "duration": 8,
+    "frames": 192,
+    "motion": true,
+    "bytes": 86936
+  },
+  {
+    "theme": "heart",
+    "width": 1280,
+    "height": 880,
+    "fps": 24,
+    "duration": 8,
+    "frames": 192,
+    "motion": true,
+    "bytes": 104878
+  },
+  {
+    "theme": "garden",
+    "width": 1280,
+    "height": 880,
+    "fps": 24,
+    "duration": 8,
+    "frames": 192,
+    "motion": true,
+    "bytes": 144607
+  },
+  {
+    "theme": "wealth",
+    "width": 1280,
+    "height": 880,
+    "fps": 24,
+    "duration": 8,
+    "frames": 192,
+    "motion": true,
+    "bytes": 63742
+  },
+  {
+    "theme": "travel",
+    "width": 1280,
+    "height": 880,
+    "fps": 24,
+    "duration": 8,
+    "frames": 192,
+    "motion": true,
+    "bytes": 168359
+  },
+  {
+    "theme": "market",
+    "width": 1280,
+    "height": 880,
+    "fps": 24,
+    "duration": 8,
+    "frames": 192,
+    "motion": true,
+    "bytes": 67007
+  },
+  {
+    "theme": "baby",
+    "width": 1280,
+    "height": 880,
+    "fps": 24,
+    "duration": 8,
+    "frames": 192,
+    "motion": true,
+    "bytes": 136392
+  },
+  {
+    "theme": "forgiveness",
+    "width": 1280,
+    "height": 880,
+    "fps": 24,
+    "duration": 8,
+    "frames": 192,
+    "motion": true,
+    "bytes": 106977
+  },
+  {
+    "theme": "learning",
+    "width": 1280,
+    "height": 880,
+    "fps": 24,
+    "duration": 8,
+    "frames": 192,
+    "motion": true,
+    "bytes": 85206
+  },
+  {
+    "theme": "mosque",
+    "width": 1280,
+    "height": 880,
+    "fps": 24,
+    "duration": 8,
+    "frames": 192,
+    "motion": true,
+    "bytes": 67566
+  },
+  {
+    "theme": "moon",
+    "width": 1280,
+    "height": 880,
+    "fps": 24,
+    "duration": 8,
+    "frames": 192,
+    "motion": true,
+    "bytes": 55683
+  },
+  {
+    "theme": "home",
+    "width": 1280,
+    "height": 880,
+    "fps": 24,
+    "duration": 8,
+    "frames": 192,
+    "motion": true,
+    "bytes": 92600
+  },
+  {
+    "theme": "food",
+    "width": 1280,
+    "height": 880,
+    "fps": 24,
+    "duration": 8,
+    "frames": 192,
+    "motion": true,
+    "bytes": 87373
+  },
+  {
+    "theme": "milk",
+    "width": 1280,
+    "height": 880,
+    "fps": 24,
+    "duration": 8,
+    "frames": 192,
+    "motion": true,
+    "bytes": 69568
+  },
+  {
+    "theme": "fasting",
+    "width": 1280,
+    "height": 880,
+    "fps": 24,
+    "duration": 8,
+    "frames": 192,
+    "motion": true,
+    "bytes": 81425
+  },
+  {
+    "theme": "night",
+    "width": 1280,
+    "height": 880,
+    "fps": 24,
+    "duration": 8,
+    "frames": 192,
+    "motion": true,
+    "bytes": 75941
+  },
+  {
+    "theme": "dhikr",
+    "width": 1280,
+    "height": 880,
+    "fps": 24,
+    "duration": 8,
+    "frames": 192,
+    "motion": true,
+    "bytes": 201150
+  },
+  {
+    "theme": "gathering",
+    "width": 1280,
+    "height": 880,
+    "fps": 24,
+    "duration": 8,
+    "frames": 192,
+    "motion": true,
+    "bytes": 115134
+  },
+  {
+    "theme": "justice",
+    "width": 1280,
+    "height": 880,
+    "fps": 24,
+    "duration": 8,
+    "frames": 192,
+    "motion": true,
+    "bytes": 68351
+  },
+  {
+    "theme": "bathroom",
+    "width": 1280,
+    "height": 880,
+    "fps": 24,
+    "duration": 8,
+    "frames": 192,
+    "motion": true,
+    "bytes": 112710
+  },
+  {
+    "theme": "undress",
+    "width": 1280,
+    "height": 880,
+    "fps": 24,
+    "duration": 8,
+    "frames": 192,
+    "motion": true,
+    "bytes": 118971
+  },
+  {
+    "theme": "farewell",
+    "width": 1280,
+    "height": 880,
+    "fps": 24,
+    "duration": 8,
+    "frames": 192,
+    "motion": true,
+    "bytes": 88705
+  },
+  {
+    "theme": "condolence",
+    "width": 1280,
+    "height": 880,
+    "fps": 24,
+    "duration": 8,
+    "frames": 192,
+    "motion": true,
+    "bytes": 51909
+  },
+  {
+    "theme": "burial",
+    "width": 1280,
+    "height": 880,
+    "fps": 24,
+    "duration": 8,
+    "frames": 192,
+    "motion": true,
+    "bytes": 101582
+  },
+  {
+    "theme": "sneeze",
+    "width": 1280,
+    "height": 880,
+    "fps": 24,
+    "duration": 8,
+    "frames": 192,
+    "motion": true,
+    "bytes": 80080
+  },
+  {
+    "theme": "prayer",
+    "width": 1280,
+    "height": 880,
+    "fps": 24,
+    "duration": 8,
+    "frames": 192,
+    "motion": true,
+    "bytes": 81172
+  },
+  {
+    "theme": "prostration",
+    "width": 1280,
+    "height": 880,
+    "fps": 24,
+    "duration": 8,
+    "frames": 192,
+    "motion": true,
+    "bytes": 104954
+  },
+  {
+    "theme": "livestock",
+    "width": 1280,
+    "height": 880,
+    "fps": 24,
+    "duration": 8,
+    "frames": 192,
+    "motion": true,
+    "bytes": 71082
+  }
+]

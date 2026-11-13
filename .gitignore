@@ -18,6 +18,10 @@ artifacts/vercel-upload.json
 artifacts/gesture-test-results/
 *.tsbuildinfo
 graphify-out/
+artifacts/preview/
+artifacts/reference/
+public/assets/dua-clips/
+public/assets/dua-clips-3d/
 .npm-cache/
 supabase/certs/*
 !supabase/certs/README.md

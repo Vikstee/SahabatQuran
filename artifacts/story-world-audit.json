@@ -1,0 +1,185 @@
+{
+  "checks": [
+    {
+      "juz": 1,
+      "name": "Taman Kisah Nabi Adam",
+      "scene": "adam",
+      "calls": 48
+    },
+    {
+      "juz": 2,
+      "name": "Peralihan Kiblat",
+      "scene": "qibla",
+      "calls": 54
+    },
+    {
+      "juz": 3,
+      "name": "Ruang Ibadah Maryam",
+      "scene": "maryam",
+      "calls": 55
+    },
+    {
+      "juz": 4,
+      "name": "Lereng Uhud",
+      "scene": "uhud",
+      "calls": 52
+    },
+    {
+      "juz": 5,
+      "name": "Pelataran Amanah",
+      "scene": "justice",
+      "calls": 51
+    },
+    {
+      "juz": 6,
+      "name": "Gerbang Bani Israil",
+      "scene": "gates",
+      "calls": 48
+    },
+    {
+      "juz": 7,
+      "name": "Hidangan Nabi Isa",
+      "scene": "table",
+      "calls": 55
+    },
+    {
+      "juz": 8,
+      "name": "Pasar Madyan",
+      "scene": "market",
+      "calls": 56
+    },
+    {
+      "juz": 9,
+      "name": "Gerbang Negeri Firaun",
+      "scene": "palace",
+      "calls": 44
+    },
+    {
+      "juz": 10,
+      "name": "Jejak Hijrah",
+      "scene": "hijrah",
+      "calls": 49
+    },
+    {
+      "juz": 11,
+      "name": "Kota Kaum Nabi Yunus",
+      "scene": "harbor",
+      "calls": 48
+    },
+    {
+      "juz": 12,
+      "name": "Bahtera Nabi Nuh",
+      "scene": "ark",
+      "calls": 49
+    },
+    {
+      "juz": 13,
+      "name": "Lumbung Nabi Yusuf",
+      "scene": "granary",
+      "calls": 52
+    },
+    {
+      "juz": 14,
+      "name": "Kebun Lebah",
+      "scene": "bees",
+      "calls": 75
+    },
+    {
+      "juz": 15,
+      "name": "Gua Ashabul Kahfi",
+      "scene": "cave",
+      "calls": 48
+    },
+    {
+      "juz": 16,
+      "name": "Lembah Tuwa",
+      "scene": "tuwa",
+      "calls": 47
+    },
+    {
+      "juz": 17,
+      "name": "Bengkel Zirah Nabi Dawud",
+      "scene": "forge",
+      "calls": 55
+    },
+    {
+      "juz": 18,
+      "name": "Pelataran Lentera",
+      "scene": "niche",
+      "calls": 50
+    },
+    {
+      "juz": 19,
+      "name": "Lembah Semut Nabi Sulaiman",
+      "scene": "ants",
+      "calls": 73
+    },
+    {
+      "juz": 20,
+      "name": "Sumur Madyan",
+      "scene": "well",
+      "calls": 50
+    },
+    {
+      "juz": 21,
+      "name": "Taman Nasihat Luqman",
+      "scene": "advice",
+      "calls": 55
+    },
+    {
+      "juz": 22,
+      "name": "Dua Kebun Negeri Saba",
+      "scene": "saba",
+      "calls": 49
+    },
+    {
+      "juz": 23,
+      "name": "Pesisir Nabi Yunus",
+      "scene": "whale",
+      "calls": 55
+    },
+    {
+      "juz": 24,
+      "name": "Tanah yang Kembali Hidup",
+      "scene": "rain",
+      "calls": 47
+    },
+    {
+      "juz": 25,
+      "name": "Kapal di Lautan",
+      "scene": "sea",
+      "calls": 44
+    },
+    {
+      "juz": 26,
+      "name": "Naungan Hudaibiyah",
+      "scene": "pledge",
+      "calls": 51
+    },
+    {
+      "juz": 27,
+      "name": "Pertemuan Dua Laut",
+      "scene": "pearls",
+      "calls": 53
+    },
+    {
+      "juz": 28,
+      "name": "Rumah Kaum Ansar",
+      "scene": "ansar",
+      "calls": 57
+    },
+    {
+      "juz": 29,
+      "name": "Langit Tanda Kebesaran",
+      "scene": "stars",
+      "calls": 50
+    },
+    {
+      "juz": 30,
+      "name": "Burung Ababil dan Pasukan Gajah",
+      "scene": "ababil",
+      "calls": 143
+    }
+  ],
+  "errors": []
+}

@@ -6,16 +6,20 @@ import './reference.css';
 import './globals.css';
 import '@/features/quran/quran.css';
 import '@/features/journey/journey.css';
+import '@/features/journey/khatam/khatam.css';
 import '@/features/prayer/prayer.css';
 import '@/features/prayer/prayer-atmosphere.css';
 import '@/features/prayer/prayer-experience.css';
 import '@/features/prayer/qibla.css';
+import '@/features/discover/doas.css';
+import '@/features/auth/auth.css';
+import '@/features/home/feature-library.css';
 export const metadata: Metadata = {
   title: 'Sahabat Qur’an',
   description: 'Baca Al-Qur’an, pahami maknanya, catat hikmah, dan jaga ritme ibadahmu.',
   applicationName: 'Sahabat Qur’an',
   appleWebApp: { capable: true, statusBarStyle: 'default', title: 'Sahabat Qur’an' },
-  icons: { icon: '/icon.svg', apple: '/apple-touch-icon.png' },
+  icons: { icon: '/icons/brand-32.png', apple: '/icons/brand-180.png' },
   manifest: '/manifest.webmanifest',
 };
 export const viewport: Viewport = {

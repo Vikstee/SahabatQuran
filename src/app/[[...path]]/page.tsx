@@ -6,6 +6,7 @@ export default async function Page({ params }: { params: Promise<{ path?: string
   if (
     ![
       'home',
+      'fitur',
       'quran',
       'tersimpan',
       'salat',

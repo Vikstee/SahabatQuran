@@ -7,3 +7,5 @@
 !/next.config.ts
 !/next-env.d.ts
 !/tsconfig.json
+/public/assets/dua-clips/
+/public/assets/dua-clips-3d/

@@ -70,10 +70,6 @@ export default function Onboarding({ segments }: FeatureProps) {
             </button>
           ))}
         </div>
-        <p className="quiet-note">
-          Target ini membantu menjaga ritme belajar. Aplikasi tidak mengirim pengingat belajar
-          otomatis saat ditutup.
-        </p>
         <button
           className="button"
           onClick={() => {

@@ -3,6 +3,9 @@ import dynamic from 'next/dynamic';
 import { Loading } from './ui';
 export type FeatureProps = { segments: string[]; feature: string };
 const Home = dynamic(() => import('@/features/home/home'), { loading: Loading });
+const FeatureLibrary = dynamic(() => import('@/features/home/feature-library'), {
+  loading: Loading,
+});
 const Quran = dynamic(() => import('@/features/quran/quran'), { loading: Loading });
 const Prayer = dynamic(() => import('@/features/prayer/prayer'), { loading: Loading });
 const Journey = dynamic(() => import('@/features/journey/journey'), { loading: Loading });
@@ -19,6 +22,7 @@ export function FeatureRouter(props: FeatureProps) {
   const Component = (
     {
       home: Home,
+      fitur: FeatureLibrary,
       quran: Quran,
       tersimpan: Quran,
       salat: Prayer,

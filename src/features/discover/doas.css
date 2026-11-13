@@ -1,0 +1,450 @@
+.dua-library,
+.dua-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.phone .dua-library-heading h1 {
+  font-size: clamp(30px, 4vw, 42px);
+  margin: 10px 0 0;
+}
+.dua-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: end;
+}
+.dua-filters .search-field {
+  margin: 0;
+}
+.dua-filters .web-field {
+  min-width: 0;
+  font-size: 11px;
+  gap: 8px;
+}
+.dua-filters select {
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.dua-result-count {
+  color: #506b5b;
+  font-size: 12px;
+}
+.dua-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.dua-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: #fff;
+  border: 1px solid #dbe4dd;
+  border-radius: 14px;
+  padding: 12px;
+  min-width: 0;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 118px;
+}
+.dua-card:hover {
+  border-color: #85a491;
+  box-shadow: 0 4px 16px #1c4c3510;
+}
+.dua-card-art {
+  width: 104px;
+  height: 88px;
+  border-radius: 9px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.dua-card-copy {
+  flex: 1;
+  min-width: 0;
+}
+.dua-card-copy strong {
+  font-size: 13px;
+  line-height: 1.6;
+  display: block;
+}
+.dua-card-copy small {
+  font-size: 10px;
+  line-height: 1.6;
+  color: #526b5d;
+  margin-top: 5px;
+  display: block;
+}
+.dua-card > svg {
+  flex-shrink: 0;
+  color: #56806b;
+}
+.dua-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  --dua-motion-state: paused;
+}
+.dua-art[data-animated='true'],
+.dua-card:hover .dua-art,
+.dua-card:focus-visible .dua-art {
+  --dua-motion-state: running;
+}
+.dua-media {
+  width: 100%;
+  max-width: 560px;
+  align-self: center;
+}
+.dua-scene {
+  margin: 0;
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  aspect-ratio: 16 / 11;
+  background: #eef1e9;
+  border: 1px solid #dce6dc;
+}
+.dua-scene .dua-art {
+  object-fit: cover;
+}
+.dua-clip,
+.dua-card-thumbnail {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.dua-clip {
+  object-fit: contain;
+}
+.phone .dua-detail-heading h1 {
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.35;
+  margin-top: 10px;
+}
+.dua-detail-heading .eyebrow {
+  font-size: 10px;
+  line-height: 1.7;
+}
+.dua-reading {
+  padding: clamp(20px, 4vw, 32px);
+  background: #fff;
+  border: 1px solid #dbe4dd;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.dua-reading-options {
+  display: flex;
+  justify-content: flex-end;
+  gap: 18px;
+  font-size: 11px;
+  color: #4a6855;
+}
+.dua-reading-options label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+}
+.phone .dua-reading > .arabic {
+  font-size: clamp(29px, 3.5vw, 39px);
+  line-height: 2.25;
+  color: #234e37;
+  margin: 0;
+}
+.dua-reading .verse-latin {
+  font-size: 13px;
+  color: #77602f;
+}
+.dua-translation {
+  font-size: 14px;
+  line-height: 1.9;
+}
+.dua-counter {
+  border: 1px solid #dbe4dd;
+  background: #fff;
+  padding: 20px;
+  border-radius: 16px;
+}
+.dua-counter > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.phone .dua-counter h2 {
+  font-size: 15px;
+}
+.dua-counter .text-link {
+  font-size: 11px;
+}
+.dua-counter-tap {
+  border: 0;
+  color: #174e37;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 140px;
+  margin-top: 12px;
+  background: #edf5ef;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.dua-counter-tap:active {
+  background: #d6e9dc;
+}
+.dua-count-number {
+  font-size: 46px;
+  font-weight: 650;
+  animation: dua-count 0.18s ease;
+}
+.dua-counter-tap > span {
+  font-size: 11px;
+}
+.dua-pagination {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.dua-pagination a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  font-size: 12px;
+}
+.dua-pagination a > svg {
+  flex-shrink: 0;
+}
+.dua-pagination a:last-child {
+  justify-content: flex-end;
+  text-align: right;
+}
+.dua-pagination small {
+  display: block;
+  font-size: 10px;
+  line-height: 1.6;
+  color: #526b5d;
+  margin-top: 5px;
+}
+.dua-cloud {
+  animation: dua-cloud 9s ease-in-out infinite alternate;
+}
+.dua-float {
+  animation: dua-float 4s ease-in-out infinite alternate;
+}
+.dua-bob {
+  animation: dua-float 3s ease-in-out infinite alternate;
+}
+.dua-breathe {
+  animation: dua-breathe 4s ease-in-out infinite alternate;
+}
+.dua-sway {
+  animation: dua-sway 5s ease-in-out infinite alternate;
+}
+.dua-twinkle {
+  animation: dua-twinkle 3s ease-in-out infinite alternate;
+}
+.dua-drip,
+.dua-rain {
+  animation: dua-rain 1.5s ease-in-out infinite;
+}
+.dua-steam {
+  animation: dua-steam 3s ease-in-out infinite;
+}
+.dua-road {
+  animation: dua-road 1.8s linear infinite;
+}
+.dua-ripple {
+  animation: dua-twinkle 2s ease-in-out infinite alternate;
+}
+.dua-art .dua-cloud,
+.dua-art .dua-float,
+.dua-art .dua-bob,
+.dua-art .dua-breathe,
+.dua-art .dua-sway,
+.dua-art .dua-twinkle,
+.dua-art .dua-drip,
+.dua-art .dua-rain,
+.dua-art .dua-steam,
+.dua-art .dua-road,
+.dua-art .dua-ripple {
+  animation-play-state: var(--dua-motion-state);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes dua-cloud {
+  to {
+    transform: translateX(10px);
+  }
+}
+@keyframes dua-float {
+  to {
+    transform: translateY(-5px);
+  }
+}
+@keyframes dua-breathe {
+  to {
+    transform: scale(1.025);
+  }
+}
+@keyframes dua-sway {
+  from {
+    transform: rotate(-2deg);
+  }
+  to {
+    transform: rotate(2deg);
+  }
+}
+@keyframes dua-twinkle {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes dua-rain {
+  from {
+    transform: translateY(-3px);
+    opacity: 0.4;
+  }
+  to {
+    transform: translateY(9px);
+    opacity: 1;
+  }
+}
+@keyframes dua-steam {
+  to {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+}
+@keyframes dua-road {
+  to {
+    transform: translateX(-20px);
+  }
+}
+@keyframes dua-count {
+  from {
+    transform: scale(0.92);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+.dua-person-head {
+  animation: dua-person-head 4s ease-in-out infinite;
+}
+.dua-person-blink {
+  animation: dua-blink 4s linear infinite;
+}
+.dua-praying-arms {
+  animation: dua-pray 4s ease-in-out infinite;
+}
+.dua-eating-arm {
+  animation: dua-eat 2s ease-in-out infinite;
+}
+.dua-washing-arms {
+  animation: dua-wash 1.5s ease-in-out infinite alternate;
+}
+.dua-person-breathe,
+.dua-sleep-breath {
+  animation: dua-breathe 3s ease-in-out infinite alternate;
+}
+.dua-sleep-head,
+.dua-reading-arm {
+  animation: dua-person-head 4s ease-in-out infinite;
+}
+.dua-art [class^='dua-person'],
+.dua-art .dua-praying-arms,
+.dua-art .dua-eating-arm,
+.dua-art .dua-washing-arms,
+.dua-art .dua-sleep-breath,
+.dua-art .dua-sleep-head,
+.dua-art .dua-reading-arm {
+  animation-play-state: var(--dua-motion-state);
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+@keyframes dua-person-head {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(4deg) translateY(2px);
+  }
+}
+@keyframes dua-blink {
+  0%,
+  43%,
+  49%,
+  100% {
+    transform: scaleY(1);
+  }
+  46% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes dua-pray {
+  0%,
+  100% {
+    transform: translateY(1px);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+@keyframes dua-eat {
+  0%,
+  100% {
+    transform: rotate(20deg);
+  }
+  50% {
+    transform: rotate(-15deg) translateY(-3px);
+  }
+}
+@keyframes dua-wash {
+  to {
+    transform: translateX(9px) translateY(-3px);
+  }
+}
+@media (max-width: 1000px) {
+  .dua-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 500px) {
+  .dua-filters {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .dua-card {
+    gap: 12px;
+    padding: 10px;
+  }
+  .dua-card-art {
+    width: 92px;
+    height: 84px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dua-art *,
+  .dua-count-number {
+    animation: none !important;
+  }
+  .dua-card,
+  .dua-counter-tap {
+    transition: none;
+  }
+}

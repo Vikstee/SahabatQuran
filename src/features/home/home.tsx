@@ -1,18 +1,24 @@
 'use client';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, ChevronRight, Play, BookOpen } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ChevronRight, BookOpen } from 'lucide-react';
 import { useApp } from '@/components/app-provider';
 import { Art, Photo, SectionHeading } from '@/components/ui';
+import { AllFeaturesIcon, FeatureIcon } from '@/components/feature-icon';
+import { appFeatures, defaultHomeFeatures } from '@/lib/features';
 import { useNow } from '@/features/prayer/use-now';
 import { PrayerWidget } from '@/features/prayer/prayer-widget';
 import { dayCycle } from '@/features/prayer/day-cycle';
+import HomeDaylight from './daylight';
+import { resumeReading } from '@/features/journey/khatam/reading-checks';
 export default function Home() {
   const { data } = useApp();
   const now = useNow();
   const sky = dayCycle(data.location, now);
+  const last = resumeReading(data);
   return (
     <>
       <section className="home-masthead" data-phase={sky.phase}>
+        {sky.phase !== 'night' && <HomeDaylight />}
         <div className="fresh-greeting">
           <div>
             <p>Assalamu’alaikum,</p>
@@ -30,20 +36,37 @@ export default function Home() {
       </section>
       <section className="service-dock" aria-label="Akses cepat">
         <div className="quick-grid">
-          {[
-            ['/quran', 'book', 'Al-Qur’an'],
-            ['/salat', 'clock', 'Salat'],
-            ['/kiblat', 'compass', 'Kiblat'],
-            ['/tersimpan', 'bookmark', 'Tersimpan'],
-          ].map(([href, art, label]) => (
-            <Link prefetch={false} className="quick-action" key={href} href={href}>
-              <Art name={art} />
-              <span>{label}</span>
-            </Link>
-          ))}
+          {(data.homeFeatures ?? defaultHomeFeatures)
+            .map((id) => appFeatures.find((feature) => feature.id === id)!)
+            .map((feature) => (
+              <Link prefetch={false} className="quick-action" key={feature.id} href={feature.href}>
+                <FeatureIcon name={feature.art} />
+                <span>{feature.label}</span>
+              </Link>
+            ))}
+          <Link prefetch={false} className="quick-action" href="/fitur">
+            <AllFeaturesIcon />
+            <span>Lihat semua</span>
+          </Link>
         </div>
       </section>
       <section className="home-discovery">
+        {last && (
+          <Link
+            prefetch={false}
+            className="khatam-reader-link"
+            href={`/quran/${last.surah}?ayat=${last.ayah}&khatam=1`}
+          >
+            <Art name="book" />
+            <span>
+              Lanjutkan bacaan
+              <small>
+                {last.name} · ayat {last.ayah}
+              </small>
+            </span>
+            <ArrowRight size={17} />
+          </Link>
+        )}
         <SectionHeading title="Pilih perjalananmu" href="/perjalanan" label="Jelajahi" />
         <div className="poster-rail" aria-label="Perjalanan pilihan" tabIndex={0}>
           {[
@@ -82,9 +105,7 @@ export default function Home() {
       <section className="home-discovery">
         <SectionHeading title="Kajian untuk hati" href="/kajian" />
         <Link prefetch={false} className="community-line" href="/kajian">
-          <span className="row-icon">
-            <Play size={23} />
-          </span>
+          <Art name="learning-video" />
           <div>
             <strong>Belajar dari sumber tepercaya</strong>
             <small>Tafsir, ilmu, dan hikmah · LPMQ Kemenag</small>

@@ -113,7 +113,7 @@ export function ReminderSettings({
         </div>
         <p className="reminder-note">
           {settings.prayers.length
-            ? `Terpilih: ${settings.prayers.map(prayerLabel).join(', ')}.`
+            ? `Terpilih: ${settings.prayers.map((name) => prayerLabel(name, date, data.location.timezone)).join(', ')}.`
             : 'Belum ada waktu dipilih.'}{' '}
           Tekan ikon suara pada jadwal untuk mengubah pilihan. Ikon durasi membuka nada dan lama
           dering.

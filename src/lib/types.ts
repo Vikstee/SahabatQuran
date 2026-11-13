@@ -45,6 +45,49 @@ export type PracticeRecord = {
   total: number;
   completedAt: string;
 };
+export type KhatamCursor = { verse: number; part: number };
+export type KhatamSession = {
+  id: string;
+  at: string;
+  source: 'reader' | 'manual' | 'voice';
+  verses: number[];
+  activeSeconds: number;
+};
+export type KhatamCycle = {
+  id: string;
+  startedAt: string;
+  targetDate: string | null;
+  completedAt: string | null;
+  cursor: KhatamCursor;
+  sessions: KhatamSession[];
+  visited: number[];
+};
+export type KhatamDraft = {
+  id: string;
+  cycleId: string;
+  startedAt: string;
+  activeSeconds: number;
+  paused: boolean;
+  method?: 'manual' | 'voice';
+  detected: number[];
+  parts: Record<string, number[]>;
+};
+export type ReadingTarget = {
+  id: string;
+  cycleId: string;
+  kind: 'surahs' | 'juz' | 'verses';
+  from: number;
+  to: number;
+  label: string;
+  announcedAt: string | null;
+};
+export type KhatamData = {
+  version: 1;
+  activeId: string;
+  cycles: KhatamCycle[];
+  draft: KhatamDraft | null;
+  readingTarget?: ReadingTarget | null;
+};
 export type PrayerReminderSettings = {
   enabled: boolean;
   prayers: PrayerAlertName[];
@@ -88,4 +131,6 @@ export type AppData = {
   readingHistory?: ReadingRecord[];
   memorized?: MemorizedVerse[];
   practiceHistory?: PracticeRecord[];
+  khatam?: KhatamData;
+  homeFeatures?: string[];
 };

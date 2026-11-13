@@ -1,0 +1,77 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { freshData, validData } from '../src/lib/data';
+import {
+  beginCycle,
+  beginDraft,
+  activeCycle,
+  coverage,
+} from '../src/features/journey/khatam/progress';
+import {
+  markRead,
+  resetReading,
+  resumeReading,
+} from '../src/features/journey/khatam/reading-checks';
+import { voiceMatches, arabicWords } from '../src/features/journey/khatam/voice-matching';
+
+test('manual and voice checks persist in a single session, preserve gaps, and can be undone or reset', () => {
+  let data = beginDraft(beginCycle(freshData(), null, 'cycle'), 'reading');
+  data = markRead(data, 1, true, 'reading', 'manual');
+  data = markRead(data, 3, true, 'reading', 'voice');
+  assert.deepEqual([...coverage(activeCycle(data))], [1, 3]);
+  assert.equal(activeCycle(data)!.sessions.length, 1);
+  data = markRead(data, 3, true, 'reading', 'voice');
+  assert.equal(coverage(activeCycle(data)).size, 2);
+  data.khatam!.draft!.parts['3'] = [0];
+  data = markRead(data, 3, false, 'reading', 'manual');
+  assert.equal(data.khatam!.draft!.parts['3'], undefined);
+  assert.deepEqual([...coverage(activeCycle(data))], [1]);
+  assert.equal(validData(data), true);
+  data = resetReading(data);
+  assert.equal(coverage(activeCycle(data)).size, 0);
+  assert.equal(data.khatam!.draft, null);
+  assert.equal(validData(data), true);
+});
+test('Arabic matching tolerates diacritics, letter variants, small typos and missing words without accepting unrelated speech', () => {
+  assert.deepEqual(arabicWords('ٱلْحَمْدُ لِلَّهِ'), ['الحمد', 'لله']);
+  assert.equal(
+    voiceMatches('بسم الله الرحمان الرحيم', 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ'),
+    true,
+  );
+  assert.equal(voiceMatches('الحمد لله رب العلمين', 'الحمد لله رب العالمين'), true);
+  assert.equal(voiceMatches('اهدنا الصراط المستقيم', 'اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ'), true);
+  assert.equal(voiceMatches('رحلة جميلة في المدينة', 'الحمد لله رب العالمين'), false);
+  assert.equal(voiceMatches('الله', 'بسم الله الرحمن الرحيم'), false);
+  assert.equal(voiceMatches('hello world', 'الحمد لله'), false);
+});
+
+test('resume advances checked verses across surahs, preserves unread history and returns to gaps at Quran end', () => {
+  let data = beginCycle(freshData(), null, 'resume');
+  data.lastRead = { surah: 1, ayah: 7, name: 'Al-Fatihah' };
+  assert.equal(resumeReading(data)?.ayah, 7);
+  data = markRead(data, 7, true, 'session', 'manual');
+  assert.deepEqual(resumeReading(data), { surah: 2, ayah: 1, name: 'Al-Baqarah' });
+  data = markRead(data, 8, true, 'session', 'voice');
+  assert.equal(resumeReading(data)?.ayah, 2);
+  data = markRead(data, 6236, true, 'session', 'manual');
+  assert.deepEqual(resumeReading(data), { surah: 1, ayah: 1, name: 'Al-Fatihah' });
+  data.khatam!.cycles[0].sessions[0].verses = Array.from({ length: 6236 }, (_, i) => i + 1);
+  data.khatam!.cycles[0].completedAt = new Date().toISOString();
+  assert.equal(resumeReading(data), null);
+  const ordinary = freshData();
+  ordinary.lastRead = { surah: 1, ayah: 7, name: 'Al-Fatihah' };
+  assert.deepEqual(resumeReading(ordinary), ordinary.lastRead);
+});
+
+test('voice accepts partial phrases and substantial recognition typos while rejecting isolated and unrelated words', () => {
+  assert.equal(voiceMatches('اهدنا الصرات', 'اهدنا الصراط المستقيم'), true);
+  assert.equal(
+    voiceMatches(
+      'صراط الذين انعمت المغضوب الضالين',
+      'صراط الذين أنعمت عليهم غير المغضوب عليهم ولا الضالين',
+    ),
+    true,
+  );
+  assert.equal(voiceMatches('بسم الله', 'بسم الله الرحمن الرحيم'), false);
+  assert.equal(voiceMatches('رحلة جميلة في المدينة', 'إياك نعبد وإياك نستعين'), false);
+});

@@ -1,0 +1,15 @@
+Jejak Khatam - visual references
+
+public/assets/khatam/uhud-panorama.jpg
+Title: Mount Uhud Panorama
+Photographer: Ahmed Abdulbasit (Pakistan), Wikimedia Commons user Ironman322
+Original photo date: 6 January 2019
+Source: https://commons.wikimedia.org/wiki/File:Mount_Uhud_Panorama.jpg
+License: Creative Commons Attribution-ShareAlike 4.0 International
+License URL: https://creativecommons.org/licenses/by-sa/4.0/
+Changes: downloaded the Wikimedia-generated 960px thumbnail; no crop or additional edit.
+This license covers this image, not the application source code.
+
+Videos and articles are linked to their original publishers. No video files or article
+images are copied. The 3D environments are original illustrative models and are not
+claimed to reproduce an archaeological site or a historical event exactly.

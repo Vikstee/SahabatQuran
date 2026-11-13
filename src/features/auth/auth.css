@@ -1,0 +1,214 @@
+.auth-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid #dce5db;
+  border-radius: 20px;
+  background: #fffcf6;
+  max-width: 1080px;
+  width: 100%;
+  margin: 0 auto;
+}
+.auth-visual {
+  display: grid;
+  align-items: center;
+  padding: 48px 32px;
+  background: #154d3c;
+  position: relative;
+}
+.auth-visual::before,
+.auth-visual::after {
+  content: '';
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  border: 1px solid #d6bb7133;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.auth-visual::before {
+  left: -42px;
+  top: 35%;
+}
+.auth-visual::after {
+  right: -42px;
+  bottom: 20%;
+}
+.auth-arch {
+  min-height: 440px;
+  border-radius: 50% 50% 10px 10px / 36% 36% 10px 10px;
+  background: #efe9d7;
+  padding: 90px 24px 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 36px;
+  text-align: center;
+  box-shadow:
+    0 0 0 8px #154d3c,
+    0 0 0 9px #d6bb7180;
+}
+.auth-arch .brand-symbol {
+  width: 150px;
+  height: 140px;
+}
+.auth-basmala {
+  font-family: 'Amiri Quran', serif;
+  font-size: 23px;
+  color: #4b6745;
+}
+.auth-arch p {
+  color: #315642;
+  font-family: Georgia, serif;
+  font-size: 25px;
+  line-height: 1.6;
+}
+.auth-panel {
+  padding: clamp(28px, 4vw, 48px);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+}
+.auth-panel > .brand-wordmark {
+  width: 180px;
+  height: auto;
+  align-self: flex-start;
+  margin-bottom: 8px;
+}
+.auth-heading .eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+}
+.phone .auth-heading h1 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(30px, 3vw, 40px);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.17;
+  margin: 12px 0;
+}
+.auth-heading .muted {
+  font-size: 12px;
+  line-height: 1.8;
+  color: #526b59;
+}
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid #dce3d8;
+}
+.auth-tabs button {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  padding: 13px;
+  color: #5b6b5b;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.auth-tabs button[aria-pressed='true'] {
+  border-bottom-color: #236c4b;
+  color: #1d5a3e;
+  font-weight: 650;
+}
+.auth-panel .web-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.auth-panel .web-field {
+  position: relative;
+  font-size: 12px;
+  gap: 8px;
+}
+.phone .auth-panel input {
+  border: 1px solid #cdd9cb;
+  box-shadow: none;
+  border-radius: 9px;
+  background: #fff;
+  min-height: 48px;
+  font-size: 14px;
+  padding: 12px 14px;
+}
+.auth-panel input[autocomplete$='password'] {
+  padding-right: 48px;
+}
+.auth-password-toggle {
+  position: absolute;
+  right: 3px;
+  top: 25px;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: #526b59;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.auth-panel .button {
+  border-radius: 9px;
+  min-height: 48px;
+  font-size: 13px;
+  box-shadow: none;
+}
+.auth-panel .web-form > .button {
+  display: flex;
+  justify-content: space-between;
+  background: #14543d;
+}
+.auth-panel .auth-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 12px;
+}
+.auth-panel .auth-options .text-link {
+  font-size: 11px;
+  min-height: 36px;
+}
+.auth-panel .local-label {
+  font-size: 10px;
+  text-align: center;
+  color: #566b57;
+}
+@media (max-width: 1050px) {
+  .auth-layout {
+    grid-template-columns: 1fr;
+    max-width: 520px;
+    background: transparent;
+    border: 0;
+  }
+  .auth-visual {
+    display: none;
+  }
+  .auth-panel {
+    padding: 54px 28px 28px;
+    border-radius: 180px 180px 18px 18px / 85px 85px 18px 18px;
+    background: #fffcf6;
+    border: 1px solid #dedfcf;
+  }
+  .auth-panel > .brand-wordmark {
+    align-self: center;
+    width: 185px;
+  }
+  .auth-heading {
+    text-align: center;
+  }
+  .auth-panel .auth-heading h1 {
+    font-size: 32px;
+  }
+}
+@media (max-width: 360px) {
+  .auth-panel {
+    padding: 42px 20px 24px;
+  }
+  .auth-panel .auth-heading h1 {
+    font-size: 29px;
+  }
+}

@@ -6,8 +6,45 @@ import {
   prayerCalendar,
   withImsak,
   prayerSound,
+  prayerLabel,
+  nextPrayerAgenda,
 } from '../src/features/prayer/reminders';
 import type { PrayerReminderSettings } from '../src/lib/types';
+
+test('next agenda is anchored to now, rather than the browsed future date', () => {
+  for (const place of [cities[0], cities[5], cities[7]]) {
+    const now = new Date('2026-11-10T16:54:00Z');
+    const agenda = nextPrayerAgenda(place, now)!;
+    assert.ok(+agenda.time > +now);
+    const future = withImsak(prayerSchedule(place, now, 3));
+    assert.equal(
+      future.some((p) => +p.time === +agenda.time && p.name === agenda.name),
+      false,
+    );
+    const after = nextPrayerAgenda(place, agenda.time)!;
+    assert.ok(+after.time > +agenda.time);
+  }
+});
+
+test('Friday labels follow the selected timezone and calendar exports avoid duplicated Salat', () => {
+  const boundary = new Date('2026-11-12T16:30:00Z');
+  assert.equal(prayerLabel('Zuhur', boundary, 'Asia/Jayapura'), 'Salat Jumat');
+  assert.equal(prayerLabel('Zuhur', boundary, 'Asia/Jakarta'), 'Zuhur');
+  assert.equal(
+    prayerLabel('Zuhur', new Date('2026-11-13T05:00:00Z'), 'Asia/Jakarta'),
+    'Salat Jumat',
+  );
+  assert.equal(prayerLabel('Zuhur', new Date('2026-11-14T05:00:00Z'), 'Asia/Jakarta'), 'Zuhur');
+  const calendar = prayerCalendar(
+    cities[0],
+    new Date('2026-11-13T00:00:00Z'),
+    1,
+    { enabled: false, prayers: [], minutesBefore: 0 },
+    false,
+  );
+  assert.ok(calendar.includes('SUMMARY:Salat Jumat'));
+  assert.ok(!calendar.includes('Salat Salat'));
+});
 
 test('recorded azan has its own actual-time trigger after an advance reminder', () => {
   const now = new Date('2026-11-10T00:00:00Z'),
