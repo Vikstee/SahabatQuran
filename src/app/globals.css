@@ -1031,7 +1031,9 @@ img {
   transition: width 1s linear;
 }
 .prayer-sun {
-  transition: transform 1s linear;
+  offset-anchor: 0px 0px;
+  offset-rotate: 0deg;
+  transition: offset-distance 1s linear;
 }
 .prayer-curve {
   display: flex;
@@ -1043,12 +1045,19 @@ img {
   height: auto;
 }
 .curve-labels {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 4px;
+  overflow: hidden;
   text-align: center;
   font-size: 9px;
   color: #9a9da7;
+}
+.curve-labels-track {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  width: 120%;
+  transition: transform 1s ease-in-out;
+}
+.prayer-widget[data-curve='night'] .curve-labels-track {
+  transform: translateX(calc(-100% / 6));
 }
 .curve-labels time {
   font-size: 9px;

@@ -123,94 +123,123 @@ test('night animation keeps moving after Isya, crosses midnight and returns to d
   await expect(widget).toHaveAttribute('data-body', 'moon');
 });
 
-test('the moon timeline runs from Magrib through Isya to the following Subuh at the right', async ({
+test('one arc continues through Magrib and Isya and only resets to the sun at Subuh', async ({
   page,
 }) => {
   const today = prayerSchedule(cities[0], new Date('2026-11-13T03:00:00Z'));
   const following = prayerSchedule(cities[0], today[4].time, 1);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.clock.setFixedTime(new Date(+today[4].time + 60000));
+  await page.clock.setFixedTime(new Date(+today[0].time + 1000));
   await page.goto('/');
   const widget = page.locator('.prayer-widget');
-  const labels = widget.locator('.curve-labels > div');
+  const labels = widget.locator('.curve-labels-track > div[aria-hidden="false"]');
   const marker = widget.locator('.prayer-sun');
-  await expect(widget).toHaveAttribute('data-curve', 'day');
-  await expect(widget).toHaveAttribute('data-body', 'moon');
-  await expect(labels.locator('span')).toHaveText(['Subuh', 'Jumat', 'Asar', 'Magrib', 'Isya']);
-  await expect
-    .poll(() => marker.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41))
-    .toBeGreaterThan(300);
-  let previousX = -Infinity;
+  const originalMarker = await marker.elementHandle();
+  const arc = await widget.locator('.prayer-arc').elementHandle();
+  let previous = -1;
   for (const at of [
-    new Date(+today[5].time + 60000),
+    new Date(+today[0].time + 1000),
+    new Date(+today[4].time - 1000),
+    new Date(+today[4].time + 1000),
+    new Date(+today[5].time - 1000),
+    new Date(+today[5].time + 1000),
     new Date(+today[5].time + 3600000),
     new Date('2026-11-13T16:59:00Z'),
     new Date('2026-11-13T17:01:00Z'),
-    new Date(+following[0].time - 60000),
+    new Date(+following[0].time - 1000),
   ]) {
     await page.clock.setFixedTime(at);
-    await expect(widget).toHaveAttribute('data-body', 'moon');
-    await expect(widget).toHaveAttribute('data-curve', 'night');
-    await expect(labels.locator('span')).toHaveText(['Magrib', 'Isya', 'Subuh']);
-    await expect(labels.last().locator('time')).toHaveAttribute(
+    await expect(widget.locator('.prayer-widget-top time')).toHaveAttribute(
       'datetime',
-      following[0].time.toISOString(),
+      at.toISOString(),
     );
-    await expect(labels.last().locator('time')).toHaveText(
-      clockTime(following[0].time, cities[0].timezone),
+    const night = at >= today[5].time;
+    await expect(widget).toHaveAttribute('data-body', at < today[4].time ? 'sun' : 'moon');
+    await expect(widget).toHaveAttribute('data-curve', night ? 'night' : 'day');
+    await expect(labels.locator('span')).toHaveText(
+      night
+        ? ['Jumat', 'Asar', 'Magrib', 'Isya', 'Subuh']
+        : ['Subuh', 'Jumat', 'Asar', 'Magrib', 'Isya'],
     );
-    await expect(widget.locator('.curve-labels .upcoming span')).toHaveText('Subuh');
-    await expect
-      .poll(() => marker.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41))
-      .toBeGreaterThan(previousX + 0.1);
-    previousX = await marker.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
+    await expect(widget.locator('.prayer-arc')).toHaveCount(1);
+    expect(await originalMarker!.evaluate((el) => el.isConnected)).toBe(true);
+    const geometry = await marker.evaluate((el) => {
+      const path = el.parentElement!.querySelector<SVGPathElement>('.prayer-arc')!;
+      const progress = parseFloat(getComputedStyle(el).offsetDistance) / 100;
+      const expected = path
+        .getPointAtLength(path.getTotalLength() * progress)
+        .matrixTransform(path.getScreenCTM()!);
+      const actual = new DOMPoint(0, 0).matrixTransform((el as SVGGElement).getScreenCTM()!);
+      return { progress, error: Math.hypot(expected.x - actual.x, expected.y - actual.y) };
+    });
+    expect(geometry.error).toBeLessThan(1);
+    expect(geometry.progress).toBeGreaterThan(previous);
+    previous = geometry.progress;
+    if (night) {
+      await expect(labels.last().locator('time')).toHaveAttribute(
+        'datetime',
+        following[0].time.toISOString(),
+      );
+      await expect(labels.last().locator('time')).toHaveText(
+        clockTime(following[0].time, cities[0].timezone),
+      );
+      await expect(widget.locator('.curve-labels .upcoming span')).toHaveText('Subuh');
+    }
   }
-  expect(previousX).toBeGreaterThan(330);
+  expect(previous).toBeGreaterThan(0.999);
   if (test.info().project.name === 'edge')
-    await page.screenshot({ path: 'artifacts/preview/home-night-timeline.png' });
-  await page.clock.setFixedTime(new Date(+following[1].time + 1000));
+    await page.screenshot({ path: 'artifacts/preview/home-single-arc-night.png' });
+  await page.clock.setFixedTime(following[0].time);
+  await expect(widget.locator('.prayer-widget-top time')).toHaveAttribute(
+    'datetime',
+    following[0].time.toISOString(),
+  );
   await expect(widget).toHaveAttribute('data-body', 'sun');
+  await expect(marker).toHaveCSS('offset-distance', '0%');
+  expect(await originalMarker!.evaluate((el) => el.isConnected)).toBe(false);
+  expect(await arc!.evaluate((el) => el.isConnected)).toBe(true);
   await expect(labels.locator('span')).toHaveText(['Subuh', 'Zuhur', 'Asar', 'Magrib', 'Isya']);
 });
 
-test('the daily sun curve keeps all five prayers until Isya and then opens the next night', async ({
+test('Isya slides the prayer labels smoothly while the moon continues on the same arc', async ({
   page,
 }) => {
   const schedule = prayerSchedule(cities[0], new Date('2026-11-13T03:00:00Z'));
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.clock.setFixedTime(new Date(+schedule[0].time + 1000));
+  await page.clock.setFixedTime(new Date(+schedule[5].time - 1000));
   await page.goto('/salat');
   const widget = page.locator('.prayer-widget');
-  const labels = widget.locator('.curve-labels > div');
+  const labels = widget.locator('.curve-labels-track > div[aria-hidden="false"]');
+  const track = widget.locator('.curve-labels-track');
   const marker = widget.locator('.prayer-sun');
-  let previousX = -Infinity;
-  for (const at of [
-    new Date(+schedule[0].time + 1000),
-    new Date(+schedule[1].time + 1000),
-    new Date(+schedule[2].time + 1000),
-    new Date(+schedule[3].time + 1000),
-    new Date(+schedule[4].time + 1000),
-    new Date(+schedule[5].time - 1000),
-  ]) {
-    await page.clock.setFixedTime(at);
-    await expect(widget).toHaveAttribute('data-curve', 'day');
-    await expect(labels.locator('span')).toHaveText(['Subuh', 'Jumat', 'Asar', 'Magrib', 'Isya']);
-    await expect(labels.last().locator('time')).toHaveAttribute(
-      'datetime',
-      schedule[5].time.toISOString(),
-    );
-    await expect
-      .poll(() => marker.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41))
-      .toBeGreaterThan(previousX + 0.1);
-    previousX = await marker.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
-  }
   await expect(widget).toHaveAttribute('data-body', 'moon');
-  expect(previousX).toBeGreaterThan(330);
-  if (test.info().project.name === 'edge')
-    await page.screenshot({ path: 'artifacts/preview/prayer-dusk-until-isya.png' });
+  await expect(labels.locator('span')).toHaveText(['Subuh', 'Jumat', 'Asar', 'Magrib', 'Isya']);
+  const before = await marker.evaluate((el) => parseFloat(getComputedStyle(el).offsetDistance));
   await page.clock.setFixedTime(new Date(+schedule[5].time + 1000));
   await expect(widget).toHaveAttribute('data-curve', 'night');
-  await expect(labels.locator('span')).toHaveText(['Magrib', 'Isya', 'Subuh']);
+  const frames = await track.evaluate(async (el) => {
+    const marker = el.closest('.prayer-widget')!.querySelector('.prayer-sun')!;
+    const frames: { x: number; progress: number }[] = [];
+    const started = performance.now();
+    while (performance.now() - started < 1150) {
+      await new Promise(requestAnimationFrame);
+      frames.push({
+        x: new DOMMatrix(getComputedStyle(el).transform).m41,
+        progress: parseFloat(getComputedStyle(marker).offsetDistance),
+      });
+    }
+    return frames;
+  });
+  expect(new Set(frames.map((frame) => Math.round(frame.x))).size).toBeGreaterThan(3);
+  for (let i = 1; i < frames.length; i++)
+    expect(frames[i].x).toBeLessThanOrEqual(frames[i - 1].x + 0.1);
+  expect(frames.every((frame) => frame.progress >= before - 0.001)).toBe(true);
+  const width = (await widget.locator('.curve-labels').boundingBox())!.width;
+  expect(frames.at(-1)!.x).toBeCloseTo(-width / 5, 0);
+  await expect(labels.locator('span')).toHaveText(['Jumat', 'Asar', 'Magrib', 'Isya', 'Subuh']);
+  if (test.info().project.name === 'edge')
+    await page.screenshot({ path: 'artifacts/preview/prayer-single-arc-slide.png' });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(track).toHaveCSS('transition-duration', '0s');
 });
 
 test('3D qibla supports manual controls, permission-based orientation and denial without using a camera', async ({

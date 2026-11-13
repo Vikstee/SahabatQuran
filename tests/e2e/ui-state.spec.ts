@@ -47,7 +47,7 @@ test('daylight changes the card illustration and home atmosphere without changin
   const times = prayerSchedule(cities[0], new Date('2026-11-13T03:00:00Z'));
   const samples = [
     { phase: 'night', at: new Date(+times[5].time + 3600000), body: 'moon' },
-    { phase: 'dawn', at: new Date((+times[0].time + +times[1].time) / 2), body: 'moon' },
+    { phase: 'dawn', at: new Date((+times[0].time + +times[1].time) / 2), body: 'sun' },
     { phase: 'morning', at: new Date((+times[1].time + +times[2].time) / 2), body: 'sun' },
     { phase: 'day', at: new Date((+times[2].time + +times[3].time) / 2), body: 'sun' },
     { phase: 'afternoon', at: new Date((+times[3].time + +times[4].time) / 2), body: 'sun' },
@@ -87,7 +87,7 @@ test('daylight changes the card illustration and home atmosphere without changin
     );
     await expect(card.locator('.lunar-preview .day-sun')).toHaveCount(body === 'sun' ? 1 : 0);
     await expect(masthead.locator('.home-daylight')).toHaveCount(phase === 'night' ? 0 : 1);
-    if (body === 'sun') {
+    if (['morning', 'day', 'afternoon'].includes(phase)) {
       await expect(masthead.locator('.home-daylight')).toHaveCSS('pointer-events', 'none');
       await expectAlignedSun();
     } else if (phase !== 'night') {

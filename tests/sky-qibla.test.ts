@@ -9,14 +9,16 @@ import {
   normalizeHeading,
 } from '../src/features/prayer/qibla-heading';
 
-test('sun and moon follow the local sunrise/sunset interval and continue moving after Isya', () => {
+test('the illustrated sun starts at Subuh, becomes the moon at Magrib and continues after Isya', () => {
   for (const place of [cities[0], cities[5], cities[7]]) {
     const schedule = prayerSchedule(place, new Date('2026-11-10T03:00:00Z'));
-    const sunrise = +schedule[1].time,
+    const fajr = +schedule[0].time,
       sunset = +schedule[4].time,
       isya = +schedule[5].time;
-    assert.equal(dayCycle(place, new Date(sunrise - 1000)).body, 'moon');
-    assert.equal(dayCycle(place, new Date(sunrise + 1000)).body, 'sun');
+    assert.equal(dayCycle(place, new Date(fajr - 1000)).body, 'moon');
+    assert.equal(dayCycle(place, new Date(fajr)).body, 'sun');
+    assert.equal(dayCycle(place, new Date(sunset - 1000)).body, 'sun');
+    assert.equal(dayCycle(place, new Date(sunset)).body, 'moon');
     assert.equal(dayCycle(place, new Date(sunset + 1000)).phase, 'dusk');
     const first = dayCycle(place, new Date(isya + 1000)),
       later = dayCycle(place, new Date(isya + 1800000));
@@ -39,12 +41,13 @@ test('after Isya the lunar timeline leads to the following Subuh in WIB, WITA an
   for (const place of [cities[0], cities[5], cities[7]]) {
     const today = prayerSchedule(place, new Date('2026-11-13T03:00:00Z'));
     const tomorrow = prayerSchedule(place, today[4].time, 1);
-    const expected = [today[4], today[5], tomorrow[0]];
+    const expected = [...today.filter((p) => p.name !== 'Terbit'), tomorrow[0]];
     let previous = -1;
     for (const instant of [+today[5].time, +today[5].time + 1000, +tomorrow[0].time - 1000]) {
       const sky = dayCycle(place, new Date(instant));
       assert.equal(sky.body, 'moon');
       assert.equal(sky.timeline.mode, 'night');
+      assert.equal(sky.timeline.offset, 1);
       assert.deepEqual(sky.timeline.prayers, expected);
       assert.ok(sky.timeline.progress > previous);
       previous = sky.timeline.progress;
@@ -52,11 +55,18 @@ test('after Isya the lunar timeline leads to the following Subuh in WIB, WITA an
     assert.ok(previous > 0.999);
     const dawn = dayCycle(place, tomorrow[0].time);
     assert.equal(dawn.timeline.mode, 'day');
-    assert.deepEqual(
-      dawn.timeline.prayers,
-      tomorrow.filter((p) => p.name !== 'Terbit'),
-    );
+    assert.equal(dawn.body, 'sun');
+    assert.deepEqual(dawn.timeline.prayers, [
+      ...tomorrow.filter((p) => p.name !== 'Terbit'),
+      prayerSchedule(place, tomorrow[0].time, 1)[0],
+    ]);
     assert.equal(dawn.timeline.progress, 0);
+    const beforeIsya = dayCycle(place, new Date(+today[5].time - 1000));
+    const atIsya = dayCycle(place, today[5].time);
+    assert.deepEqual(beforeIsya.timeline.prayers, atIsya.timeline.prayers);
+    assert.ok(atIsya.timeline.progress >= beforeIsya.timeline.progress);
+    assert.ok(atIsya.timeline.progress - beforeIsya.timeline.progress < 0.0001);
+    assert.equal(atIsya.timeline.progress, 0.8);
   }
 });
 
@@ -74,17 +84,18 @@ test('the daily curve includes all five prayers through Isya and keeps the dusk 
     ]) {
       const sky = dayCycle(place, new Date(instant));
       assert.equal(sky.timeline.mode, 'day');
-      assert.deepEqual(
-        sky.timeline.prayers,
-        schedule.filter((p) => p.name !== 'Terbit'),
-      );
+      assert.deepEqual(sky.timeline.prayers, [
+        ...schedule.filter((p) => p.name !== 'Terbit'),
+        prayerSchedule(place, schedule[0].time, 1)[0],
+      ]);
       assert.ok(sky.timeline.progress > previous);
+      assert.equal(sky.timeline.offset, 0);
       previous = sky.timeline.progress;
     }
     const dusk = dayCycle(place, schedule[4].time);
     assert.equal(dusk.body, 'moon');
-    assert.ok(dusk.timeline.progress > 0.8);
-    assert.ok(previous > 0.999);
+    assert.ok(dusk.timeline.progress > 0.65);
+    assert.ok(previous > 0.799 && previous < 0.8);
     assert.equal(dayCycle(place, schedule[5].time).timeline.mode, 'night');
   }
 });

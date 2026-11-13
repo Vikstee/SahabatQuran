@@ -48,9 +48,6 @@
   align-self: flex-end;
   margin-bottom: 3px;
 }
-.prayer-widget[data-curve='night'] .curve-labels {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
 .lunar-preview {
   display: flex;
   align-items: center;

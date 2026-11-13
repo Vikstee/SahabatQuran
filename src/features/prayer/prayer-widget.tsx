@@ -4,6 +4,7 @@ import type { Place } from '@/lib/types';
 import { dayCycle } from './day-cycle';
 import { hijriDate, lunarPhase, MoonShape } from './lunar';
 import { prayerLabel } from './reminders';
+const prayerArc = 'M20 100 C125 -2 235 -2 340 100';
 export function PrayerWidget({ place, now }: { place: Place; now: Date }) {
   const next = nextPrayer(place, now);
   const nextLabel = prayerLabel(next.name, next.time, place.timezone).replace(/^Salat /, '');
@@ -12,11 +13,7 @@ export function PrayerWidget({ place, now }: { place: Place; now: Date }) {
   const hijri = hijriDate(place, now);
   const moon = lunarPhase(hijri.day);
   const progress = sky.timeline.progress;
-  const point = (t: number) => ({
-    x: 20 * (1 - t) ** 3 + 375 * (1 - t) ** 2 * t + 705 * (1 - t) * t ** 2 + 340 * t ** 3,
-    y: 100 - 306 * t * (1 - t),
-  });
-  const { x, y } = point(progress);
+  const cycleKey = sky.timeline.prayers[0].time.toISOString();
   const date = new Intl.DateTimeFormat('id-ID', {
     timeZone: place.timezone,
     weekday: 'short',
@@ -107,9 +104,10 @@ export function PrayerWidget({ place, now }: { place: Place; now: Date }) {
                 <stop offset="1" stopColor="#ffdb81" stopOpacity="0" />
               </radialGradient>
             </defs>
-            <path d="M20 100 C125 -2 235 -2 340 100 L340 110 L20 110 Z" fill="url(#prayer-fill)" />
+            <path d={`${prayerArc} L340 110 L20 110 Z`} fill="url(#prayer-fill)" />
             <path
-              d="M20 100 C125 -2 235 -2 340 100"
+              className="prayer-arc"
+              d={prayerArc}
               fill="none"
               stroke="url(#prayer-line)"
               strokeWidth="3"
@@ -133,7 +131,11 @@ export function PrayerWidget({ place, now }: { place: Place; now: Date }) {
                   style={{ animationDelay: `${i * 0.7}s` }}
                 />
               ))}
-            <g className="prayer-sun" style={{ transform: `translate(${x}px, ${y}px)` }}>
+            <g
+              key={cycleKey}
+              className="prayer-sun"
+              style={{ offsetPath: `path('${prayerArc}')`, offsetDistance: `${progress * 100}%` }}
+            >
               {sky.body === 'moon' ? (
                 <>
                   <circle r="18" fill="#a6bcff" opacity=".09" />
@@ -148,12 +150,18 @@ export function PrayerWidget({ place, now }: { place: Place; now: Date }) {
             </g>
           </svg>
           <div className="curve-labels">
-            {sky.timeline.prayers.map((p) => (
-              <div key={p.name} className={+p.time === +next.time ? 'upcoming' : ''}>
-                <span>{prayerLabel(p.name, p.time, place.timezone).replace(/^Salat /, '')}</span>
-                <time dateTime={p.time.toISOString()}>{clockTime(p.time, place.timezone)}</time>
-              </div>
-            ))}
+            <div className="curve-labels-track" key={cycleKey}>
+              {sky.timeline.prayers.map((p, index) => (
+                <div
+                  key={p.time.toISOString()}
+                  aria-hidden={index < sky.timeline.offset || index >= sky.timeline.offset + 5}
+                  className={+p.time === +next.time ? 'upcoming' : ''}
+                >
+                  <span>{prayerLabel(p.name, p.time, place.timezone).replace(/^Salat /, '')}</span>
+                  <time dateTime={p.time.toISOString()}>{clockTime(p.time, place.timezone)}</time>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>

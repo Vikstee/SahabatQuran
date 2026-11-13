@@ -19,14 +19,15 @@ export function dayCycle(place: Place, now: Date) {
               : time < isya
                 ? 'dusk'
                 : 'night';
-  const moon = time < sunrise || time >= sunset;
-  const evening = time < sunrise ? prayerSchedule(place, now, -1) : today;
-  const morning = time >= sunset ? prayerSchedule(place, now, 1) : today;
-  const start = moon ? +evening[4].time : sunrise;
-  const end = moon ? +morning[1].time : sunset;
+  const moon = time < fajr || time >= sunset;
+  const cycle = time < fajr ? prayerSchedule(place, now, -1) : today;
+  const following = time < fajr ? today : prayerSchedule(place, now, 1);
+  const start = moon ? +cycle[4].time : fajr;
+  const end = moon ? +following[0].time : sunset;
   const nightCurve = phase === 'night';
-  const curveStart = nightCurve ? +evening[4].time : fajr;
-  const curveEnd = nightCurve ? +morning[0].time : isya;
+  const curveStart = nightCurve ? +cycle[5].time : fajr;
+  const curveEnd = nightCurve ? +following[0].time : isya;
+  const interval = Math.max(0, Math.min(1, (time - curveStart) / (curveEnd - curveStart)));
   return {
     phase,
     body: moon ? 'moon' : 'sun',
@@ -41,10 +42,10 @@ export function dayCycle(place: Place, now: Date) {
     progress: Math.max(0, Math.min(1, (time - start) / (end - start))),
     timeline: {
       mode: nightCurve ? 'night' : 'day',
-      prayers: nightCurve
-        ? [evening[4], evening[5], morning[0]]
-        : today.filter((p) => p.name !== 'Terbit'),
-      progress: Math.max(0, Math.min(1, (time - curveStart) / (curveEnd - curveStart))),
+      prayers: [...cycle.filter((p) => p.name !== 'Terbit'), following[0]],
+      offset: nightCurve ? 1 : 0,
+      // Reserve the last fifth of this arc for Isya through the following Subuh.
+      progress: nightCurve ? 0.8 + interval * 0.2 : interval * 0.8,
     },
   };
 }
