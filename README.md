@@ -35,7 +35,8 @@ npm start
 - **Game:** sambung ayat dan tebak ayat melalui murottal; soal dan kunci dibentuk dari urutan ayat sumber.
 - **Asisten Al-Qur’an:** pencarian semantik AI EQuran.id, lalu verifikasi setiap teks hasil terhadap korpus. Jika layanan tidak tersedia, beralih ke pencarian kata kunci yang ditandai. Tidak membuat fatwa atau jawaban agama generatif.
 - **Doa & dzikir:** 227 bacaan pada snapshot saat ini, dengan latin, arti, kategori, dan keterangan sumber. Jumlah/ID mengikuti penyedia.
-- **Kajian, blog & panduan:** tautan LPMQ/Pustaka Lajnah serta panduan penggunaan asli Sahabat Qur’an. Materi editorial dibedakan dari tafsir.
+- **Kajian:** katalog video dari kanal resmi Lajnah Kemenag, pencarian dan filter tema, pemutar YouTube di dalam halaman, serta video terkait. Komentar publik tersimpan di Sahabat Qur’an; pengguna yang masuk dapat mengirim dan menghapus komentarnya sendiri. Sumber tercantum di `public/licenses/kajian-sources.md`.
+- **Blog & panduan:** panduan penggunaan asli Sahabat Qur’an. Materi editorial dibedakan dari tafsir.
 - **Jurnal & akun:** CRUD catatan, draf, pencarian, berbagi, cadangan JSON, pemulihan, akun Supabase, dan simpan/muat cloud secara eksplisit.
 - **Kelompok:** mode perangkat serta mode daring Supabase; buat, gabung lewat kode, daftar anggota, dan diskusi. Pesan cloud diperbarui setiap delapan detik.
 - **PWA:** manifest, ikon, service worker pada build produksi, dan cache halaman/bacaan publik yang pernah dimuat. Pengingat saat aplikasi ditutup disediakan melalui impor kalender, bukan push notification.
@@ -91,7 +92,7 @@ Korpus telah diimpor ke proyek yang diberikan: **114 surah, 6.236 ayat, 0 surah 
 
 Pada proyek Supabase baru:
 
-1. Jalankan `supabase/migrations/001_quran.sql`, lalu `002_app.sql`. Migrasi aplikasi dijalankan satu kali.
+1. Jalankan `supabase/migrations/001_quran.sql`, `002_app.sql`, lalu `003_kajian_comments.sql`. Setiap migrasi dijalankan satu kali.
 2. Untuk impor otomatis, isi variabel database lokal di `.env.local` serta unduh CA proyek sesuai [petunjuk sertifikat](supabase/certs/README.md).
 3. Jalankan `npm run db:seed`. Untuk jaringan IPv6: `npm run db:seed -- --ipv6`.
 4. Aktifkan Email Auth dan tambahkan URL localhost serta domain Vercel pada **Auth → URL Configuration → Redirect URLs** untuk konfirmasi/pemulihan akun.
@@ -102,6 +103,7 @@ Runtime web hanya memerlukan URL dan publishable key. Password database dan sert
 npm run data:quran                # unduh/validasi seluruh korpus dengan checkpoint
 npm run db:audit -- --ipv6        # hitung kelengkapan dan cek grant/RLS
 node scripts/audit-cloud.mjs --ipv6 # uji dua identitas dalam transaksi rollback
+node scripts/audit-kajian.mjs     # uji akses publik, kepemilikan, dan validasi komentar; rollback
 ```
 
 ## Sumber dan perhitungan jangka panjang

@@ -12,6 +12,7 @@ import '@/features/prayer/prayer-atmosphere.css';
 import '@/features/prayer/prayer-experience.css';
 import '@/features/prayer/qibla.css';
 import '@/features/discover/doas.css';
+import '@/features/discover/studies.css';
 import '@/features/auth/auth.css';
 import '@/features/home/feature-library.css';
 export const metadata: Metadata = {

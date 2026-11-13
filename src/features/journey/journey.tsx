@@ -459,87 +459,112 @@ function Lesson({ course: c, page }: { course: (typeof courses)[number]; page: s
     );
   return (
     <>
-      <section className="course-hero">
-        <div className="detail-cover">
-          <Photo name={c.image} eager />
-          <span className="badge">PERJALANAN TEMATIK</span>
-        </div>
-        <div className="course-hero-copy">
-          <div className="page-intro">
-            <p className="eyebrow">SURAH {c.name}</p>
-            <h1>{c.title}</h1>
-            <p className="muted">{c.description}</p>
+      <article className="course-detail">
+        <section className="course-hero">
+          <div className="detail-cover">
+            <Photo name={c.image} eager />
           </div>
-          <div className="course-meta">
-            <span>
-              <Clock size={17} />
-              15 menit
-            </span>
-            <span>
-              <BookOpen size={17} />1 sesi terpandu
-            </span>
-          </div>
-        </div>
-      </section>
-      <section className="current-session">
-        <div className="between">
-          <span className="badge gold">
-            {state.completed.includes(c.id) ? 'SESI SELESAI' : 'LANGKAH HARI INI'}
-          </span>
-          <Leaf size={24} />
-        </div>
-        <h2>{c.lesson}</h2>
-        <p>
-          {c.name} · ayat {c.from}–{c.to}
-        </p>
-        <ButtonLink href={base + '/' + (step === 4 ? 'baca' : coursePages[step - 1])}>
-          {step === 4 ? 'Belajar kembali' : step === 1 ? 'Mulai belajar' : 'Lanjutkan belajar'}{' '}
-          <Play size={18} />
-        </ButtonLink>
-      </section>
-      <SectionHeading title="Peta perjalanan" />
-      <div className="timeline-list">
-        {[
-          ['baca', 'Baca ayat dan makna'],
-          ['latihan', 'Latihan pemahaman'],
-          ['refleksi', 'Tulis satu hikmah'],
-          ['selesai', 'Bawa ke keseharian'],
-        ].map(([id, title], i) => {
-          const done = step === 4 || i + 1 < step;
-          const locked = i + 1 > step;
-          const content = (
-            <>
-              <span className="timeline-number">{done ? <Check size={15} /> : i + 1}</span>
+          <div className="course-hero-copy">
+            <p className="course-category">
+              {c.tag} <span>Perjalanan tematik</span>
+            </p>
+            <h1>{c.title.replace(/\.$/, '')}</h1>
+            <div className="course-meta">
               <span>
-                <strong>{title}</strong>
-                <small>
-                  {done
-                    ? 'Sudah selesai'
-                    : locked
-                      ? 'Selesaikan langkah sebelumnya'
-                      : 'Langkah berikutnya'}
-                </small>
+                {c.name} · {c.from}–{c.to}
               </span>
-              {locked ? <LockKeyhole size={15} /> : <ArrowRight size={17} />}
-            </>
-          );
-          return locked ? (
-            <div className="timeline-row is-locked" key={id} aria-disabled="true">
-              {content}
+              <span>
+                <Clock size={13} aria-hidden="true" /> ±15 menit
+              </span>
+              <span>4 langkah</span>
             </div>
-          ) : (
-            <Link
-              prefetch={false}
-              className={`timeline-row ${done ? 'is-done' : 'is-current'}`}
-              aria-current={!done ? 'step' : undefined}
-              key={id}
-              href={base + '/' + id}
-            >
-              {content}
-            </Link>
-          );
-        })}
-      </div>
+            <p className="course-lesson">{c.lesson}</p>
+            <div className="course-actions">
+              <ButtonLink
+                className="course-start"
+                href={base + '/' + (step === 4 ? 'baca' : coursePages[step - 1])}
+              >
+                <Play size={18} fill="currentColor" aria-hidden="true" />
+                {step === 4
+                  ? 'Belajar kembali'
+                  : step === 1
+                    ? 'Mulai belajar'
+                    : 'Lanjutkan belajar'}
+              </ButtonLink>
+              <ButtonLink
+                className="course-source"
+                href={`/quran/${c.surah}?ayat=${c.from}`}
+                secondary
+              >
+                <BookOpen size={17} aria-hidden="true" /> Buka ayat
+              </ButtonLink>
+            </div>
+          </div>
+        </section>
+        <section className="course-episodes" aria-labelledby="course-steps-heading">
+          <div className="course-episodes-heading">
+            <h2 id="course-steps-heading">Langkah belajar</h2>
+            <span>{step === 4 ? '4' : step - 1} / 4 selesai</span>
+          </div>
+          <div
+            className="course-completion"
+            role="progressbar"
+            aria-label="Progres sesi"
+            aria-valuemin={0}
+            aria-valuemax={4}
+            aria-valuenow={step === 4 ? 4 : step - 1}
+          >
+            <span style={{ width: `${(step === 4 ? 4 : step - 1) * 25}%` }} />
+          </div>
+          <div className="timeline-list">
+            {[
+              ['baca', 'Baca ayat dan makna'],
+              ['latihan', 'Latihan pemahaman'],
+              ['refleksi', 'Tulis satu hikmah'],
+              ['selesai', 'Bawa ke keseharian'],
+            ].map(([id, title], i) => {
+              const done = step === 4 || i + 1 < step;
+              const locked = i + 1 > step;
+              const content = (
+                <>
+                  <span className="timeline-number">{done ? <Check size={15} /> : i + 1}</span>
+                  <span className="course-step-image">
+                    <Photo name={[c.image, 'quran', 'editorial-book', 'reflection-art'][i]} />
+                  </span>
+                  <span className="course-step-copy">
+                    <strong>{title}</strong>
+                    <small>
+                      {done
+                        ? 'Sudah selesai'
+                        : locked
+                          ? ['Bacaan pilihan', '1 pertanyaan', 'Catatan pribadi', 'Ringkasan sesi'][
+                              i
+                            ]
+                          : 'Lanjutkan di sini'}
+                    </small>
+                  </span>
+                  {locked ? <LockKeyhole size={15} /> : <ArrowRight size={17} />}
+                </>
+              );
+              return locked ? (
+                <div className="timeline-row is-locked" key={id} aria-disabled="true">
+                  {content}
+                </div>
+              ) : (
+                <Link
+                  prefetch={false}
+                  className={`timeline-row ${done ? 'is-done' : 'is-current'}`}
+                  aria-current={!done ? 'step' : undefined}
+                  key={id}
+                  href={base + '/' + id}
+                >
+                  {content}
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      </article>
     </>
   );
 }

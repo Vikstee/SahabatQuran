@@ -1,6 +1,317 @@
 .phone .journey-hero::after {
   background: linear-gradient(0deg, #08291ff2, #08291f73 65%, #08291f38);
 }
+
+.phone:has(.course-detail) {
+  background: #0d1915;
+  color: #f3f5ef;
+}
+.phone:has(.course-detail) .content {
+  padding: 0 0 120px;
+  gap: 0;
+  max-width: none;
+}
+.phone:has(.course-detail) .app-header {
+  background: #10231cbd;
+  color: #f3f5ef;
+  box-shadow: inset 0 1px 0 #ffffff12;
+}
+.phone:has(.course-detail) .bottom-nav {
+  background: #12251fe8;
+  border-color: #ffffff12;
+  box-shadow: 0 8px 32px #0003;
+}
+.phone:has(.course-detail) .nav-item {
+  color: #b4c5bc;
+}
+.phone:has(.course-detail) .nav-item.active {
+  background: #dceacb;
+  color: #163d2b;
+  box-shadow: none;
+}
+.phone:has(.course-detail) .bottom-nav .nav-item.active :is(svg, span) {
+  color: #163d2b;
+}
+.phone .course-detail .course-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  min-height: 480px;
+  padding: calc(var(--app-header-space) + 145px) 24px 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.phone .course-detail .detail-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  border-radius: 0;
+}
+.course-detail .detail-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  filter: saturate(0.75);
+}
+.phone .course-detail .course-hero::after {
+  background: linear-gradient(180deg, #0d191530, #0d191518 20%, #0d1915bc 53%, #0d1915 86%);
+}
+.course-detail .course-hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: relative;
+  width: 100%;
+  max-width: 590px;
+  animation: course-reveal 500ms ease-out both;
+}
+.course-category {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #d1e1ba;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.course-category span {
+  color: #b9c9be;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.8px;
+  border-left: 1px solid #ffffff40;
+  padding-left: 12px;
+}
+.phone .course-detail .course-hero h1 {
+  font-size: clamp(32px, 9vw, 44px);
+  font-weight: 750;
+  color: #f7f8f2;
+  line-height: 1.08;
+  letter-spacing: -1.5px;
+  text-wrap: balance;
+  max-width: 360px;
+}
+.course-detail .course-meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  border: 0;
+  padding: 0;
+  font-size: 11px;
+}
+.phone .course-detail .course-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #b9c9be;
+}
+.course-lesson {
+  color: #dde4da;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.course-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 2px;
+}
+.phone .course-detail .course-actions .button {
+  width: auto;
+  white-space: nowrap;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 8px;
+  box-shadow: none;
+  font-size: 12px;
+  font-weight: 750;
+  gap: 8px;
+}
+.phone .course-detail .course-actions .course-start {
+  flex: 1;
+  background: #dceacb;
+  color: #163d2b;
+}
+.phone .course-detail .course-actions .course-source {
+  flex: none;
+  background: #ffffff12;
+  color: #e2e9df;
+}
+.course-episodes {
+  padding: 32px 24px 0;
+}
+.course-episodes-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.phone .course-detail .course-episodes h2 {
+  color: #eff3e9;
+  font-size: 18px;
+  letter-spacing: -0.4px;
+}
+.course-episodes-heading > span {
+  color: #a6bcb0;
+  font-size: 11px;
+}
+.course-completion {
+  height: 2px;
+  background: #ffffff14;
+  margin: 18px 0 4px;
+}
+.course-completion > span {
+  display: block;
+  height: 100%;
+  background: #c3dbab;
+}
+.phone .course-detail .timeline-list {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  overflow: visible;
+}
+.phone .course-detail .timeline-list .timeline-row {
+  display: grid;
+  grid-template-columns: 16px 68px minmax(0, 1fr) 18px;
+  gap: 12px;
+  min-height: 88px;
+  padding: 16px 8px;
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid #ffffff10;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #b8cbbd;
+}
+.phone .course-detail .timeline-list .timeline-row.is-current {
+  border: 0;
+  box-shadow: none;
+  background: #1d3328;
+  border-radius: 8px;
+  border-bottom-color: transparent;
+  margin-top: 8px;
+}
+.phone .course-detail .timeline-list .timeline-row .timeline-number {
+  background: transparent;
+  color: #c4d3c4;
+  box-shadow: none;
+  border: 0;
+  width: auto;
+  height: auto;
+  font-size: 12px;
+}
+.course-step-image {
+  background: #203a2d;
+  display: block;
+  overflow: hidden;
+  border-radius: 5px;
+  height: 48px;
+}
+.course-step-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 220ms ease;
+}
+.course-step-copy {
+  min-width: 0;
+}
+.phone .course-detail .timeline-list .timeline-row strong {
+  display: block;
+  color: #f0f4e9;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+.phone .course-detail .timeline-list .timeline-row small {
+  color: #a9bdae;
+  font-size: 10px;
+  line-height: 1.5;
+  margin-top: 4px;
+}
+.course-detail .is-locked .course-step-image {
+  filter: saturate(0.4) brightness(0.7);
+}
+.phone .course-detail .timeline-list .timeline-row.is-locked strong {
+  color: #adbcaf;
+}
+.phone .course-detail a:focus-visible {
+  outline-color: #dceacb;
+}
+@keyframes course-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (hover: hover) {
+  .course-detail .timeline-row[href]:hover .course-step-image img {
+    transform: scale(1.06);
+  }
+}
+@media (max-width: 359px) {
+  .phone .course-detail .course-hero {
+    padding-inline: 20px;
+  }
+  .course-episodes {
+    padding-inline: 20px;
+  }
+  .phone .course-detail .timeline-list .timeline-row {
+    grid-template-columns: 14px 54px minmax(0, 1fr) 15px;
+    gap: 8px;
+  }
+  .phone .course-detail .course-actions .button {
+    padding-inline: 12px;
+    font-size: 11px;
+  }
+}
+@media (min-width: 1000px) {
+  .phone .course-detail .course-hero {
+    min-height: 530px;
+    padding-inline: 40px;
+  }
+  .phone .course-detail .course-hero::after {
+    background:
+      linear-gradient(90deg, #0d1915e8, #0d19156b), linear-gradient(0deg, #0d1915, transparent 85%);
+  }
+  .course-episodes {
+    padding-inline: 40px;
+    max-width: 900px;
+  }
+  .phone .course-detail .timeline-list .timeline-row {
+    grid-template-columns: 24px 110px minmax(0, 1fr) 22px;
+    min-height: 100px;
+    padding-inline: 16px;
+    gap: 18px;
+  }
+  .course-step-image {
+    height: 66px;
+  }
+  .phone .course-detail .timeline-row strong {
+    font-size: 15px;
+  }
+  .phone .course-detail .timeline-row small {
+    font-size: 12px;
+  }
+}
 .phone .journey-inner > .between > p,
 .phone .journey-inner > .between > strong,
 .phone .journey-inner > .between > small {
