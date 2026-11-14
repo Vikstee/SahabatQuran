@@ -68,7 +68,7 @@ export function visibleVoiceParts(surah: SurahDetail) {
   const indicator = document.querySelector('.reading-voice-panel')?.getBoundingClientRect();
   if (indicator && indicator.top > bounds.top)
     bounds.bottom = Math.min(bounds.bottom, indicator.top - 8);
-  const parts: { verse: number; part: number; text: string; total: number }[] = [];
+  const parts: { verse: number; part: number; text: string; latin: string; total: number }[] = [];
   for (const ayah of surah.ayat) {
     const paragraph = document.querySelector(`#verse-${ayah.nomorAyat}:not([hidden]) > .arabic`);
     if (!paragraph) continue;
@@ -78,7 +78,13 @@ export function visibleVoiceParts(surah: SurahDetail) {
       total = partCount(verse);
     textParts(paragraph, total).forEach((range, part) => {
       if (visibleFraction([...range.getClientRects()], bounds) > 0)
-        parts.push({ verse, part, total, text: range.toString() });
+        parts.push({
+          verse,
+          part,
+          total,
+          text: range.toString(),
+          latin: part === 0 ? ayah.teksLatin : '',
+        });
     });
   }
   return parts;
@@ -110,18 +116,20 @@ export function listenToReading(
     transcript = '';
   let retryTimer: ReturnType<typeof setTimeout> | undefined;
   let startTimer: ReturnType<typeof setTimeout> | undefined;
-  let scrollTimer: ReturnType<typeof setTimeout> | undefined;
-  let recentFinal = '',
-    recentAt = 0;
-  const seen = new Set<string>();
+  let scrollFrame = 0;
+  let pending = '',
+    base = '',
+    recentAt = 0,
+    firstResult = 0,
+    allFinal = true;
+  let used: { text: string; latin: string }[] = [];
   const replayed = new Set<string>();
   const scroller = document.querySelector('.phone .scroll');
   const onScroll = () => {
-    seen.clear();
-    clearTimeout(scrollTimer);
-    scrollTimer = setTimeout(() => {
-      if (performance.now() - recentAt < 6000 && recentFinal) matchVisible(true);
-    }, 100);
+    cancelAnimationFrame(scrollFrame);
+    scrollFrame = requestAnimationFrame(() => {
+      if (performance.now() - recentAt < 6000 && pending) matchVisible(true);
+    });
   };
   scroller?.addEventListener('scroll', onScroll, { passive: true });
   const report = (phase: VoiceFeedback['phase'], message: string) => {
@@ -139,12 +147,14 @@ export function listenToReading(
     const matching = visible.filter((part) => {
       const id = `${part.verse}:${part.part}`;
       if (replay && replayed.has(id)) return false;
-      const remaining = matchVoiceReading(recentFinal, part.text);
+      const remaining = matchVoiceReading(pending, part.text, part.latin, !allFinal);
       if (remaining === null) return false;
-      recentFinal = remaining;
+      pending = remaining;
+      if (!allFinal) used.push({ text: part.text, latin: part.latin });
       return true;
     });
     if (matching.length) {
+      if (allFinal) base = pending;
       for (const part of matching) {
         const id = `${part.verse}:${part.part}`;
         replayed.add(id);
@@ -163,7 +173,7 @@ export function listenToReading(
     stopped = true;
     clearTimeout(startTimer);
     clearTimeout(retryTimer);
-    clearTimeout(scrollTimer);
+    cancelAnimationFrame(scrollFrame);
     scroller?.removeEventListener('scroll', onScroll);
     recognition.onresult = recognition.onend = recognition.onerror = null;
     recognition.onstart = recognition.onspeechstart = recognition.onspeechend = null;
@@ -179,7 +189,10 @@ export function listenToReading(
   const begin = () => {
     if (stopped) return;
     started = false;
-    seen.clear();
+    base = performance.now() - recentAt < 6000 ? pending : '';
+    firstResult = 0;
+    used = [];
+    allFinal = true;
     clearTimeout(startTimer);
     startTimer = setTimeout(
       () =>
@@ -220,21 +233,54 @@ export function listenToReading(
       document.querySelector('dialog[open]')
     )
       return;
-    for (let i = event.resultIndex; i < event.results.length; i++) {
-      const result = event.results[i];
-      const text = result[0]?.transcript.trim().slice(0, 6000) ?? '';
-      transcript = text.slice(-600);
-      if (!text) continue;
-      retries = 0;
-      report('hearing', 'Ucapan dikenali. Mencocokkan dengan ayat di layar…');
-      const key = `${i}:${result[0]?.transcript}`;
-      if (result.isFinal && seen.has(key)) continue;
-      if (result.isFinal) seen.add(key);
-      if (!result.isFinal) continue;
-      const now = performance.now();
-      recentFinal = `${now - recentAt < 6000 ? recentFinal : ''} ${text}`.trim().slice(-6000);
-      recentAt = now;
-      matchVisible();
+    if (event.results.length < firstResult) return;
+    const now = performance.now();
+    if (allFinal && now - recentAt >= 6000) base = '';
+    const results = Array.from(
+      { length: event.results.length - firstResult },
+      (_, i) => event.results[firstResult + i],
+    );
+    transcript = results
+      .map((result) => result[0]?.transcript ?? '')
+      .join(' ')
+      .slice(-600);
+    if (!results.length && allFinal) return;
+    retries = 0;
+    recentAt = now;
+    let finalCount = 0;
+    while (results[finalCount]?.isFinal) finalCount++;
+    if (finalCount) {
+      base = `${base} ${results
+        .slice(0, finalCount)
+        .map((result) => result[0]?.transcript ?? '')
+        .join(' ')}`
+        .trim()
+        .slice(-6000);
+      firstResult += finalCount;
+      while (used.length) {
+        const remaining = matchVoiceReading(base, used[0].text, used[0].latin);
+        if (remaining === null) break;
+        base = remaining;
+        used.shift();
+      }
+    }
+    const interim = results
+      .slice(finalCount)
+      .map((result) => result[0]?.transcript ?? '')
+      .join(' ')
+      .slice(0, 6000);
+    allFinal = finalCount === results.length;
+    pending = `${base} ${interim}`.trim();
+    // Interim hypotheses are replaced, not appended; strip readings already credited from them.
+    for (const part of used) {
+      const remaining = matchVoiceReading(pending, part.text, part.latin);
+      pending = remaining ?? '';
+    }
+    report('hearing', 'Ucapan dikenali. Mencocokkan dengan ayat di layar…');
+    matchVisible();
+    if (allFinal) {
+      base = pending;
+      used = [];
     }
   };
   recognition.onerror = (event) => {

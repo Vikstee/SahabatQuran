@@ -44,17 +44,33 @@ async function fakeSpeech(page: Page) {
     class Speech {
       onstart: (() => void) | null = null;
       onresult: ((value: unknown) => void) | null = null;
+      results: { 0: { transcript: string }; length: number; isFinal: boolean }[] = [];
       constructor() {
         (window as Window & { speechTest?: Speech }).speechTest = this;
       }
       start() {
+        this.results = [];
         queueMicrotask(() => this.onstart?.());
       }
       abort() {}
       emit(text: string, final = true) {
+        this.emitResults([{ text, final }]);
+      }
+      emitResults(entries: { text: string; final: boolean }[]) {
+        let index = this.results.length;
+        if (index && !this.results[index - 1].isFinal) index--;
+        this.results.splice(
+          index,
+          this.results.length - index,
+          ...entries.map(({ text, final }) => ({
+            0: { transcript: text },
+            length: 1,
+            isFinal: final,
+          })),
+        );
         this.onresult?.({
-          resultIndex: 0,
-          results: [{ 0: { transcript: text }, length: 1, isFinal: final }],
+          resultIndex: index,
+          results: this.results,
         });
       }
     }
@@ -65,6 +81,14 @@ const say = (page: Page, text: string) =>
   page.evaluate(
     (text) =>
       (window as Window & { speechTest?: { emit: (text: string) => void } }).speechTest!.emit(text),
+    text,
+  );
+const hypothesis = (page: Page, text: string) =>
+  page.evaluate(
+    (text) =>
+      (
+        window as Window & { speechTest?: { emit: (text: string, final: boolean) => void } }
+      ).speechTest!.emit(text, false),
     text,
   );
 
@@ -90,8 +114,8 @@ test('voice and manual checks during voice reading advance from the completed ve
     const speech = (
       window as Window & { speechTest?: { emit: (text: string, final: boolean) => void } }
     ).speechTest!;
-    speech.emit('مالك يوم الدين', false);
-    speech.emit('مالك يوم الدين', false);
+    speech.emit('مالك يوم', false);
+    speech.emit('مالك يوم', false);
   });
   await expect(
     page.getByRole('button', { name: 'Tandai sudah dibaca ayat 4', exact: true }),
@@ -135,6 +159,125 @@ test('voice and manual checks during voice reading advance from the completed ve
   ).toHaveAttribute('aria-pressed', 'false');
   await page.getByRole('button', { name: 'Tandai sudah dibaca ayat 6', exact: true }).click();
   await expect(page.locator('#verse-7')).toBeInViewport();
+});
+
+test('Latin letter names and complete interim ayahs are checked immediately before continuous speech becomes final', async ({
+  page,
+}) => {
+  await fakeSpeech(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/quran/2?ayat=1');
+  await page.locator('.tadabbur-fab').click();
+  const dialog = page.getByRole('dialog', { name: 'Mulai bacaan', exact: true });
+  await dialog.getByRole('radio', { name: /Voice tracker/ }).check();
+  await dialog.getByRole('button', { name: 'Mulai voice tracker', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Status voice tracker' })).toContainText(
+    'Mikrofon aktif',
+  );
+  await page.locator('#verse-1 > .arabic').scrollIntoViewIfNeeded();
+  await hypothesis(page, 'الف لام');
+  await expect(
+    page.getByRole('button', { name: 'Tandai sudah dibaca ayat 1', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'false');
+  await hypothesis(page, 'الف لام ميم ذلك الكتاب');
+  await expect(
+    page.getByRole('button', { name: 'Batalkan tanda sudah dibaca ayat 1', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#verse-2 > .arabic')).toBeInViewport();
+  await hypothesis(page, 'الف لام ميم ذلك الكتاب لا ريب فيه هدى للمتقين');
+  await expect(
+    page.getByRole('button', { name: 'Batalkan tanda sudah dibaca ayat 2', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await expect(
+    page.getByRole('button', { name: 'Tandai sudah dibaca ayat 3', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'false');
+  await say(page, 'الف لام ميم ذلك الكتاب لا ريب فيه هدى للمتقين');
+  await expect(
+    page.getByRole('button', { name: 'Tandai sudah dibaca ayat 3', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('repeated interim snapshots do not reuse a completed ayah for another matching ayah', async ({
+  page,
+}) => {
+  await fakeSpeech(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/quran/1?ayat=1');
+  await page.locator('.tadabbur-fab').click();
+  const dialog = page.getByRole('dialog', { name: 'Mulai bacaan', exact: true });
+  await dialog.getByRole('radio', { name: /Voice tracker/ }).check();
+  await dialog.getByRole('button', { name: 'Mulai voice tracker', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Status voice tracker' })).toContainText(
+    'Mikrofon aktif',
+  );
+  await page.locator('#verse-1 > .arabic').scrollIntoViewIfNeeded();
+  await hypothesis(page, 'بسم الله الرحمن الرحيم');
+  await expect(
+    page.getByRole('button', { name: 'Batalkan tanda sudah dibaca ayat 1', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await hypothesis(page, 'بسم الله الرحمن الرحيم الحمد لله رب العالمين');
+  await expect(
+    page.getByRole('button', { name: 'Batalkan tanda sudah dibaca ayat 2', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#verse-3 > .arabic')).toBeInViewport();
+  await hypothesis(page, 'بسم الله الرحمن الرحيم الحمد لله رب العالمين');
+  await expect(
+    page.getByRole('button', { name: 'Tandai sudah dibaca ayat 3', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'false');
+  await hypothesis(page, 'بسم الله الرحمن الرحيم الحمد لله رب العالمين الرحمن الرحيم');
+  await expect(
+    page.getByRole('button', { name: 'Batalkan tanda sudah dibaca ayat 3', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('a finalized phrase and a changing interim phrase continue across ayah boundaries', async ({
+  page,
+}) => {
+  await fakeSpeech(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/quran/1?ayat=1');
+  await page.locator('.tadabbur-fab').click();
+  const dialog = page.getByRole('dialog', { name: 'Mulai bacaan', exact: true });
+  await dialog.getByRole('radio', { name: /Voice tracker/ }).check();
+  await dialog.getByRole('button', { name: 'Mulai voice tracker', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Status voice tracker' })).toContainText(
+    'Mikrofon aktif',
+  );
+  await page.locator('#verse-1 > .arabic').scrollIntoViewIfNeeded();
+  await say(page, 'بسم الله');
+  await hypothesis(page, 'الرحمن الرحيم الحمد لله');
+  await expect(
+    page.getByRole('button', { name: 'Batalkan tanda sudah dibaca ayat 1', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  const mixed = (entries: { text: string; final: boolean }[]) =>
+    page.evaluate(
+      (entries) =>
+        (
+          window as Window & {
+            speechTest?: { emitResults: (entries: { text: string; final: boolean }[]) => void };
+          }
+        ).speechTest!.emitResults(entries),
+      entries,
+    );
+  await mixed([
+    { text: 'الرحمن الرحيم', final: true },
+    { text: 'الحمد لله رب العالمين', final: false },
+  ]);
+  await expect(
+    page.getByRole('button', { name: 'Batalkan tanda sudah dibaca ayat 2', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#verse-3 > .arabic')).toBeInViewport();
+  await mixed([
+    { text: 'الحمد لله رب العالمين', final: true },
+    { text: 'الرحمن الرحيم', final: false },
+  ]);
+  await expect(
+    page.getByRole('button', { name: 'Batalkan tanda sudah dibaca ayat 3', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await say(page, 'الرحمن الرحيم');
+  await expect(
+    page.getByRole('button', { name: 'Tandai sudah dibaca ayat 4', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'false');
 });
 
 function silentAudio() {

@@ -555,8 +555,9 @@ export default function ReadingSession({
             <summary>Privasi mikrofon</summary>
             <p>
               Suara diproses layanan pengenal browser melalui internet setelah kamu menekan Mulai.
-              Pencocokan lebih lentur untuk bacaan cepat dan kata yang tersambung. Awal dan akhir
-              bagian ayat tetap perlu dikenali; tajwid tidak dinilai.
+              Bacaan lengkap langsung dicentang tanpa menunggu jeda. Pelafalan huruf pembuka
+              mengikuti acuan Latin. Awal dan akhir bagian ayat tetap perlu dikenali; tajwid tidak
+              dinilai.
             </p>
           </details>
         )}

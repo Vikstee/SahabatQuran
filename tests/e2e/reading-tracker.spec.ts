@@ -136,11 +136,13 @@ test('voice checks complete Arabic phrases only for visible verses and stops on 
       onerror: ((e: { error: string }) => void) | null = null;
       onresult: ((e: unknown) => void) | null = null;
       starts = 0;
+      results: { 0: { transcript: string }; length: number; isFinal: boolean }[] = [];
       constructor() {
         (window as unknown as { __voice: FakeRecognition }).__voice = this;
       }
       start() {
         this.starts++;
+        this.results = [];
         setTimeout(() => this.onstart?.(), 0);
       }
       abort() {
@@ -148,9 +150,11 @@ test('voice checks complete Arabic phrases only for visible verses and stops on 
       }
       emit(text: string) {
         this.onspeechstart?.();
+        const index = this.results.length;
+        this.results.push({ 0: { transcript: text }, length: 1, isFinal: true });
         this.onresult?.({
-          resultIndex: 0,
-          results: [{ 0: { transcript: text }, length: 1, isFinal: true }],
+          resultIndex: index,
+          results: this.results,
         });
       }
     }

@@ -128,3 +128,49 @@ test('a completed ayah consumes its words before the following ayah is checked',
     true,
   );
 });
+
+test('Latin pronunciation references recognize Quran opening letters in named and compact Arabic speech', () => {
+  const opening = 'الۤمّۤ ۚ';
+  const latin = 'Alif lām mīm.';
+  for (const spoken of ['الف لام ميم', 'ألف لام ميم', 'الم', 'الفلامميم', 'Alif Lam Mim'])
+    assert.equal(voiceMatches(spoken, opening, latin), true, spoken);
+  assert.equal(matchVoiceReading('الف لام ميم ذلك الكتاب', opening, latin, true), 'ذلك الكتاب');
+  assert.equal(matchVoiceReading('الف لام', opening, latin, true), null);
+  assert.equal(matchVoiceReading('الف ميم لام', opening, latin, true), null);
+  assert.equal(matchVoiceReading('العالمين', opening, latin, true), null);
+  assert.equal(voiceMatches('كاف ها يا عين صاد', 'كۤهٰيٰعۤصۤ', 'Kāf hā yā ‘aīn ṣād.'), true);
+  assert.equal(voiceMatches('حا ميم', 'حٰمۤ', 'Ḥā mīm.'), true);
+  assert.equal(voiceMatches('حاء ميم', 'حٰمۤ', 'Ḥā mīm.'), true);
+  assert.equal(
+    voiceMatches(
+      'الف لام را تلك ايات الكتاب الحكيم',
+      'الۤرٰ ۗتِلْكَ اٰيٰتُ الْكِتٰبِ الْحَكِيْمِ',
+      'Alif lām rā, tilka āyātul-kitābil-ḥakīm(i).',
+    ),
+    true,
+  );
+  assert.equal(
+    voiceMatches(
+      'الم نشرح لك صدرك',
+      'اَلَمْ نَشْرَحْ لَكَ صَدْرَكَ',
+      'Alam nasyraḥ laka ṣadrak(a).',
+    ),
+    true,
+  );
+});
+
+test('interim speech requires a complete ending, while a single-word ayah can precede continuing speech', () => {
+  assert.equal(matchVoiceReading('الحمد لله رب العالمين', 'الحمد لله رب العالمين', '', true), '');
+  assert.equal(matchVoiceReading('الحمد لله رب العالمي', 'الحمد لله رب العالمين', '', true), null);
+  assert.equal(matchVoiceReading('الحمد لله رب', 'الحمد لله رب العالمين', '', true), null);
+  assert.equal(matchVoiceReading('مدهامتان فيهما عينان', 'مدهامتان'), 'فيهما عينان');
+  assert.equal(
+    matchVoiceReading(
+      'Bismillahir rahmanir rahim',
+      'بسم الله الرحمن الرحيم',
+      'Bismillāhir-raḥmānir-raḥīm(i).',
+      true,
+    ),
+    '',
+  );
+});
